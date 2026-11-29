@@ -1,5 +1,6 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
+import { X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { plushies, loveLines, reactionLines, type PlushId } from "@/lib/peluche";
 import { scenes, zoneAt, isFavorite, type Scene } from "@/lib/peluche-scenes";
@@ -7,7 +8,9 @@ import { askPlushies, translatePlushLines } from "@/lib/peluche.functions";
 
 type Mode = "idle" | "drag" | "slide" | "water" | "tub";
 type P = { x: number; y: number; flip: boolean; mode: Mode; wetUntil: number; splash: number; hearts: number };
-type Say = { text: string; until: number };
+type Say = { text: string; until: number; at: number };
+type Log = { id: PlushId; text: string; at: number };
+const MIN_SHOW = 4000; // a line stays at least this long before another can replace it
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)]!;
@@ -33,9 +36,33 @@ export function PeluchePlayground() {
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<{ i: number; sx: number; sy: number; moved: boolean } | null>(null);
 
-  const speak = useCallback((id: PlushId, text: string, ms = 5000) => {
-    setSay((s) => ({ ...s, [id]: { text, until: Date.now() + ms } }));
+  const [log, setLog] = useState<Log[]>([]);
+  const [showLog, setShowLog] = useState(false);
+  const sayRef = useRef<Record<string, Say>>({});
+  const addLog = useCallback((id: PlushId, text: string) => {
+    setLog((l) => (l.at(-1)?.id === id && l.at(-1)?.text === text ? l : [...l, { id, text, at: Date.now() }].slice(-200)));
   }, []);
+  // force=true for reactions (splash, slide…) that should always show right away
+  const speak = useCallback((id: PlushId, text: string, ms = 5000, force = false) => {
+    const t = Date.now();
+    const cur = sayRef.current[id];
+    if (!force && cur && cur.until > t && t - cur.at < MIN_SHOW) return;
+    const words = text.split(/\s+/).length;
+    const next = { text, at: t, until: t + Math.max(ms, 6000, words * 450) };
+    sayRef.current = { ...sayRef.current, [id]: next };
+    setSay(sayRef.current);
+    addLog(id, text);
+  }, [addLog]);
+  useEffect(() => { plushies.forEach((p) => addLog(p.id, p.greeting)); }, [addLog]);
+  // title shows on activity over the stage, then fades out (like a video player overlay)
+  const [titleOn, setTitleOn] = useState(true);
+  const titleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const wake = useCallback(() => {
+    setTitleOn(true);
+    clearTimeout(titleTimer.current);
+    titleTimer.current = setTimeout(() => setTitleOn(false), 2500);
+  }, []);
+  useEffect(() => { wake(); return () => clearTimeout(titleTimer.current); }, [wake]);
   const patch = (i: number, p: Partial<P>) => setPos((ps) => ps.map((q, j) => (j === i ? { ...q, ...p } : q)));
 
   const [lang, setLang] = useState<"en" | "es">("en");
@@ -63,7 +90,7 @@ export function PeluchePlayground() {
   const ask = useServerFn(askPlushies);
   const m = useMutation({
     mutationFn: ask,
-    onSuccess: (r) => { if (!r.error) { setBase((b) => ({ ...b, ...r.replies })); setSay({}); } },
+    onSuccess: (r) => { if (!r.error) { setBase((b) => ({ ...b, ...r.replies })); sayRef.current = {}; setSay({}); Object.entries(r.replies).forEach(([id, text]) => addLog(id as PlushId, text as string)); } },
   });
 
   // clock for expiring speech / wetness
@@ -124,7 +151,7 @@ export function PeluchePlayground() {
       const id: PlushId = turn++ % 2 ? "crab-piggy" : "tiger-piggy";
       const lines = loveLines[id];
       if (lines) speak(id, pick(lines), 6000);
-    }, 11000);
+    }, 18000);
     return () => clearInterval(t);
   }, [speak]);
 
@@ -132,14 +159,14 @@ export function PeluchePlayground() {
     const s = scenes[i]!;
     setSceneIdx(i);
     setPos(homes(s).map((p, j) => ({ ...p, hearts: isFavorite(s, plushies[j]!.id) ? Date.now() : 0 })));
-    setSay(() => {
-      const out: Record<string, Say> = {};
-      for (const p of plushies) {
-        const line = s.favoriteLine[p.id];
-        if (line && isFavorite(s, p.id)) out[p.id] = { text: line, until: Date.now() + 7000 };
-      }
-      return out;
-    });
+    const out: Record<string, Say> = {};
+    for (const p of plushies) {
+      const line = s.favoriteLine[p.id];
+      if (line && isFavorite(s, p.id)) { out[p.id] = { text: line, at: Date.now(), until: Date.now() + 7000 }; addLog(p.id, line); }
+    }
+    sayRef.current = out;
+    setSay(out);
+    wake();
   };
 
   const drop = (i: number, x: number, y: number) => {
@@ -148,13 +175,13 @@ export function PeluchePlayground() {
     if (!z) { patch(i, { mode: "idle" }); return; }
     if (z.kind === "water") {
       patch(i, { mode: "water", wetUntil: Date.now() + 9000, splash: Date.now() });
-      speak(id, reactionLines.splash[id] ?? reactionLines.splash.default);
+      speak(id, reactionLines.splash[id] ?? reactionLines.splash.default, 5000, true);
     } else if (z.kind === "tub") {
       patch(i, { mode: "tub", splash: Date.now(), wetUntil: Date.now() + 9000 });
-      speak(id, reactionLines.soak[id] ?? reactionLines.soak.default);
+      speak(id, reactionLines.soak[id] ?? reactionLines.soak.default, 5000, true);
     } else {
       patch(i, { mode: "slide", x: z.from.x, y: z.from.y, flip: z.to.x < z.from.x });
-      speak(id, reactionLines.slide[id] ?? reactionLines.slide.default, 3500);
+      speak(id, reactionLines.slide[id] ?? reactionLines.slide.default, 3500, true);
       requestAnimationFrame(() => requestAnimationFrame(() => patch(i, { x: z.to.x, y: z.to.y })));
       setTimeout(() => {
         const w = scene.walk;
@@ -200,9 +227,9 @@ export function PeluchePlayground() {
         </div>
       </div>
 
-      <div ref={stage} className="@container relative mx-auto mt-2 aspect-[4/3] w-full sm:aspect-[16/10] max-w-6xl touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
+      <div ref={stage} onPointerMove={wake} onPointerDown={wake} className="@container relative mx-auto mt-2 aspect-[4/3] w-full sm:aspect-[16/10] max-w-6xl touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
         <img src={scene.image} alt={scene.label} className="pixelated absolute inset-0 h-full w-full object-cover" draggable={false} />
-        <h1 className="absolute left-2 top-2 z-[400] font-mono text-[9px] uppercase tracking-[0.2em] sm:left-3 sm:top-3 sm:text-xs sm:tracking-[0.3em] text-card-foreground">
+        <h1 className={`pointer-events-none absolute transition-opacity duration-700 ${titleOn ? "opacity-100" : "opacity-0"} left-2 top-2 z-[400] font-mono text-[9px] uppercase tracking-[0.2em] sm:left-3 sm:top-3 sm:text-xs sm:tracking-[0.3em] text-card-foreground`}>
           <span className="bg-card px-2 py-1">Peluche Playground<span className="text-muted-foreground"> · {t(scene.label)}</span></span>
         </h1>
         {plushies.map((p, i) => {
@@ -278,7 +305,7 @@ export function PeluchePlayground() {
       </div>
 
       <form
-        className="mx-auto flex max-w-3xl flex-col gap-2 px-4 pt-6 sm:flex-row"
+        className="mx-auto grid max-w-3xl grid-cols-1 gap-2 px-4 pt-6 sm:grid-cols-[minmax(0,1fr)_auto]"
         onSubmit={(e) => { e.preventDefault(); const v = prompt.trim(); if (v) m.mutate({ data: { prompt: v, place: scene.label, lang } }); }}
       >
         <label htmlFor="peluche-prompt" className="sr-only">Say something to the plushies</label>
@@ -288,14 +315,42 @@ export function PeluchePlayground() {
           maxLength={300}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder={lang === "es" ? "Pregúntale lo que sea a los peluches…" : "Ask the plushies anything…"}
-          className="min-w-0 flex-1 border-2 border-foreground bg-card px-3 py-2 font-mono text-sm text-card-foreground outline-hidden focus:ring-3 focus:ring-ring"
+          className="min-w-0 border-2 border-foreground bg-card px-3 py-2 font-mono text-sm text-card-foreground outline-hidden focus:ring-3 focus:ring-ring"
         />
-        <button type="submit" disabled={m.isPending || !prompt.trim()} className="border-2 border-foreground bg-primary px-4 py-2 font-mono text-sm uppercase tracking-widest text-primary-foreground disabled:opacity-50">
+        <button type="submit" disabled={m.isPending || !prompt.trim()} className="w-full border-2 border-foreground bg-primary px-4 py-2 font-mono text-sm uppercase tracking-widest text-primary-foreground disabled:opacity-50">
           {m.isPending ? (lang === "es" ? "Pensando…" : "Thinking…") : lang === "es" ? "Dilo" : "Say it"}
         </button>
+        <p className="order-last self-center text-center font-mono text-[11px] text-muted-foreground sm:order-none sm:text-left">{lang === "es" ? "Pasa el mouse o toca un peluche para oírlo. Arrástralos al agua, las tinas o las resbaladillas." : "Hover or tap a plushie to hear it. Drag them into water, tubs or slides."}</p>
+          <button type="button" onClick={() => setShowLog((v) => !v)} aria-expanded={showLog} aria-controls="peluche-log"
+            className="w-full border-2 border-foreground bg-card px-4 py-2 font-mono text-sm uppercase tracking-widest text-card-foreground hover:bg-muted">
+            {lang === "es" ? "Transcripción" : "Transcript"}
+          </button>
       </form>
+      {showLog && (
+        <aside id="peluche-log" aria-label={lang === "es" ? "Transcripción" : "Transcript"}
+          className="fixed inset-y-3 right-3 z-[500] flex w-[min(22rem,calc(100vw-1.5rem))] flex-col border-2 border-foreground bg-card font-mono text-card-foreground shadow-[4px_4px_0_0_var(--foreground)]">
+          <div className="flex items-center justify-between border-b-2 border-dashed border-foreground px-3 py-2">
+            <h2 className="text-xs uppercase tracking-[0.25em]">{lang === "es" ? "Transcripción" : "Transcript"}</h2>
+            <button type="button" onClick={() => setShowLog(false)} aria-label={lang === "es" ? "Cerrar" : "Close"} className="p-1 hover:bg-muted"><X className="size-4" /></button>
+          </div>
+          <ol className="flex-1 space-y-2 overflow-y-auto px-3 py-3 text-xs leading-snug">
+            {[...log].reverse().map((e, k) => {
+              const pl = plushies.find((q) => q.id === e.id);
+              return (
+                <li key={log.length - k} className="flex gap-2 border-b border-dotted border-muted-foreground/40 pb-2">
+                  {pl && <img src={pl.sprite} alt="" className="pixelated h-6 w-6 shrink-0 object-contain" />}
+                  <div className="min-w-0">
+                    <div className="flex justify-between gap-2"><b>{pl?.name}</b><span className="text-muted-foreground">{new Date(e.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span></div>
+                    <p>{t(e.text)}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </aside>
+      )}
       {m.data?.error && <p className="pt-2 text-center font-mono text-xs text-muted-foreground">{m.data.error}</p>}
-      <p className="pt-3 text-center font-mono text-[11px] text-muted-foreground">{lang === "es" ? "Pasa el mouse o toca un peluche para oírlo. Arrástralos al agua, las tinas o las resbaladillas." : "Hover or tap a plushie to hear it. Drag them into water, tubs or slides."}</p>
+
     </main>
   );
 }
