@@ -1,0 +1,263 @@
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation } from "@tanstack/react-query";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { plushies, loveLines, reactionLines, type PlushId } from "@/lib/peluche";
+import { scenes, zoneAt, isFavorite, type Scene } from "@/lib/peluche-scenes";
+import { askPlushies, translatePlushLines } from "@/lib/peluche.functions";
+
+type Mode = "idle" | "drag" | "slide" | "water" | "tub";
+type P = { x: number; y: number; flip: boolean; mode: Mode; wetUntil: number; splash: number; hearts: number };
+type Say = { text: string; until: number };
+
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
+const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)]!;
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+function homes(s: Scene): P[] {
+  const { x1, x2, y1, y2 } = s.walk;
+  return plushies.map((_, i) => ({
+    x: x1 + ((i + 0.5) / plushies.length) * (x2 - x1),
+    y: i % 2 ? y1 + (y2 - y1) * 0.75 : y1 + (y2 - y1) * 0.25,
+    flip: i % 2 === 1, mode: "idle", wetUntil: 0, splash: 0, hearts: 0,
+  }));
+}
+
+export function PeluchePlayground() {
+  const [sceneIdx, setSceneIdx] = useState(0);
+  const scene = scenes[sceneIdx]!;
+  const [pos, setPos] = useState<P[]>(() => homes(scenes[0]!));
+  const [base, setBase] = useState<Record<string, string>>(() => Object.fromEntries(plushies.map((p) => [p.id, p.greeting])));
+  const [say, setSay] = useState<Record<string, Say>>({});
+  const [now, setNow] = useState(0);
+  const [prompt, setPrompt] = useState("");
+  const stage = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ i: number; sx: number; sy: number; moved: boolean } | null>(null);
+
+  const speak = useCallback((id: PlushId, text: string, ms = 5000) => {
+    setSay((s) => ({ ...s, [id]: { text, until: Date.now() + ms } }));
+  }, []);
+  const patch = (i: number, p: Partial<P>) => setPos((ps) => ps.map((q, j) => (j === i ? { ...q, ...p } : q)));
+
+  const [lang, setLang] = useState<"en" | "es">("en");
+  const [es, setEs] = useState<Record<string, string> | null>(null);
+  const translate = useServerFn(translatePlushLines);
+  const tm = useMutation({
+    mutationFn: translate,
+    onSuccess: (r, vars: { data: { lines: string[] } }) => {
+      if (r.error) { setLang("en"); return; }
+      setEs(Object.fromEntries(vars.data.lines.map((l: string, i: number) => [l, r.lines[i] ?? l])));
+    },
+  });
+  const t = (text: string) => (lang === "es" && es ? es[text] ?? text : text);
+  const switchLang = (next: "en" | "es") => {
+    setLang(next);
+    if (next === "es" && !es && !tm.isPending) {
+      const all = new Set<string>();
+      for (const p of plushies) { all.add(p.greeting); p.hoverLines.forEach((l) => all.add(l)); }
+      Object.values(loveLines).forEach((ls) => ls?.forEach((l) => all.add(l)));
+      Object.values(reactionLines).forEach((r) => Object.values(r).forEach((l) => l && all.add(l)));
+      scenes.forEach((s) => { all.add(s.label); Object.values(s.favoriteLine).forEach((l) => l && all.add(l)); });
+      tm.mutate({ data: { lines: [...all] } });
+    }
+  };
+  const ask = useServerFn(askPlushies);
+  const m = useMutation({
+    mutationFn: ask,
+    onSuccess: (r) => { if (!r.error) { setBase((b) => ({ ...b, ...r.replies })); setSay({}); } },
+  });
+
+  // clock for expiring speech / wetness
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, []);
+
+  // wandering
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => {
+      setPos((ps) => ps.map((p) => {
+        if (p.mode !== "idle" || Math.random() < 0.45) return p;
+        const w = scene.walk;
+        const x = clamp(p.x + rand(-8, 8), w.x1, w.x2);
+        const y = clamp(p.y + rand(-6, 6), w.y1, w.y2);
+        return { ...p, x, y, flip: x < p.x };
+      }));
+    }, 2600);
+    return () => clearInterval(t);
+  }, [scene]);
+
+  // piggy love lines
+  useEffect(() => {
+    let turn = 0;
+    const t = setInterval(() => {
+      const id: PlushId = turn++ % 2 ? "crab-piggy" : "tiger-piggy";
+      const lines = loveLines[id];
+      if (lines) speak(id, pick(lines), 6000);
+    }, 11000);
+    return () => clearInterval(t);
+  }, [speak]);
+
+  const changeScene = (i: number) => {
+    const s = scenes[i]!;
+    setSceneIdx(i);
+    setPos(homes(s).map((p, j) => ({ ...p, hearts: isFavorite(s, plushies[j]!.id) ? Date.now() : 0 })));
+    setSay(() => {
+      const out: Record<string, Say> = {};
+      for (const p of plushies) {
+        const line = s.favoriteLine[p.id];
+        if (line && isFavorite(s, p.id)) out[p.id] = { text: line, until: Date.now() + 7000 };
+      }
+      return out;
+    });
+  };
+
+  const drop = (i: number, x: number, y: number) => {
+    const id = plushies[i]!.id;
+    const z = zoneAt(scene, x, y);
+    if (!z) { patch(i, { mode: "idle" }); return; }
+    if (z.kind === "water") {
+      patch(i, { mode: "water", wetUntil: Date.now() + 9000, splash: Date.now() });
+      speak(id, reactionLines.splash[id] ?? reactionLines.splash.default);
+    } else if (z.kind === "tub") {
+      patch(i, { mode: "tub", splash: Date.now(), wetUntil: Date.now() + 9000 });
+      speak(id, reactionLines.soak[id] ?? reactionLines.soak.default);
+    } else {
+      patch(i, { mode: "slide", x: z.from.x, y: z.from.y, flip: z.to.x < z.from.x });
+      speak(id, reactionLines.slide[id] ?? reactionLines.slide.default, 3500);
+      requestAnimationFrame(() => requestAnimationFrame(() => patch(i, { x: z.to.x, y: z.to.y })));
+      setTimeout(() => {
+        const w = scene.walk;
+        patch(i, { mode: "idle", x: clamp(z.to.x, w.x1, w.x2), y: clamp(z.to.y + 4, w.y1, w.y2) });
+      }, 1300);
+    }
+  };
+
+  const toPct = (e: React.PointerEvent) => {
+    const r = stage.current!.getBoundingClientRect();
+    return { x: clamp(((e.clientX - r.left) / r.width) * 100, 3, 97), y: clamp(((e.clientY - r.top) / r.height) * 100, 12, 99) };
+  };
+
+  return (
+    <main className="min-h-screen bg-background pb-8">
+      <div className="mx-auto flex max-w-6xl justify-end px-3 pt-3">
+        <div role="group" aria-label="Language" className="flex border-2 border-foreground font-mono text-[11px] uppercase">
+          {(["en", "es"] as const).map((l) => (
+            <button key={l} type="button" aria-pressed={lang === l} onClick={() => switchLang(l)}
+              className={`px-2.5 py-1 ${lang === l ? "bg-primary text-primary-foreground" : "bg-card text-card-foreground"}`}>
+              {l === "en" ? "English" : "Español"}
+            </button>
+          ))}
+        </div>
+        {tm.isPending && <span className="ml-2 self-center font-mono text-[11px] text-muted-foreground">Traduciendo…</span>}
+      </div>
+      <nav aria-label="Places" className="mx-auto flex max-w-6xl flex-wrap justify-center gap-1.5 px-3 pt-4">
+        {scenes.map((s, i) => (
+          <button
+            key={s.id}
+            type="button"
+            onClick={() => changeScene(i)}
+            aria-pressed={i === sceneIdx}
+            className={`border-2 border-foreground px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider ${i === sceneIdx ? "bg-primary text-primary-foreground" : "bg-card text-card-foreground hover:bg-muted"}`}
+          >
+            {t(s.label)}
+          </button>
+        ))}
+      </nav>
+
+      <div ref={stage} className="relative mx-auto mt-3 aspect-[16/10] w-full max-w-6xl touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
+        <img src={scene.image} alt={scene.label} className="pixelated absolute inset-0 h-full w-full object-cover" draggable={false} />
+        <h1 className="absolute left-3 top-3 z-[200] font-mono text-xs uppercase tracking-[0.3em] text-card-foreground">
+          <span className="bg-card px-2 py-1">Peluche Playground</span>
+        </h1>
+        {plushies.map((p, i) => {
+          const at = pos[i]!;
+          const s = say[p.id];
+          const line = t(s && s.until > now ? s.text : base[p.id] ?? "");
+          const wet = at.wetUntil > now;
+          const sunk = at.mode === "tub" ? "inset(0 0 38% 0)" : at.mode === "water" ? "inset(0 0 22% 0)" : undefined;
+          const moving = at.mode === "drag" ? "none" : at.mode === "slide" ? "left 1.1s ease-in, top 1.1s ease-in" : "left 2.4s ease-in-out, top 2.4s ease-in-out";
+          return (
+            <button
+              key={p.id}
+              type="button"
+              aria-label={`${p.name} the ${p.species}. Drag to move.`}
+              onMouseEnter={() => speak(p.id, pick(p.hoverLines), 4000)}
+              onFocus={() => speak(p.id, pick(p.hoverLines), 4000)}
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                drag.current = { i, sx: e.clientX, sy: e.clientY, moved: false };
+              }}
+              onPointerMove={(e) => {
+                const d = drag.current;
+                if (!d || d.i !== i) return;
+                if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 6) return;
+                d.moved = true;
+                const { x, y } = toPct(e);
+                patch(i, { x, y, mode: "drag", flip: x < at.x ? true : x > at.x ? false : at.flip });
+              }}
+              onPointerUp={(e) => {
+                const d = drag.current;
+                drag.current = null;
+                if (!d) return;
+                if (d.moved) { const { x, y } = toPct(e); drop(i, x, y); }
+                else speak(p.id, pick(p.hoverLines), 4000);
+              }}
+              className={`absolute w-max -translate-x-1/2 -translate-y-full ${at.mode === "drag" ? "cursor-grabbing" : "cursor-grab"}`}
+              style={{ left: `${at.x}%`, top: `${at.y}%`, transition: moving, zIndex: at.mode === "drag" ? 300 : Math.round(at.y) }}
+            >
+              <span className="pointer-events-none absolute bottom-full left-1/2 mb-1 w-max max-w-[11rem] -translate-x-1/2 border-2 border-foreground bg-card px-2 py-1 text-left font-mono text-[10px] leading-snug text-card-foreground shadow-[3px_3px_0_0_var(--foreground)] sm:max-w-[14rem] sm:text-xs">
+                <span className="block font-bold">{p.name}</span>
+                {line}
+              </span>
+              {at.hearts > 0 && now - at.hearts < 6000 && (
+                <span aria-hidden className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2">
+                  {[0, 1, 2].map((k) => <span key={k} className="peluche-heart" style={{ left: `${(k - 1) * 18}px`, animationDelay: `${k * 0.35}s` }} />)}
+                </span>
+              )}
+              <span className="relative block" style={{ transform: at.mode === "tub" || at.mode === "water" ? "translateY(22%)" : undefined }}>
+                <img
+                  src={p.sprite}
+                  alt=""
+                  draggable={false}
+                  className={`pixelated block h-14 w-auto max-w-none shrink-0 drop-shadow-[0_4px_0_rgba(0,0,0,0.18)] sm:h-24 md:h-28 ${at.mode === "drag" ? "peluche-wiggle" : "peluche-bob"}`}
+                  style={{ scale: at.flip ? "-1 1" : undefined, clipPath: sunk, animationDelay: `${i * 0.23}s`, filter: wet ? "saturate(1.15) brightness(0.92)" : undefined }}
+                />
+                {wet && at.mode !== "tub" && (
+                  <span aria-hidden className="pointer-events-none absolute inset-0">
+                    {[18, 42, 66, 84].map((l, k) => <span key={l} className="peluche-drip" style={{ left: `${l}%`, animationDelay: `${k * 0.3}s` }} />)}
+                  </span>
+                )}
+                {at.mode === "tub" && (
+                  <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0">
+                    {[25, 55, 80].map((l, k) => <span key={l} className="peluche-steam" style={{ left: `${l}%`, animationDelay: `${k * 0.6}s` }} />)}
+                  </span>
+                )}
+                {at.splash > 0 && now - at.splash < 1500 && (
+                  <span key={at.splash} aria-hidden className="peluche-splash pointer-events-none absolute bottom-[20%] left-1/2" />
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <form
+        className="mx-auto flex max-w-3xl flex-col gap-2 px-4 pt-6 sm:flex-row"
+        onSubmit={(e) => { e.preventDefault(); const v = prompt.trim(); if (v) m.mutate({ data: { prompt: v, place: scene.label, lang } }); }}
+      >
+        <label htmlFor="peluche-prompt" className="sr-only">Say something to the plushies</label>
+        <input
+          id="peluche-prompt"
+          value={prompt}
+          maxLength={300}
+          onChange={(e) => setPrompt(e.target.value)}
+          placeholder={lang === "es" ? "Pregúntale lo que sea a los peluches…" : "Ask the plushies anything…"}
+          className="min-w-0 flex-1 border-2 border-foreground bg-card px-3 py-2 font-mono text-sm text-card-foreground outline-hidden focus:ring-3 focus:ring-ring"
+        />
+        <button type="submit" disabled={m.isPending || !prompt.trim()} className="border-2 border-foreground bg-primary px-4 py-2 font-mono text-sm uppercase tracking-widest text-primary-foreground disabled:opacity-50">
+          {m.isPending ? (lang === "es" ? "Pensando…" : "Thinking…") : lang === "es" ? "Dilo" : "Say it"}
+        </button>
+      </form>
+      {m.data?.error && <p className="pt-2 text-center font-mono text-xs text-muted-foreground">{m.data.error}</p>}
+      <p className="pt-3 text-center font-mono text-[11px] text-muted-foreground">{lang === "es" ? "Pasa el mouse o toca un peluche para oírlo. Arrástralos al agua, las tinas o las resbaladillas." : "Hover or tap a plushie to hear it. Drag them into water, tubs or slides."}</p>
+    </main>
+  );
+}

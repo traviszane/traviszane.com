@@ -68,7 +68,7 @@ export const plushies: Plush[] = [
       "My hoodie is green. My dreams are green. My fish sticks are... golden. Close enough.",
       "If you have fish sticks in your pocket, I will find them.",
       "Green is the best color. I will not be taking questions.",
-      "Can we paint the whole meadow greener? It's not green ENOUGH.",
+      "Can we paint this whole place greener? It's not green ENOUGH.",
     ],
   },
   {
@@ -120,3 +120,45 @@ export const plushies: Plush[] = [
     ],
   },
 ];
+
+// Said every so often on their own.
+export const loveLines: Partial<Record<PlushId, string[]>> = {
+  "tiger-piggy": [
+    "I love Mijael!",
+    "Mijael is the kindest person in the whole universe. Fact.",
+    "Mijael gives the BEST hugs. Better than Beyoncé's, and I would know.",
+    "If Mijael were a snack, he'd be the sweetest one.",
+    "Mijael, if you're reading this: you're my favorite!",
+  ],
+  "crab-piggy": [
+    "Travis is my best friend... ICON! LEGEND! DIVA!",
+    "Travis is the coolest. Almost as cute as me. Almost.",
+    "Nobody tells stories like Travis. ICON!",
+    "Travis carried me across the world. LEGEND behavior.",
+    "Travis is a DIVA and I mean that with my whole tiny heart.",
+  ],
+};
+
+// Reactions to places in a scene.
+export const reactionLines: Record<"splash" | "soak" | "slide", Partial<Record<PlushId, string>> & { default: string }> = {
+  splash: {
+    default: "Splash! I'm soaked!",
+    penguin: "Splash! Swimming is my thing! Any fish sticks down there?",
+    seal: "Splish splash! I'm a seal, this is my happy place!",
+    "crab-piggy": "My hair! Well... I still look cute wet.",
+    "tiger-piggy": "AAAH! This costume was a gift from Leonardo DiCaprio!",
+    capybara: "Back in my day I swam across rivers. Now I just float.",
+  },
+  soak: {
+    default: "Ahhh, so warm and cozy...",
+    capybara: "Hot water. Tangerines. Wisdom. This is peak capybara.",
+    seal: "So toasty! Thank you for this little bath!",
+    "tiger-piggy": "I own seven onsens in Japan. This one is cute though.",
+  },
+  slide: {
+    default: "Wheee!",
+    miffy: "Look at me: Wiiiiiii!!",
+    penguin: "Belly sliiiide! Like on the ice!",
+    capybara: "At my age? ...Okay, wheee.",
+  },
+};

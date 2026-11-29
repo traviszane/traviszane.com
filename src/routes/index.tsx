@@ -1,4 +1,5 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { PeluchePlayground } from "@/components/PeluchePlayground";
 import { getHost } from "@/lib/host.functions";
 import { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -10,7 +11,7 @@ import backdropUrl from "@/assets/scene-backdrop.jpg";
 export const Route = createFileRoute("/")({
   beforeLoad: async () => {
     const host = typeof window === "undefined" ? await getHost() : window.location.host;
-    if (host.startsWith("peluche.")) throw redirect({ to: "/peluche" });
+    return { isPeluche: host.startsWith("peluche.") };
   },
   head: () => ({
     meta: [
@@ -43,6 +44,12 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const { isPeluche } = Route.useRouteContext();
+  if (isPeluche) return <PeluchePlayground />;
+  return <PortfolioHome />;
+}
+
+function PortfolioHome() {
   const [hovered, setHovered] = useState<CharacterId | null>(null);
 
   return (
