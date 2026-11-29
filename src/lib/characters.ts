@@ -106,6 +106,9 @@ import dpos3 from "@/assets/quests/deepprove-os/receipt-3.webp.asset.json";
 import dpos4 from "@/assets/quests/deepprove-os/receipt-4.webp.asset.json";
 import dpos5 from "@/assets/quests/deepprove-os/receipt-5.webp.asset.json";
 
+import ocdjShot from "@/assets/quests/side/receipt-1.webp.asset.json";
+import zineShot from "@/assets/quests/side/receipt-2.webp.asset.json";
+import eyesShot from "@/assets/quests/side/receipt-3.webp.asset.json";
 import type { Embed } from "@/components/QuestEmbed";
 
 export type CharacterId = "writer" | "marketer" | "creator";
@@ -487,9 +490,35 @@ export const characters: Record<CharacterId, Character> = {
         ctas: [{ label: "View DeepProve", href: "https://lagrange.dev/deepprove" }],
       },
       {
+        slug: "eyes-on-ai",
+        title: "Tracking the AI Sentiment Landscape",
+        meta: "Quest II — Narrative & Sentiment Intelligence",
+        description: "Multi-source conversation tracking across Hacker News, Bluesky, and GDELT with deterministic sampling, framing labels, and a hard 200-request daily Gemini cap.",
+        tags: ["Marketing Engineering", "Narrative Intelligence", "Data Pipelines", "MCP"],
+        goal: "Track how conversations, launches, hype/slop signals, sentiment, and narrative framing shift across key AI topics and sources while enforcing strict daily API limits and honest methodology.",
+        outcome: "Live tracker with mood.json time series, doom-vs-utopia daily metrics, get_ai_mood MCP access, and a hard 200-request daily Gemini cap.",
+        details: {
+          client: "Public",
+          role: "Marketing Engineer",
+          timeframe: "2026",
+          situation: "Tracking AI narratives across news, social feeds, and developer threads generates massive volume and noisy spikes. Treating raw mention volume or uncalibrated sentiment as market share or product quality distorts decision-making, while unthrottled LLM calls quickly exhaust daily API allowances.",
+          approach: "Built an automated tracking system that treats narrative monitoring like a bounded data pipeline. Topics and keywords live in configuration, high-volume topics use deterministic sampling and deduplication so comparisons stay fair, and sentiment/framing classification piggybacks onto existing Bubble Meter and Slop Index Gemini requests rather than multiplying API calls. Methodology explicitly frames results as conversation tracking—never rankings.",
+          workItems: [
+            "Configured tracking across 10 topics (AI in general, AGI, AI startups, data centers, AI and jobs, OpenAI, Anthropic, Google/Gemini, Meta AI, xAI/Grok) and 3 sources (Hacker News, Bluesky, GDELT) via modules/mood.toml",
+            "Implemented deterministic per-topic/per-day sampling and canonical item deduplication to keep volume comparable across broad and niche topics",
+            "Added sentiment (positive, negative, neutral) and framing (doom, utopia, economic, everyday, regulation_ethics) labels inside shared Gemini batches alongside Bubble Meter and Slop Index outputs",
+            "Generated data/series/mood.json time series and daily doom-vs-utopia share/balance metrics with guardrails documenting conversation tracking vs. rankings",
+            "Enforced a shared 200-request daily Gemini budget with automatic sample throttling/queuing and request logging, plus a get_ai_mood(days, topic=None) MCP tool"
+],
+          metrics: [{ label: "Tracked AI topics", value: "10" }, { label: "Max daily Gemini calls", value: "200" }, { label: "Data sources (HN, Bluesky, GDELT)", value: "3" }],
+          gallery: [{ src: eyesShot.url, alt: "Tracking the AI Sentiment Landscape receipt" }],
+        },
+        ctas: [{ label: "View Eyes on AI", href: "https://eyesonai.traviszane.com/" }],
+      },
+      {
         slug: "marketing-engineering",
         title: "Redefining “Marketing” with Autonomous GTM Pipelines",
-        meta: "Quest II — Marketing Engineering",
+        meta: "Quest III — Marketing Engineering",
         description: "Building enterprise Growth OS infrastructure for major tech clients.",
         tags: ["Marketing Engineering", "Systems Architecture", "Product Marketing", "Content"],
         goal: "Transition three high-growth B2B tech companies away from disjointed \"random acts of content\" and into a continuous delivery pipeline for revenue.",
@@ -526,7 +555,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "deepprove-gtm",
         title: "AI Product \"DeepProve\"",
-        meta: "Quest III — Product Launch",
+        meta: "Quest IV — Product Launch",
         description: "Making verifiable AI playable and impossible to ignore.",
         tags: ["GTM", "Campaign", "Content", "Product Marketing"],
         goal: "Make zero-knowledge machine learning legible (and exciting) to developers and mainstream audiences, without alienating either.",
@@ -578,7 +607,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "la-token-launch",
         title: "Zero to $500M+ with $LA",
-        meta: "Quest IV — Product Launch",
+        meta: "Quest V — Product Launch",
         description: "Took a token from initial concept to nine-figure valuation at launch.",
         tags: ["Product Marketing", "GTM", "PR", "Partnerships"],
         goal: "Achieve everything required to launch a new token at scale (narrative, community infrastructure, and distribution), and execute the launch from beginning to end.",
@@ -629,7 +658,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "oasis-rebrand",
         title: "Creating a New Category for AI Infrastructure",
-        meta: "Quest V — Brand & Content",
+        meta: "Quest VI — Brand & Content",
         description: "767% social growth and ownership of a new category.",
         tags: ["Rebrand", "Positioning", "Product Marketing", "Social Growth"],
         goal: "Position the entire project around privacy-preserving AI, a genuinely differentiated category, before anyone else claimed it.",
@@ -683,7 +712,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "superlayer",
         title: "481% Growth Across Six Consumer Apps",
-        meta: "Quest VI — Social & Growth",
+        meta: "Quest VII — Social & Growth",
         description: "481% growth across key products in six months. Built brand recognition for an ecosystem of mobile and web apps.",
         tags: ["Product Marketing", "GTM", "Content", "Community"],
         goal: "Establish credibility across a portfolio of consumer apps (Unite, Joyride, Hotline, Trophy, SuperChamps, Taki), each requiring brand recognition and GTM strategy in a different vertical.",
@@ -718,7 +747,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "lagrange-social",
         title: "Niche Dev Account to Crypto Thought Leader",
-        meta: "Quest VII — Social & Growth",
+        meta: "Quest VIII — Social & Growth",
         description: "340% YoY growth, establishing Lagrange as a leader in emerging tech.",
         tags: ["Social Strategy", "Content", "Community", "Brand"],
         goal: "Grow @lagrangedev from a niche developer account into a recognized, trusted voice in verifiable AI and zero-knowledge technology.",
@@ -761,7 +790,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "rally",
         title: "Fast Company’s “Top 5 Most Innovative”",
-        meta: "Quest VIII — Brand & Content",
+        meta: "Quest IX — Brand & Content",
         description: "Winning an audience of creators and consumers with bespoke social and PR strategy.",
         tags: ["PR", "Social Strategy", "Content", "Community"],
         goal: "Build a content and community presence that told the creator-token story clearly (and get it in front of the right people).",
@@ -808,7 +837,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "azuki-odyssey",
         title: "Bridging ZK Infrastructure with Mainstream NFTs",
-        meta: "Quest IX — Experiential",
+        meta: "Quest X — Experiential",
         description: "Made zero-knowledge technology accessible to mainstream crypto.",
         tags: ["Partnerships", "Product Marketing", "Campaign", "Consumer"],
         goal: "Make Lagrange's ZK Coprocessor tangible and beautiful for a mainstream NFT audience by partnering with the leading consumer brand in crypto.",
@@ -849,7 +878,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "colangelo-influencer",
         title: "The 15-Client Influencer Revenue Playbook",
-        meta: "Quest X — Influencer Marketing",
+        meta: "Quest XI — Influencer Marketing",
         description: "Launched a program that won 15+ new clients, setting the standard for influencer marketing in the food and beverage industry.",
         tags: ["Partnerships", "Content", "Strategy", "Brand"],
         goal: "Lead a new influencer marketing program for a portfolio of premium alcohol and beverage brands, each with distinct audiences, aesthetics, and compliance requirements.",
@@ -891,7 +920,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "refinery29-unleashed",
         title: "650K+ Reach Film Release With Zero Ad Spend",
-        meta: "Quest XI — Creative Direction",
+        meta: "Quest XII — Creative Direction",
         description: "654K reach. 8.92% engagement. Zero budget.",
         tags: ["Partnerships", "Content", "Strategy", "Brand"],
         goal: "Create genuine hype for a Refinery29 documentary launch with no marketing budget, using nothing but creative leverage and organic campaigns.",
@@ -938,31 +967,6 @@ export const characters: Record<CharacterId, Character> = {
           },
         ],
       },
-      {
-        slug: "eyes-on-ai",
-        title: "Tracking AI Launches, Slop, Bubbles & Mood Without API Burn",
-        meta: "Quest XII — Narrative & Sentiment Intelligence",
-        description: "Multi-source conversation tracking across Hacker News, Bluesky, and GDELT with deterministic sampling, framing labels, and a hard 200-request daily Gemini cap.",
-        tags: ["Marketing Engineering", "Narrative Intelligence", "Data Pipelines", "MCP"],
-        goal: "Track how conversations, launches, hype/slop signals, sentiment, and narrative framing shift across key AI topics and sources while enforcing strict daily API limits and honest methodology.",
-        outcome: "Live tracker with mood.json time series, doom-vs-utopia daily metrics, get_ai_mood MCP access, and a hard 200-request daily Gemini cap.",
-        details: {
-          client: "Eyes on AI (Self-Initiated)",
-          role: "Marketing Engineer",
-          timeframe: "2026",
-          situation: "Tracking AI narratives across news, social feeds, and developer threads generates massive volume and noisy spikes. Treating raw mention volume or uncalibrated sentiment as market share or product quality distorts decision-making, while unthrottled LLM calls quickly exhaust daily API allowances.",
-          approach: "Built an automated tracking system that treats narrative monitoring like a bounded data pipeline. Topics and keywords live in configuration, high-volume topics use deterministic sampling and deduplication so comparisons stay fair, and sentiment/framing classification piggybacks onto existing Bubble Meter and Slop Index Gemini requests rather than multiplying API calls. Methodology explicitly frames results as conversation tracking—never rankings.",
-          workItems: [
-            "Configured tracking across 10 topics (AI in general, AGI, AI startups, data centers, AI and jobs, OpenAI, Anthropic, Google/Gemini, Meta AI, xAI/Grok) and 3 sources (Hacker News, Bluesky, GDELT) via modules/mood.toml",
-            "Implemented deterministic per-topic/per-day sampling and canonical item deduplication to keep volume comparable across broad and niche topics",
-            "Added sentiment (positive, negative, neutral) and framing (doom, utopia, economic, everyday, regulation_ethics) labels inside shared Gemini batches alongside Bubble Meter and Slop Index outputs",
-            "Generated data/series/mood.json time series and daily doom-vs-utopia share/balance metrics with guardrails documenting conversation tracking vs. rankings",
-            "Enforced a shared 200-request daily Gemini budget with automatic sample throttling/queuing and request logging, plus a get_ai_mood(days, topic=None) MCP tool"
-],
-          metrics: [{ label: "Tracked AI topics", value: "10" }, { label: "Max daily Gemini calls", value: "200" }, { label: "Data sources (HN, Bluesky, GDELT)", value: "3" }],
-        },
-        ctas: [{ label: "View Eyes on AI \u2197", href: "https://eyesonai.traviszane.com/" }],
-      },
     ],
   },
   creator: {
@@ -996,9 +1000,58 @@ export const characters: Record<CharacterId, Character> = {
     abilities: ["UX", "Creative Code", "Photography", "Video", "Zine-Making"],
     chapters: [
       {
+        slug: "zine-room",
+        title: "A Global, Multilingual Zine Library",
+        meta: "Quest I — Editorial & Multilingual Systems",
+        description: "Collecting public-domain and Creative Commons zines from the Internet Archive, generating context notes and 10-language translations, and gating publication behind PR review.",
+        tags: ["Editorial Systems", "Multilingual UX", "Automation", "MCP"],
+        goal: "Surface independent zines from around the world in a reader's language with historical/scene context—while filtering out institutional noise, respecting licenses, preventing hallucinated backstory, and keeping human approval before publishing.",
+        outcome: "Live with IIIF-backed reading, catalog.json and per-zine JSON feeds, PR-gated releases, and random_zine / search_zines MCP tools.",
+        details: {
+          role: "Creator & Systems Builder",
+          timeframe: "2026",
+          situation: "Independent zines preserve subcultural voices and local scenes, yet many digitized items are buried under academic or institutional PDFs, lack translations, or carry restrictive licenses (like NoDerivatives). Fully automated publishing risks inventing missing dates/places or pushing unreviewed content live.",
+          approach: "Combined strict source and license filtering with a human-in-the-loop pull-request workflow. The collector keeps only zines with valid IIIF manifests and translation-permissive licenses; batched Gemini jobs extract text, assign topics/vibes, write grounded “About this zine” context notes strictly from zine pages and Internet Archive metadata, and translate across 10 languages inside a shared 100-request daily cap—while every batch waits for human PR merge before going public.",
+          workItems: [
+            "Built zines collect to query the Internet Archive, filter out academic/institutional texts, verify IIIF page manifests, and allow only translation-permissive licenses (excluding ND, unknown, or missing licenses while flagging edge cases)",
+            "Built the zines daily GitHub Actions workflow using batched Gemini calls within a shared 100-request daily cap to extract page text, verify zine status, classify topics and vibes, and extract publisher, city/country, and year metadata",
+            "Added grounded 2–3 sentence “About this zine” context blurbs strictly tied to zine pages and metadata (leaving unknown facts unguessed) plus content flags for explicit, hateful, or PII material",
+            "Generated translations across 10 target languages (English, Spanish, Portuguese, French, German, Italian, Japanese, Simplified Chinese, Korean, Arabic) and published static data/catalog.json and data/zines/<id>.json feeds on GitHub Pages via Cloudflare DNS",
+            "Built a mobile-first, paper-tactile reader (spread/swipe/keyboard controls, original vs. translated view, language/topic/vibe filters, shuffle) and read-only random_zine and search_zines MCP tools"
+],
+          metrics: [{ label: "Target languages", value: "10" }, { label: "Shared daily Gemini cap", value: "100" }, { label: "Human PR approval gate", value: "100%" }],
+          gallery: [{ src: zineShot.url, alt: "A Global, Multilingual Zine Library receipt" }],
+        },
+        ctas: [{ label: "View Zine Room", href: "https://zineroom.traviszane.com/" }],
+      },
+      {
+        slug: "ocdj",
+        title: "Open-Source DJ Library Auditing, Tagging, & Sourcing",
+        meta: "Quest II — Creative Tooling & Audio Workflows",
+        description: "Python tooling for Rekordbox audits, offline spectral audio checks, artist origin and vocal language tags, and multi-store crate buy-lists.",
+        tags: ["Creative Tooling", "Python", "Audio Analysis", "DJ Workflows"],
+        goal: "Keep large DJ libraries clean, verified, and set-ready—catching low-quality or transcoded files, tagging artist origin and vocal language reliably, protecting existing cues/ratings/backups, and turning crate gaps into track sourcing links.",
+        outcome: "Live with Rekordbox workflows, ffmpeg/numpy audio checks, #from-* and #lang-* tags, multi-store search links, and Spotify/CSV playlist support.",
+        details: {
+          role: "Creator & Tooling Engineer",
+          timeframe: "2026",
+          situation: "Preparing sets across growing music libraries breaks down when files have questionable audio quality or transcodes, missing context like artist origin or vocal language, or scattered crate ideas. Worse, careless tagging scripts can overwrite user ratings, cue points, or original metadata.",
+          approach: "Designed around safety first and fast, repeatable DJ prep. Every edit path prioritizes tag backups and non-destructive rules so ratings and cues stay untouched; local ffmpeg and numpy analysis checks audio integrity offline with conservative transcode thresholds; multi-signal detection writes clean #from-* and #lang-* hashtags into comment fields; and buy-list generation builds search links across active stores with Spotify playlist ingestion (GET /playlists/{id}/items) plus CSV fallback.",
+          workItems: [
+            "Built Rekordbox XML (private/) parsing with pre-edit tag backups and non-destructive write-back rules that preserve ratings and cue points",
+            "Implemented offline audio/spectral verification using ffmpeg and numpy with conservative transcode thresholds",
+            "Added multi-signal artist origin and vocal language detection that writes standardized #from-* and #lang-* tags into comment metadata",
+            "Created a buy-list builder generating search links across active stores (Bandcamp, Beatport, Traxsource, Volumo, Qobuz) and supporting Spotify playlist ingestion (GET /playlists/{id}/items) with CSV fallback"
+],
+          metrics: [{ label: "Active stores linked", value: "5" }, { label: "Tag families (#from-*, #lang-*)", value: "2" }, { label: "Destructive cue/rating overwrites", value: "0" }],
+          gallery: [{ src: ocdjShot.url, alt: "Open-Source DJ Library Auditing, Tagging, & Sourcing receipt" }],
+        },
+        ctas: [{ label: "View OCDJ", href: "https://ocdj.traviszane.com/" }],
+      },
+      {
         slug: "instagram",
         title: "Mixed-Media Storytelling",
-        meta: "Quest I — Social",
+        meta: "Quest III — Social",
         description: "A decade of documentary photography, video, and words on @travis_zane.",
         tags: ["Photography", "Lifestyle", "Documentary"],
         goal: "Build an authentic audience around travel, creativity, and personal storytelling without chasing trends or optimizing for the algorithm. Let the life be the content.",
@@ -1037,7 +1090,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "youtube",
         title: "Experimental Video",
-        meta: "Quest II — Film",
+        meta: "Quest IV — Film",
         description: "Documentary shorts, personal films, and branded content.",
         tags: ["Documentary", "Short Film", "Art"],
         goal: "Develop a distinct visual voice through film and video: documentary-style, narrative-driven, intimate. Treat the camera as a tool for emotional honesty, not just documentation.",
@@ -1077,7 +1130,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "photography",
         title: "Editorial Photography",
-        meta: "Quest III — Photography",
+        meta: "Quest V — Photography",
         description: "Featured at the Japanese American National Museum in Los Angeles.",
         tags: ["Editorial", "Documentary", "Art"],
         goal: "Document life experience through photography, capturing the textures of culture, environment, technology, and mental health that are quintessential to the 'American experience.'",
@@ -1122,7 +1175,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "branded-content",
         title: "Brand Collaborations",
-        meta: "Quest IV — Branded Content",
+        meta: "Quest VI — Branded Content",
         description: "Storytelling that serves the brand without betraying the audience.",
         tags: ["Partnerships", "Lifestyle", "Social"],
         goal: "Create a body of partnership work that feels authentic and relatable, regardless of the industry.",
@@ -1158,7 +1211,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "ayem",
         title: "ayem Community & Studio",
-        meta: "Quest V — Experiences",
+        meta: "Quest VII — Experiences",
         description: "An experiment in queer education, launched online and in-person.",
         tags: ["Community", "Events", "Education"],
         goal: "Create physical and online spaces for the queer community designed for creative expression, connection, and honest conversation around identity and relationships.",
@@ -1195,55 +1248,6 @@ export const characters: Record<CharacterId, Character> = {
             href: "/quest-assets/ayem-relationship-anarchy-zine.pdf",
           },
         ],
-      },
-      {
-        slug: "zine-room",
-        title: "A Multilingual Independent Zine Library With Grounded Context & Human Review",
-        meta: "Quest VI — Editorial & Multilingual Systems",
-        description: "Collecting public-domain and Creative Commons zines from the Internet Archive, generating context notes and 10-language translations, and gating publication behind PR review.",
-        tags: ["Editorial Systems", "Multilingual UX", "Automation", "MCP"],
-        goal: "Surface independent zines from around the world in a reader's language with historical/scene context—while filtering out institutional noise, respecting licenses, preventing hallucinated backstory, and keeping human approval before publishing.",
-        outcome: "Live with IIIF-backed reading, catalog.json and per-zine JSON feeds, PR-gated releases, and random_zine / search_zines MCP tools.",
-        details: {
-          client: "Zine Room (Self-Initiated)",
-          role: "Creator & Systems Builder",
-          timeframe: "2026",
-          situation: "Independent zines preserve subcultural voices and local scenes, yet many digitized items are buried under academic or institutional PDFs, lack translations, or carry restrictive licenses (like NoDerivatives). Fully automated publishing risks inventing missing dates/places or pushing unreviewed content live.",
-          approach: "Combined strict source and license filtering with a human-in-the-loop pull-request workflow. The collector keeps only zines with valid IIIF manifests and translation-permissive licenses; batched Gemini jobs extract text, assign topics/vibes, write grounded “About this zine” context notes strictly from zine pages and Internet Archive metadata, and translate across 10 languages inside a shared 100-request daily cap—while every batch waits for human PR merge before going public.",
-          workItems: [
-            "Built zines collect to query the Internet Archive, filter out academic/institutional texts, verify IIIF page manifests, and allow only translation-permissive licenses (excluding ND, unknown, or missing licenses while flagging edge cases)",
-            "Built the zines daily GitHub Actions workflow using batched Gemini calls within a shared 100-request daily cap to extract page text, verify zine status, classify topics and vibes, and extract publisher, city/country, and year metadata",
-            "Added grounded 2–3 sentence “About this zine” context blurbs strictly tied to zine pages and metadata (leaving unknown facts unguessed) plus content flags for explicit, hateful, or PII material",
-            "Generated translations across 10 target languages (English, Spanish, Portuguese, French, German, Italian, Japanese, Simplified Chinese, Korean, Arabic) and published static data/catalog.json and data/zines/<id>.json feeds on GitHub Pages via Cloudflare DNS",
-            "Built a mobile-first, paper-tactile reader (spread/swipe/keyboard controls, original vs. translated view, language/topic/vibe filters, shuffle) and read-only random_zine and search_zines MCP tools"
-],
-          metrics: [{ label: "Target languages", value: "10" }, { label: "Shared daily Gemini cap", value: "100" }, { label: "Human PR approval gate", value: "100%" }],
-        },
-        ctas: [{ label: "View Zine Room \u2197", href: "https://zineroom.traviszane.com/" }],
-      },
-      {
-        slug: "ocdj",
-        title: "Non-Destructive DJ Library Auditing, Origin Tagging & Crate Sourcing",
-        meta: "Quest VII — Creative Tooling & Audio Workflows",
-        description: "Python tooling for Rekordbox audits, offline spectral audio checks, artist origin and vocal language tags, and multi-store crate buy-lists.",
-        tags: ["Creative Tooling", "Python", "Audio Analysis", "DJ Workflows"],
-        goal: "Keep large DJ libraries clean, verified, and set-ready—catching low-quality or transcoded files, tagging artist origin and vocal language reliably, protecting existing cues/ratings/backups, and turning crate gaps into track sourcing links.",
-        outcome: "Live with Rekordbox workflows, ffmpeg/numpy audio checks, #from-* and #lang-* tags, multi-store search links, and Spotify/CSV playlist support.",
-        details: {
-          client: "OCDJ (Self-Initiated)",
-          role: "Creator & Tooling Engineer",
-          timeframe: "2026",
-          situation: "Preparing sets across growing music libraries breaks down when files have questionable audio quality or transcodes, missing context like artist origin or vocal language, or scattered crate ideas. Worse, careless tagging scripts can overwrite user ratings, cue points, or original metadata.",
-          approach: "Designed around safety first and fast, repeatable DJ prep. Every edit path prioritizes tag backups and non-destructive rules so ratings and cues stay untouched; local ffmpeg and numpy analysis checks audio integrity offline with conservative transcode thresholds; multi-signal detection writes clean #from-* and #lang-* hashtags into comment fields; and buy-list generation builds search links across active stores with Spotify playlist ingestion (GET /playlists/{id}/items) plus CSV fallback.",
-          workItems: [
-            "Built Rekordbox XML (private/) parsing with pre-edit tag backups and non-destructive write-back rules that preserve ratings and cue points",
-            "Implemented offline audio/spectral verification using ffmpeg and numpy with conservative transcode thresholds",
-            "Added multi-signal artist origin and vocal language detection that writes standardized #from-* and #lang-* tags into comment metadata",
-            "Created a buy-list builder generating search links across active stores (Bandcamp, Beatport, Traxsource, Volumo, Qobuz) and supporting Spotify playlist ingestion (GET /playlists/{id}/items) with CSV fallback"
-],
-          metrics: [{ label: "Active stores linked", value: "5" }, { label: "Tag families (#from-*, #lang-*)", value: "2" }, { label: "Destructive cue/rating overwrites", value: "0" }],
-        },
-        ctas: [{ label: "View OCDJ \u2197", href: "https://ocdj.traviszane.com/" }],
       },
     ],
   },
