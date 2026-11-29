@@ -330,3 +330,27 @@
 @keyframes peluche-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.4cqw); } }
 .peluche-fadein { animation: peluche-fadein 0.9s ease-out; }
 @keyframes peluche-fadein { from { opacity: 0; } to { opacity: 1; } }
+
+.peluche-wave-blue { background: rgba(120,220,255,0.85); box-shadow: 0 0 0.6cqw rgba(80,180,255,0.7); }
+.peluche-fall-drop { position: absolute; width: 0.3cqw; height: 1.4cqw; background: rgba(230,250,255,0.85); border-radius: 2px; animation: peluche-drip 0.9s linear infinite; }
+@keyframes peluche-drip { from { transform: translateY(0); opacity: 0.9; } to { transform: translateY(5.5cqw); opacity: 0.2; } }
+.peluche-ring { position: absolute; width: 6cqw; height: 2.2cqw; margin: -1.1cqw 0 0 -3cqw; border: 2px solid rgba(255,255,255,0.7); border-radius: 50%; animation: peluche-ring 2.4s ease-out infinite; }
+@keyframes peluche-ring { from { transform: scale(0.2); opacity: 0.9; } to { transform: scale(2.2); opacity: 0; } }
+.peluche-bubble { position: absolute; width: 0.7cqw; height: 0.7cqw; border: 1.5px solid rgba(255,255,255,0.85); border-radius: 50%; animation: peluche-bubble 2.2s ease-in infinite; }
+@keyframes peluche-bubble { 0% { transform: translateY(0) scale(0.4); opacity: 0; } 20% { opacity: 1; } 85% { transform: translateY(-2.5cqw) scale(1); opacity: 0.9; } 100% { transform: translateY(-2.8cqw) scale(1.5); opacity: 0; } }
+.peluche-surf { position: absolute; width: 110%; height: 1.4cqw; border-radius: 50%; background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.85), rgba(255,255,255,0.2) 50%, transparent 70%); animation: peluche-surf 4.5s ease-in-out infinite; }
+@keyframes peluche-surf { 0% { transform: translateY(9cqw) scaleX(0.9); opacity: 0; } 30% { opacity: 0.9; } 75% { transform: translateY(0) scaleX(1.05); opacity: 0.8; } 100% { transform: translateY(-0.6cqw) scaleX(1.1); opacity: 0; } }
+.peluche-trickle { position: absolute; width: 0.25cqw; height: 2cqw; border-radius: 2px; background: linear-gradient(transparent, rgba(220,245,255,0.8), transparent); animation: peluche-trickle 6s linear infinite; }
+@keyframes peluche-trickle { from { transform: translateY(0); opacity: 0; } 15% { opacity: 0.8; } 85% { opacity: 0.8; } to { transform: translateY(22cqw); opacity: 0; } }
+.peluche-fish { position: absolute; font-size: 1.6cqw; line-height: 1; opacity: 0.8; animation: peluche-fish 14s linear infinite; }
+@keyframes peluche-fish { 0% { transform: translate(0, 0) scaleX(-1); } 25% { transform: translate(28cqw, -1cqw) scaleX(-1); } 50% { transform: translate(56cqw, 1cqw) scaleX(-1); } 75% { transform: translate(84cqw, -0.5cqw) scaleX(-1); } 100% { transform: translate(112cqw, 0) scaleX(-1); } }
+/* Fuzzy soot sprite (susuwatari): spiky conic halo around a round body */
+.peluche-soot { background: #141212; box-shadow: none; }
+.peluche-soot::before { content: ""; position: absolute; inset: -45%; border-radius: 50%; background: repeating-conic-gradient(#141212 0deg 5deg, transparent 5deg 11deg); mask: radial-gradient(circle, #000 42%, transparent 70%); animation: peluche-fuzz 1.2s steps(2) infinite; }
+.peluche-soot::after { content: ""; position: absolute; inset: -20%; border-radius: 50%; background: repeating-conic-gradient(from 4deg, #141212 0deg 4deg, transparent 4deg 9deg); mask: radial-gradient(circle, #000 55%, transparent 72%); }
+@keyframes peluche-fuzz { 50% { rotate: 6deg; } }
+.peluche-soot i { z-index: 1; }
+.peluche-fish { width: 1.6cqw; height: 0.7cqw; border-radius: 50%; background: #ffb340; font-size: 0; }
+.peluche-fish[data-c="1"] { background: #ffe066; }
+.peluche-fish::after { content: ""; position: absolute; right: -0.6cqw; top: 0.05cqw; border-left: 0.7cqw solid currentColor; border-top: 0.3cqw solid transparent; border-bottom: 0.3cqw solid transparent; color: inherit; }
+.peluche-fish { color: #ffb340; } .peluche-fish[data-c="1"] { color: #ffe066; }

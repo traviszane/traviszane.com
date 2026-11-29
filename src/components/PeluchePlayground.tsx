@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { X } from "lucide-react";
@@ -27,6 +28,32 @@ function homes(s: Scene): P[] {
     y: i % 2 ? y1 + (y2 - y1) * 0.75 : y1 + (y2 - y1) * 0.25,
     flip: i % 2 === 1, mode: "idle", wetUntil: 0, splash: 0, hearts: 0,
   }));
+}
+
+function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
+  const zs = scene.zones.filter((z) => z.kind === "water" || z.kind === "tub");
+  const at = (x: number, y: number, extra: CSSProperties = {}): CSSProperties => ({ left: `${x}%`, top: `${y}%`, ...extra });
+  const d = (k: number, step = 0.7) => ({ animationDelay: `${-k * step}s` });
+  if (scene.id === "cdmx") return (<>
+    {[0, 1, 2, 3].map((k) => <span key={"f" + k} className="peluche-fall-drop" style={at(74.6 + k * 0.5, 60, d(k, 0.25))} />)}
+    {[0, 1, 2].map((k) => <span key={"r" + k} className="peluche-ring" style={at(75.6, 69.5, d(k, 0.8))} />)}
+  </>);
+  if (scene.id === "onsen") return (<>{zs.flatMap((z, i) => Array.from({ length: i === 0 ? 8 : 3 }, (_, k) => {
+    const r = z.rect;
+    return <span key={`${i}-${k}`} className="peluche-bubble" style={at(r.x1 + (r.x2 - r.x1) * (0.2 + ((k * 0.37) % 0.6)), r.y1 + (r.y2 - r.y1) * (0.35 + ((k * 0.23) % 0.45)), d(k + i, 0.45))} />;
+  }))}</>);
+  if (scene.id === "rio") return (<>{[0, 1, 2].map((k) => <span key={k} className="peluche-surf" style={at(-5, 71, d(k, 1.5))} />)}</>);
+  if (scene.id === "china") return (<>{zs.flatMap((z) => Array.from({ length: 6 }, (_, k) => (
+    <span key={k} className="peluche-trickle" style={at(z.rect.x1 + (z.rect.x2 - z.rect.x1) * (0.25 + ((k * 0.31) % 0.5)), z.rect.y1 + 4, d(k, 1.1))} />
+  )))}</>);
+  const blue = scene.id === "yacht";
+  return (<>
+    {zs.flatMap((z, i) => Array.from({ length: blue ? 14 : 8 }, (_, k) => {
+      const r = z.rect, w = r.x2 - r.x1, h = r.y2 - r.y1;
+      return <span key={`${i}-${k}`} className={blue ? "peluche-wave peluche-wave-blue" : "peluche-wave"} style={at(r.x1 + w * (0.15 + ((k * 0.37) % 0.7)), r.y1 + h * (0.25 + ((k * 0.29) % 0.6)), d(k))} />;
+    }))}
+    {blue && [0, 1, 2, 3, 4].map((k) => <span key={"fish" + k} className="peluche-fish" style={at(-6, 76 + ((k * 5) % 20), { animationDelay: `${-k * 3.3}s`, animationDuration: `${12 + k * 2}s` })} data-c={k % 2} />)}
+  </>);
 }
 
 const JUAREZ_LAMPS: [number, number][] = [[14.7, 14.4], [43.5, 7.5], [48.9, 7.2], [58.7, 14.4], [78.6, 14.4], [94.3, 22], [1.7, 38.7], [96.5, 57.5], [2.8, 75], [93.4, 82.5], [75.9, 97], [15, 97]];
@@ -265,12 +292,7 @@ export function PeluchePlayground() {
           <img key={sc.id} src={sc.image} alt={sc.id === scene.id ? sc.label : ""} aria-hidden={sc.id !== scene.id} className="pixelated absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out" style={{ opacity: sc.id === scene.id ? 1 : 0 }} draggable={false} />
         ))}
         <div aria-hidden key={scene.id} className="peluche-ambient peluche-fadein pointer-events-none absolute inset-0 overflow-hidden">
-          {scene.zones.filter((z) => z.kind === "water" || z.kind === "tub").flatMap((z, k) => {
-            const w = z.rect.x2 - z.rect.x1, h = z.rect.y2 - z.rect.y1;
-            return Array.from({ length: z.kind === "tub" ? 3 : 8 }, (_, j) => (
-              <span key={`${k}-${j}`} className="peluche-wave" style={{ left: `${z.rect.x1 + w * (0.2 + ((j * 0.37) % 0.6))}%`, top: `${z.rect.y1 + h * (0.25 + ((j * 0.29) % 0.5))}%`, animationDelay: `${-j * 0.7}s` }} />
-            ));
-          })}
+          <WaterFx scene={scene} />
           {scene.ambient.map((kind) => kind === "candles" ? JUAREZ_LAMPS.map(([x, y], k) => (
               <span key={kind + k} className="peluche-candle" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-k * 0.37}s` }} />
             )) : kind === "patrons" ? JUAREZ_PATRONS.map(([x, y], k) => (
