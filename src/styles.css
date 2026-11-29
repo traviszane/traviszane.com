@@ -271,6 +271,9 @@
 }
 .peluche-bob { animation: peluche-bob 0.9s steps(2) infinite; }
 @media (prefers-reduced-motion: reduce) { .peluche-bob { animation: none; } }
+@keyframes peluche-swing { 0%, 100% { rotate: 28deg; } 50% { rotate: -28deg; } }
+.peluche-swing { transform-origin: 50% -180%; animation: peluche-swing 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .peluche-swing { animation: none; } }
 .peluche-wiggle { animation: peluche-wiggle 0.3s steps(2) infinite; }
 @keyframes peluche-wiggle { 0%,100% { rotate: -6deg; } 50% { rotate: 6deg; } }
 .peluche-drip { position: absolute; top: 30%; width: 5px; height: 7px; background: oklch(0.72 0.14 235); border-radius: 0 0 3px 3px; animation: peluche-drip 1.2s ease-in infinite; }

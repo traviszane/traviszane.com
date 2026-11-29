@@ -9,13 +9,15 @@ import china from "@/assets/peluche/scene-china.jpg";
 import yacht from "@/assets/peluche/scene-yacht.jpg";
 import playground from "@/assets/peluche/scene-playground.jpg";
 import onsen from "@/assets/peluche/scene-onsen.jpg";
+import seoul from "@/assets/peluche/scene-seoul.jpg";
 import type { PlushId } from "./peluche";
 
 export type Rect = { x1: number; y1: number; x2: number; y2: number };
 export type Zone =
   | { kind: "water"; rect: Rect }
   | { kind: "tub"; rect: Rect }
-  | { kind: "slide"; rect: Rect; from: { x: number; y: number }; to: { x: number; y: number } };
+  | { kind: "slide"; rect: Rect; from: { x: number; y: number }; to: { x: number; y: number }; tunnel?: boolean }
+  | { kind: "swing"; rect: Rect; seat: { x: number; y: number } };
 
 export type Scene = {
   id: string;
@@ -25,6 +27,8 @@ export type Scene = {
   zones: Zone[];
   favorites: PlushId[] | "all";
   /** If set, plushies start the scene soaking in tubs at these spots (%). */
+  /** Plushies dropped in water keep swimming around inside it. */
+  swim?: boolean;
   soakSpots?: { x: number; y: number }[];
   favoriteLine: Partial<Record<PlushId, string>>;
 };
@@ -39,7 +43,7 @@ export const scenes: Scene[] = [
     favorites: [], favoriteLine: {},
   },
   {
-    id: "kyoto", label: "Kyoto in spring", image: kyoto,
+    id: "kyoto", label: "Kyoto River", image: kyoto,
     walk: { x1: 15, y1: 45, x2: 90, y2: 62 },
     zones: [{ kind: "water", rect: { x1: 0, y1: 68, x2: 32, y2: 100 } }],
     favorites: "all",
@@ -53,7 +57,7 @@ export const scenes: Scene[] = [
     },
   },
   {
-    id: "shibuya", label: "Shibuya nights, Tokyo", image: shibuya,
+    id: "shibuya", label: "Shibuya, Tokyo", image: shibuya,
     walk: { x1: 10, y1: 66, x2: 90, y2: 95 },
     zones: [],
     favorites: ["capybara", "tiger-piggy"],
@@ -70,7 +74,7 @@ export const scenes: Scene[] = [
     favoriteLine: { seal: "Snow and aurora lights! This is my favorite place in the whole world." },
   },
   {
-    id: "rio", label: "Beach in Rio", image: rio,
+    id: "rio", label: "Rio de Janeiro, Brazil", image: rio,
     walk: { x1: 12, y1: 45, x2: 88, y2: 66 },
     zones: [{ kind: "water", rect: { x1: 0, y1: 70, x2: 100, y2: 100 } }],
     favorites: ["tiger-piggy", "crab-piggy"],
@@ -80,7 +84,7 @@ export const scenes: Scene[] = [
     },
   },
   {
-    id: "china", label: "Green mountains, China", image: china,
+    id: "china", label: "Huangshan, China", image: china,
     walk: { x1: 38, y1: 48, x2: 82, y2: 82 },
     zones: [{ kind: "water", rect: { x1: 6, y1: 52, x2: 30, y2: 98 } }],
     favorites: ["miffy", "penguin"],
@@ -90,17 +94,20 @@ export const scenes: Scene[] = [
     },
   },
   {
-    id: "yacht", label: "On a yacht", image: yacht,
+    id: "yacht", label: "The Bahamas", image: yacht,
     walk: { x1: 25, y1: 32, x2: 75, y2: 52 },
     zones: [{ kind: "water", rect: { x1: 0, y1: 70, x2: 100, y2: 100 } }],
+    swim: true,
     favorites: ["penguin", "big-penpen"],
     favoriteLine: { "big-penpen": "So many fish! I'll share with everyone!", penguin: "So. Many. Fish. Fish sticks in the making!!" },
   },
   {
-    id: "playground", label: "Slide playground", image: playground,
+    id: "playground", label: "Davis, California", image: playground,
     walk: { x1: 30, y1: 55, x2: 75, y2: 92 },
     zones: [
-      { kind: "slide", rect: { x1: 8, y1: 10, x2: 24, y2: 55 }, from: { x: 18, y: 22 }, to: { x: 14, y: 54 } },
+      { kind: "slide", rect: { x1: 8, y1: 10, x2: 24, y2: 55 }, from: { x: 18, y: 22 }, to: { x: 14, y: 54 }, tunnel: true },
+      { kind: "swing", rect: { x1: 8, y1: 58, x2: 17, y2: 80 }, seat: { x: 13, y: 76 } },
+      { kind: "swing", rect: { x1: 17, y1: 58, x2: 26, y2: 80 }, seat: { x: 21, y: 76 } },
       { kind: "slide", rect: { x1: 45, y1: 5, x2: 56, y2: 45 }, from: { x: 50, y: 14 }, to: { x: 50, y: 46 } },
       { kind: "slide", rect: { x1: 76, y1: 15, x2: 94, y2: 47 }, from: { x: 80, y: 24 }, to: { x: 89, y: 47 } },
     ],
@@ -108,7 +115,7 @@ export const scenes: Scene[] = [
     favoriteLine: { miffy: "SO MANY SLIDES!!! Look at me: Wiiiiiii!!" },
   },
   {
-    id: "onsen", label: "Outdoor onsen", image: onsen,
+    id: "onsen", label: "Hirayu, Takayama", image: onsen,
     walk: { x1: 25, y1: 28, x2: 75, y2: 40 },
     zones: [
       { kind: "tub", rect: { x1: 28, y1: 44, x2: 72, y2: 90 } },
@@ -124,6 +131,16 @@ export const scenes: Scene[] = [
     ],
     favorites: ["capybara"],
     favoriteLine: { capybara: "Ahh, hot water and tangerines. This is the capybara way. I am home." },
+  },
+  {
+    id: "seoul", label: "Myeongdong, Seoul", image: seoul,
+    walk: { x1: 10, y1: 68, x2: 90, y2: 95 },
+    zones: [],
+    favorites: ["tiger-piggy", "crab-piggy"],
+    favoriteLine: {
+      "tiger-piggy": "WONHO! Wonho is my best friend. He texts me every day. (He does not.)",
+      "crab-piggy": "Wonho is cute... but I'm cuter. And smaller. Look at me.",
+    },
   },
 ];
 

@@ -161,7 +161,7 @@ export const loveLines: Partial<Record<PlushId, string[]>> = {
 };
 
 // Reactions to places in a scene.
-export const reactionLines: Record<"splash" | "soak" | "slide" | "cold", Partial<Record<PlushId, string>> & { default: string }> = {
+export const reactionLines: Record<"splash" | "soak" | "slide" | "cold" | "swing" | "tunnel", Partial<Record<PlushId, string>> & { default: string }> = {
   splash: {
     default: "Splash! I'm soaked!",
     penguin: "Splash! Swimming is my thing! Any fish sticks down there?",
@@ -191,5 +191,17 @@ export const reactionLines: Record<"splash" | "soak" | "slide" | "cold", Partial
     penguin: "Cold is fine for a penguin... but the hot tub was nicer!",
     miffy: "Brrr! Let me slide back in! Wiiiiiii!!",
     "big-penpen": "Brrr! Somebody give me a big warm hug!",
+  },
+  swing: {
+    default: "Swing, swing, higher!",
+    miffy: "Higher! Higher! Look at me: Wiiiiiii!!",
+    "tiger-piggy": "I swung like this on Beyoncé's yacht. Twice.",
+    "crab-piggy": "Swinging AND gorgeous. Multitasking.",
+    capybara: "Ah, the swing. I did this at the clerb in '81.",
+  },
+  tunnel: {
+    default: "Whoooa! It's dark in here!",
+    miffy: "Into the tube! Look at me: Wiiiiiii!!",
+    penguin: "It's like a green... no, a yellow ice tunnel!",
   },
 };

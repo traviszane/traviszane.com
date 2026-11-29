@@ -6,7 +6,7 @@ import { plushies, loveLines, reactionLines, type PlushId } from "@/lib/peluche"
 import { scenes, zoneAt, isFavorite, type Scene } from "@/lib/peluche-scenes";
 import { askPlushies, translatePlushLines } from "@/lib/peluche.functions";
 
-type Mode = "idle" | "drag" | "slide" | "water" | "tub";
+type Mode = "idle" | "drag" | "slide" | "tunnel" | "water" | "tub" | "swing";
 type P = { x: number; y: number; flip: boolean; mode: Mode; wetUntil: number; splash: number; hearts: number };
 type Say = { text: string; until: number; at: number };
 type Log = { id: PlushId; text: string; at: number; muted: boolean };
@@ -140,6 +140,13 @@ export function PeluchePlayground() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setInterval(() => {
       setPos((ps) => ps.map((p) => {
+        if (p.mode === "water" && scene.swim) {
+          const z = zoneAt(scene, p.x, p.y);
+          if (!z) return p;
+          const x = clamp(p.x + rand(-12, 12), z.rect.x1 + 4, z.rect.x2 - 4);
+          const y = clamp(p.y + rand(-5, 5), z.rect.y1 + 8, z.rect.y2 - 1);
+          return { ...p, x, y, flip: x < p.x, wetUntil: Date.now() + 9000 };
+        }
         if (p.mode !== "idle" || Math.random() < 0.45) return p;
         const w = scene.walk;
         const lane = (w.x2 - w.x1) / plushies.length;
@@ -188,14 +195,17 @@ export function PeluchePlayground() {
     } else if (z.kind === "tub") {
       patch(i, { mode: "tub", splash: Date.now(), wetUntil: Date.now() + 9000 });
       speak(id, reactionLines.soak[id] ?? reactionLines.soak.default, 5000, true);
+    } else if (z.kind === "swing") {
+      patch(i, { mode: "swing", x: z.seat.x, y: z.seat.y });
+      speak(id, reactionLines.swing[id] ?? reactionLines.swing.default, 5000, true);
     } else {
-      patch(i, { mode: "slide", x: z.from.x, y: z.from.y, flip: z.to.x < z.from.x });
-      if (!wasTub) speak(id, reactionLines.slide[id] ?? reactionLines.slide.default, 3500, true);
+      patch(i, { mode: z.tunnel ? "tunnel" : "slide", x: z.from.x, y: z.from.y, flip: z.to.x < z.from.x });
+      if (!wasTub) speak(id, z.tunnel ? (reactionLines.tunnel[id] ?? reactionLines.tunnel.default) : (reactionLines.slide[id] ?? reactionLines.slide.default), 3500, true);
       requestAnimationFrame(() => requestAnimationFrame(() => patch(i, { x: z.to.x, y: z.to.y })));
       setTimeout(() => {
         const w = scene.walk;
         patch(i, { mode: "idle", x: clamp(z.to.x, w.x1, w.x2), y: clamp(z.to.y + 4, w.y1, w.y2) });
-      }, 1300);
+      }, z.tunnel ? 1700 : 1300);
     }
   };
 
@@ -247,7 +257,7 @@ export function PeluchePlayground() {
           const line = t(s && s.until > now ? s.text : base[p.id] ?? "");
           const wet = at.wetUntil > now;
           const sunk = at.mode === "tub" ? "inset(0 0 38% 0)" : at.mode === "water" ? "inset(0 0 22% 0)" : undefined;
-          const moving = at.mode === "drag" ? "none" : at.mode === "slide" ? "left 1.1s ease-in, top 1.1s ease-in" : "left 2.4s ease-in-out, top 2.4s ease-in-out";
+          const moving = at.mode === "drag" ? "none" : at.mode === "slide" ? "left 1.1s ease-in, top 1.1s ease-in" : at.mode === "tunnel" ? "left 1.5s ease-in, top 1.5s ease-in, opacity 0.15s" : "left 2.4s ease-in-out, top 2.4s ease-in-out";
           return (
             <button
               key={p.id}
@@ -276,7 +286,7 @@ export function PeluchePlayground() {
                 else speak(p.id, pick(p.hoverLines), 4000);
               }}
               className={`absolute w-max -translate-x-1/2 -translate-y-full ${at.mode === "drag" ? "cursor-grabbing" : "cursor-grab"}`}
-              style={{ left: `${at.x}%`, top: `${at.y}%`, transition: moving, zIndex: at.mode === "drag" ? 300 : Math.round(at.y) }}
+              style={{ left: `${at.x}%`, top: `${at.y}%`, transition: moving, zIndex: at.mode === "drag" ? 300 : Math.round(at.y), opacity: at.mode === "tunnel" ? 0 : 1 }}
             >
               {!muted.has(p.id) && <span data-bubble className="pointer-events-none absolute bottom-full left-1/2 mb-1 w-max max-w-[16cqw] border-2 border-foreground bg-card px-[0.6cqw] py-[0.35cqw] text-left font-mono text-[max(7px,1.05cqw)] leading-snug text-card-foreground shadow-[2px_2px_0_0_var(--foreground)]" style={{ translate: "-50% 0" }}>
                 <span className="flex items-start justify-between gap-1 font-bold">
@@ -295,7 +305,7 @@ export function PeluchePlayground() {
                   {[0, 1, 2].map((k) => <span key={k} className="peluche-heart" style={{ left: `${(k - 1) * 18}px`, animationDelay: `${k * 0.35}s` }} />)}
                 </span>
               )}
-              <span className="relative block" style={{ transform: at.mode === "tub" || at.mode === "water" ? "translateY(22%)" : undefined }}>
+              <span className={`relative block ${at.mode === "swing" ? "peluche-swing" : ""}`} style={{ transform: at.mode === "tub" || at.mode === "water" ? "translateY(22%)" : undefined }}>
                 <img
                   src={p.sprite}
                   alt=""
