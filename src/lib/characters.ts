@@ -100,6 +100,12 @@ import rev1 from "@/assets/quests/revolukin/revolukin-1.webp";
 import rev2 from "@/assets/quests/revolukin/revolukin-2.webp";
 import rev3 from "@/assets/quests/revolukin/revolukin-3.webp";
 
+import dpos1 from "@/assets/quests/deepprove-os/receipt-1.webp.asset.json";
+import dpos2 from "@/assets/quests/deepprove-os/receipt-2.webp.asset.json";
+import dpos3 from "@/assets/quests/deepprove-os/receipt-3.webp.asset.json";
+import dpos4 from "@/assets/quests/deepprove-os/receipt-4.webp.asset.json";
+import dpos5 from "@/assets/quests/deepprove-os/receipt-5.webp.asset.json";
+
 import type { Embed } from "@/components/QuestEmbed";
 
 export type CharacterId = "writer" | "marketer" | "creator";
@@ -456,26 +462,27 @@ export const characters: Record<CharacterId, Character> = {
     chapters: [
       {
         slug: "deepprove-open-source",
-        title: "DeepProve Open Source, Partner GTM & HAlo",
+        title: "DeepProve & Halo: GTM for Enterprise Adoption",
         meta: "Quest I — GTM & Partnerships",
-        description: "Scaling verifiable AI from open-source zkML and partner GTM to HAlo.",
+        description: "Scaling verifiable AI adoption for DeepProve (zkML) and Halo (autonomous defense) via open-source GTM campaigns and enterprise playbooks.",
         tags: ["GTM", "Product Marketing", "Partnerships", "Content"],
-        goal: "Establish DeepProve as practical open-source zkML infrastructure across partner, enterprise, cloud, hardware, and defense teams while positioning HAlo for autonomous systems coordination.",
-        outcome: "12M+ AI proofs, 3M+ verified AI inferences, and GTM & positioning supporting 30+ partners (including AWS, Intel, NVIDIA, IBM, Anduril, Qualcomm, Lockheed Martin, and Oracle) alongside HAlo's autonomous coordination rollout.",
+        goal: "Establish DeepProve as practical open-source zkML infrastructure across partner, enterprise, cloud, hardware, and defense teams while positioning Halo for autonomous systems coordination.",
+        outcome: "12M+ AI proofs, 3M+ verified AI inferences, and GTM & positioning supporting 30+ partners (including AWS, Intel, NVIDIA, IBM, Anduril, Qualcomm, Lockheed Martin, and Oracle) alongside Halo's autonomous coordination rollout.",
         details: {
           client: "Lagrange",
           role: "Head of Marketing",
           timeframe: "2024 – 2026",
           situation: "Once verifiable AI proved initial demand, serious partner, enterprise, cloud, hardware, and defense teams needed clear open-source footing, partner-ready positioning, and a credible story around autonomous systems operating under real-world conditions.",
-          approach: "Position DeepProve and HAlo around verifiable execution and practical adoption across partner ecosystems and autonomous systems. Paired technical positioning and partner GTM narratives with HAlo—Lagrange's coordination engine for autonomous systems—showing how verifiable compute supports model integrity and coordination without exposing sensitive models or data.",
+          approach: "Position DeepProve and Halo around verifiable execution and practical adoption across partner ecosystems and autonomous systems. Paired technical positioning and partner GTM narratives with Halo—Lagrange's coordination engine for autonomous systems—showing how verifiable compute supports model integrity and coordination without exposing sensitive models or data.",
           workItems: [
             "Led multi-channel narrative and open-source DeepProve positioning across web, technical docs, video, and podcast",
             "Built GTM positioning, narratives, and partner enablement supporting 30+ partners across cloud, compute, AI, and defense (including AWS, Intel, NVIDIA, IBM, Anduril, Qualcomm, Lockheed Martin, and Oracle)",
-            "Shaped messaging and GTM around HAlo, Lagrange's coordination engine for autonomous systems, including its three-layer operational model and interactive deployment storytelling",
+            "Shaped messaging and GTM around Halo, Lagrange's coordination engine for autonomous systems, including its three-layer operational model and interactive deployment storytelling",
             "Partnered across product, engineering, and business development to align technical architecture with partner and enterprise conversations"
 ],
-          metrics: [{ label: "AI proofs", value: "12M+" }, { label: "Verified AI inferences", value: "3M+" }, { label: "Partners", value: "30+" }, { label: "HAlo coordination engine", value: "3-Layer" }],
-          pressLinks: [{ label: "DeepProve Overview", url: "https://lagrange.dev/deepprove" }, { label: "DeepProve Live Network Dashboard", url: "https://deep-prove.lagrange.dev/" }, { label: "Lagrange Documentation", url: "https://docs.lagrange.dev/introduction" }, { label: "HAlo / Defense Page", url: "https://lagrange.dev/defense" }, { label: "HAlo Launch Release", url: "https://www.pr.com/press-release/971949" }, { label: "Hold The Swarm (Interactive Demo)", url: "https://holdtheswarm.lagrange.dev/" }],
+          metrics: [{ label: "AI proofs", value: "12M+" }, { label: "Verified AI inferences", value: "3M+" }, { label: "Partners", value: "30+" }, { label: "Halo coordination engine", value: "3-Layer" }],
+          gallery: [{ src: dpos1.url, alt: "DeepProve & Halo GTM receipt" }, { src: dpos2.url, alt: "DeepProve & Halo GTM receipt" }, { src: dpos3.url, alt: "DeepProve & Halo GTM receipt" }, { src: dpos4.url, alt: "DeepProve & Halo GTM receipt" }, { src: dpos5.url, alt: "DeepProve & Halo GTM receipt" }],
+          pressLinks: [{ label: "DeepProve Overview", url: "https://lagrange.dev/deepprove" }, { label: "DeepProve Live Network Dashboard", url: "https://deep-prove.lagrange.dev/" }, { label: "Lagrange Documentation", url: "https://docs.lagrange.dev/introduction" }, { label: "Halo / Defense Page", url: "https://lagrange.dev/defense" }, { label: "Halo Launch Release", url: "https://www.pr.com/press-release/971949" }, { label: "Hold The Swarm (Interactive Demo)", url: "https://holdtheswarm.lagrange.dev/" }],
         },
         ctas: [{ label: "View DeepProve", href: "https://lagrange.dev/deepprove" }],
       },
