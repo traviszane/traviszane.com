@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { getHost } from "@/lib/host.functions";
 import { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SceneBackdrop } from "@/components/SceneBackdrop";
@@ -7,6 +8,10 @@ import { characterList, type CharacterId } from "@/lib/characters";
 import backdropUrl from "@/assets/scene-backdrop.jpg";
 
 export const Route = createFileRoute("/")({
+  beforeLoad: async () => {
+    const host = typeof window === "undefined" ? await getHost() : window.location.host;
+    if (host.startsWith("peluche.")) throw redirect({ to: "/peluche" });
+  },
   head: () => ({
     meta: [
       { title: "Choose your character. — Travis Zane" },

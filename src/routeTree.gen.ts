@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CharacterRouteImport } from './routes/$character'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as PelucheRouteImport } from './routes/peluche'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as CharacterQuestRouteImport } from './routes/$character_.$quest'
 
@@ -30,6 +31,11 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PelucheRoute = PelucheRouteImport.update({
+  id: '/peluche',
+  path: '/peluche',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$character': typeof CharacterRoute
   '/about': typeof AboutRoute
+  '/peluche': typeof PelucheRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$character/$quest': typeof CharacterQuestRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$character': typeof CharacterRoute
   '/about': typeof AboutRoute
+  '/peluche': typeof PelucheRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$character/$quest': typeof CharacterQuestRoute
 }
@@ -60,20 +68,33 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$character': typeof CharacterRoute
   '/about': typeof AboutRoute
+  '/peluche': typeof PelucheRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$character_/$quest': typeof CharacterQuestRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/$character' | '/about' | '/sitemap.xml' | '/$character/$quest'
+    | '/'
+    | '/$character'
+    | '/about'
+    | '/peluche'
+    | '/sitemap.xml'
+    | '/$character/$quest'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$character' | '/about' | '/sitemap.xml' | '/$character/$quest'
+  to:
+    | '/'
+    | '/$character'
+    | '/about'
+    | '/peluche'
+    | '/sitemap.xml'
+    | '/$character/$quest'
   id:
     | '__root__'
     | '/'
     | '/$character'
     | '/about'
+    | '/peluche'
     | '/sitemap.xml'
     | '/$character_/$quest'
   fileRoutesById: FileRoutesById
@@ -82,6 +103,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CharacterRoute: typeof CharacterRoute
   AboutRoute: typeof AboutRoute
+  PelucheRoute: typeof PelucheRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   CharacterQuestRoute: typeof CharacterQuestRoute
 }
@@ -109,6 +131,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/peluche': {
+      id: '/peluche'
+      path: '/peluche'
+      fullPath: '/peluche'
+      preLoaderRoute: typeof PelucheRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -130,6 +159,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CharacterRoute: CharacterRoute,
   AboutRoute: AboutRoute,
+  PelucheRoute: PelucheRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   CharacterQuestRoute: CharacterQuestRoute,
 }

@@ -1,0 +1,122 @@
+// The plushie cast for the peluche playground.
+// To change what they say when a visitor arrives, edit `greeting` below.
+// `hoverLines` are the random things each one says when hovered.
+import tigerPiggy from "@/assets/peluche/tiger-piggy.png";
+import crabPiggy from "@/assets/peluche/crab-piggy.png";
+import penguin from "@/assets/peluche/penguin.png";
+import miffy from "@/assets/peluche/miffy.png";
+import capybara from "@/assets/peluche/capybara.png";
+import seal from "@/assets/peluche/seal.png";
+
+export type PlushId = "tiger-piggy" | "crab-piggy" | "penguin" | "miffy" | "capybara" | "seal";
+
+export type Plush = {
+  id: PlushId;
+  name: string;
+  species: string;
+  sprite: string;
+  personality: string;
+  greeting: string;
+  hoverLines: string[];
+};
+
+export const plushies: Plush[] = [
+  {
+    id: "tiger-piggy",
+    name: "Mr. Piggy",
+    species: "Tiger Piggy",
+    sprite: tigerPiggy,
+    personality:
+      "Extremely dramatic. A constant liar about being best friends with famous people and having millions of dollars.",
+    greeting: "We're going to Japan!",
+    hoverLines: [
+      "Beyoncé texted me this morning. She says hi. To me. Not you.",
+      "I have forty million dollars. In a different pocket.",
+      "Leo DiCaprio begged me to come on his yacht. I said I'm BUSY, Leo!",
+      "Do NOT touch me, I am being emotional right now!",
+      "Taylor Swift wrote a song about me. It's unreleased. Because it's too powerful.",
+      "I own a castle in France. Several, actually. I lose count.",
+    ],
+  },
+  {
+    id: "crab-piggy",
+    name: "Mr. Piggy",
+    species: "Crab Piggy",
+    sprite: crabPiggy,
+    personality:
+      "Extremely confident and self-indulged. Thinks they're the prettiest, the cutest and the smallest of them all.",
+    greeting: "China, here we come!",
+    hoverLines: [
+      "Mirror mirror on the wall... oh, it's me. Obviously.",
+      "Have you ever seen anything this small and this cute? No. You haven't.",
+      "I'm basically pocket-sized perfection.",
+      "Take my picture. My good side. Both sides are my good side.",
+      "Tiny. Gorgeous. Iconic. That's the list.",
+      "Everyone here is cute, but I'm the cutest. It's just science.",
+    ],
+  },
+  {
+    id: "penguin",
+    name: "PenPen",
+    species: "Penguin",
+    sprite: penguin,
+    personality: "LOVES THE COLOR GREEN and fish sticks above all else.",
+    greeting: "Are there going to be fishsticks there?",
+    hoverLines: [
+      "GREEN! Did someone say GREEN?!",
+      "Fish sticks for breakfast, fish sticks for lunch, fish sticks forever.",
+      "My hoodie is green. My dreams are green. My fish sticks are... golden. Close enough.",
+      "If you have fish sticks in your pocket, I will find them.",
+      "Green is the best color. I will not be taking questions.",
+      "Can we paint the whole meadow greener? It's not green ENOUGH.",
+    ],
+  },
+  {
+    id: "miffy",
+    name: "Miffy",
+    species: "Miffy",
+    sprite: miffy,
+    personality: 'Loves to slide down things and shout "Look at me: Wiiiiiii!!"',
+    greeting: "I love Asia! That's where I'm from!",
+    hoverLines: [
+      "Look at me: Wiiiiiii!!",
+      "Is that a slide? Everything is a slide if you believe!",
+      "I slid down the stairs today. And the banister. And Davey.",
+      "Look at me: Wiiiiiii!! ...again!",
+      "Can we find a really tall hill? For science. And sliding.",
+    ],
+  },
+  {
+    id: "capybara",
+    name: "Davey",
+    species: "Capybara",
+    sprite: capybara,
+    personality:
+      'The wisest and oldest of the stuffed animals. Claims he always went to the "clerb" back in the day and shook his ass.',
+    greeting:
+      "I guess it makes sense that we're doing one big trip before we move to San Francisco. We're rich, baby!",
+    hoverLines: [
+      "Back in my day, I was at the clerb every night. Shaking it. Respectfully.",
+      "Patience, young plush. The river doesn't rush, and neither do I.",
+      "The clerb taught me everything. Mostly how to dance. And some wisdom.",
+      "I've seen many seasons. Most of them from a dance floor.",
+      "A wise capybara once said: sit in the warm water and let it be.",
+      "You kids don't know about the clerb. The clerb was LEGENDARY.",
+    ],
+  },
+  {
+    id: "seal",
+    name: "Cloudy",
+    species: "Seal",
+    sprite: seal,
+    personality: "Really kind, cute and sweet. Everyone's emotional support seal.",
+    greeting: "I gave Travis therapy already so he will not throw another hissy fit mid-travel.",
+    hoverLines: [
+      "You're doing great today, I'm proud of you!",
+      "Do you need a hug? I have flippers for that.",
+      "Remember to drink some water, okay?",
+      "I think you're wonderful just the way you are.",
+      "Every cloud has a soft side. That's me!",
+    ],
+  },
+];
