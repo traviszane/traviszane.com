@@ -19,17 +19,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem("tz-theme") as Theme | null;
+      const stored = localStorage.getItem("tz-theme-choice") as Theme | null;
       if (stored === "dark" || stored === "light") setTheme(stored);
+      else if (window.matchMedia("(prefers-color-scheme: dark)").matches) setTheme("dark");
     } catch {}
   }, []);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
     document.documentElement.classList.toggle("dark", theme === "dark");
-    try {
-      localStorage.setItem("tz-theme", theme);
-    } catch {}
   }, [theme]);
 
   return (
@@ -37,7 +35,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       value={{
         theme,
         setTheme,
-        toggle: () => setTheme((t) => (t === "light" ? "dark" : "light")),
+        toggle: () =>
+          setTheme((t) => {
+            const next = t === "light" ? "dark" : "light";
+            try {
+              localStorage.setItem("tz-theme-choice", next);
+            } catch {}
+            return next;
+          }),
       }}
     >
       {children}
