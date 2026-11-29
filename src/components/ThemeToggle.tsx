@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Sun, Moon } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { cn } from "@/lib/utils";
@@ -5,6 +6,16 @@ import { cn } from "@/lib/utils";
 export function ThemeToggle() {
   const { theme, toggle } = useTheme();
   const isDark = theme === "dark";
+
+  // Lock every blink animation on the page to the same clock so they pulse in unison.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      document.getAnimations().forEach((a) => {
+        if ((a as CSSAnimation).animationName === "blink") a.startTime = 0;
+      });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [theme]);
 
   return (
     <div
