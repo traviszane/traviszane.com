@@ -10,7 +10,7 @@ export function SiteHeader() {
         <span className="font-display text-xl uppercase italic tracking-wide text-foreground group-hover:text-primary transition-colors">
           <span className="text-primary not-italic inline-block align-middle -translate-y-[2px]">☷</span>&nbsp;TRAVIS&nbsp;ZANE
         </span>
-        <span className="font-mono text-[10px] tracking-[0.12em] text-muted-foreground">
+        <span className="pl-[23px] font-mono text-[10px] tracking-[0.12em] text-muted-foreground/70">
           Storyteller and systems-maker.
         </span>
       </Link>
