@@ -48,33 +48,13 @@ function AboutPage() {
         <div className="mt-5 grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-start">
           <div className="space-y-4 text-sm md:text-[15px] leading-relaxed text-foreground/80">
             <p>
-              In a bar in New York designed to look like a bathroom, a friend
-              once screamed—at the pitch of a starving seagull—that I was a
-              classic Aquarius. She proceeded to don the voice of a 70-year-old
-              professor and explain that Aquarians were society's powerhouses
-              of creativity: interdisciplinary, socially malleable, always
-              bringing people together who'd have no reason to know each other
-              otherwise.
+              In a bar in New York designed to look like a bathroom, a friend once screamed—at the pitch of a starving seagull—that she <em>knew</em> I was an Aquarius. She proceeded to don the voice of a 70 year old professor and summarize the Aquarius phenotype: Aquarius’, she said, with an unintelligible rasp, were known for making other people feel at home. They utilized their unique ways of thinking to bring people together who would have no reason to know each other otherwise. Though often called “the water bearer,” the Aquarius was an air sign, and akin to the ethereal element they bore mysterious, inventive, and abstract personalities. They were society’s powerhouses of creativity—<em>powerhouses of creativity</em>, she repeated. That’s good, she said to herself.
             </p>
             <p>
-              Though I wanted to snap her out of our generational psychosis, I
-              realized that she was right. I've spent my whole life connecting
-              people with other people. It's my favorite thing to do. I suppose
-              that's why I care about stories—why I craft them for brands,
-              readers, and anyone willing to follow me down a rabbit hole.
+              Though I wanted to snap her out of our generational psychosis, I realized that she was right. I've spent my whole life connecting people with other people. It's my favorite thing to do. I suppose that's why I care about stories—why I craft them for brands, readers, and anyone willing to follow me down a rabbit hole.
             </p>
             <p>
-              I work across three crafts that share one obsession:
-              making things that move people. Some days that's a 3,000-word
-              essay. Other days it's a launch plan, or a small piece of copy
-              designed to make the world fall in love with a product.
-            </p>
-            <p>
-              The character-select frame you see here is an honest map of my life. Each path on this site is a real body of work with
-              real outcomes. Pick whichever one is most useful to you.
-            </p>
-            <p>
-              For collaborations, ideas, or a pensive chat, my inbox is open.
+              The character-select frame you see on the homepage is an honest map of my life. I have spent my professional and personal years obsessing over the stories we tell about ourselves, technology, and how the two relate to each other. In doing so, I have become an expert at telling stories about frontier technology and the human beings who use it. Owning brand narrative (The Marketer), writing literary prose (The Writer), and building creative systems (The Creator) are the three hats I wear the most, and each inform my way of thinking. Explore whichever one is most useful to you.
             </p>
           </div>
 

@@ -464,7 +464,7 @@ export const characters: Record<CharacterId, Character> = {
         outcome: "Successfully migrated 3 enterprise AI/Tech clients to a centralized, custom-engineered Growth OS.",
         details: {
           client: "Daydream",
-          role: "Fractional Head of Marketing",
+          role: "Marketing Engineer (Contract)",
           timeframe: "2026",
           situation:
             "The objective was to engineer a central Growth OS that automated market research, unified brand voice across LLM workflows, and scaled GTM campaigns without relying on traditional bloated agency retainers.",
@@ -502,7 +502,7 @@ export const characters: Record<CharacterId, Character> = {
         details: {
           client: "Lagrange",
           role: "Head of Marketing",
-          timeframe: "2024 – 2025",
+          timeframe: "2025",
           situation:
             "DeepProve was a technically complex verifiable AI product entering a crowded, skeptical market. The challenge: make zero-knowledge machine learning legible (and exciting) to developers and mainstream audiences, without alienating one or the other.",
           approach:
