@@ -1008,7 +1008,7 @@ export const characters: Record<CharacterId, Character> = {
         goal: "Surface independent zines from around the world in a reader's language with historical/scene context—while filtering out institutional noise, respecting licenses, preventing hallucinated backstory, and keeping human approval before publishing.",
         outcome: "Live with IIIF-backed reading, catalog.json and per-zine JSON feeds, PR-gated releases, and random_zine / search_zines MCP tools.",
         details: {
-          role: "Creator & Systems Builder",
+          role: "Engineer & Designer",
           timeframe: "2026 – Present",
           situation: "Independent zines preserve subcultural voices and local scenes, yet many digitized items are buried under academic or institutional PDFs, lack translations, or carry restrictive licenses (like NoDerivatives). Fully automated publishing risks inventing missing dates/places or pushing unreviewed content live.",
           approach: "Combined strict source and license filtering with a human-in-the-loop pull-request workflow. The collector keeps only zines with valid IIIF manifests and translation-permissive licenses; batched Gemini jobs extract text, assign topics/vibes, write grounded “About this zine” context notes strictly from zine pages and Internet Archive metadata, and translate across 10 languages inside a shared 100-request daily cap—while every batch waits for human PR merge before going public.",
@@ -1026,14 +1026,14 @@ export const characters: Record<CharacterId, Character> = {
       },
       {
         slug: "ocdj",
-        title: "Open-Source DJ Library Auditing, Tagging, & Sourcing",
+        title: "Open-Source DJ Library Organization",
         meta: "Quest II — Creative Tooling & Audio Workflows",
         description: "Python tooling for Rekordbox audits, offline spectral audio checks, artist origin and vocal language tags, and multi-store crate buy-lists.",
         tags: ["Creative Tooling", "Python", "Audio Analysis", "DJ Workflows"],
         goal: "Keep large DJ libraries clean, verified, and set-ready—catching low-quality or transcoded files, tagging artist origin and vocal language reliably, protecting existing cues/ratings/backups, and turning crate gaps into track sourcing links.",
         outcome: "Live with Rekordbox workflows, ffmpeg/numpy audio checks, #from-* and #lang-* tags, multi-store search links, and Spotify/CSV playlist support.",
         details: {
-          role: "Creator & Tooling Engineer",
+          role: "Engineer & Designer",
           timeframe: "2026",
           situation: "Preparing sets across growing music libraries breaks down when files have questionable audio quality or transcodes, missing context like artist origin or vocal language, or scattered crate ideas. Worse, careless tagging scripts can overwrite user ratings, cue points, or original metadata.",
           approach: "Designed around safety first and fast, repeatable DJ prep. Every edit path prioritizes tag backups and non-destructive rules so ratings and cues stay untouched; local ffmpeg and numpy analysis checks audio integrity offline with conservative transcode thresholds; multi-signal detection writes clean #from-* and #lang-* hashtags into comment fields; and buy-list generation builds search links across active stores with Spotify playlist ingestion (GET /playlists/{id}/items) plus CSV fallback.",
@@ -1044,7 +1044,7 @@ export const characters: Record<CharacterId, Character> = {
             "Created a buy-list builder generating search links across active stores (Bandcamp, Beatport, Traxsource, Volumo, Qobuz) and supporting Spotify playlist ingestion (GET /playlists/{id}/items) with CSV fallback"
 ],
           metrics: [{ label: "Active stores linked", value: "5" }, { label: "Tag families (#from-*, #lang-*)", value: "2" }, { label: "Destructive cue/rating overwrites", value: "0" }],
-          gallery: [{ src: ocdjShot.url, alt: "Open-Source DJ Library Auditing, Tagging, & Sourcing receipt" }],
+          gallery: [{ src: ocdjShot.url, alt: "Open-Source DJ Library Organization receipt" }],
         },
         ctas: [{ label: "View OCDJ", href: "https://ocdj.traviszane.com/" }],
       },
@@ -1096,7 +1096,7 @@ export const characters: Record<CharacterId, Character> = {
         goal: "Develop a distinct visual voice through film and video: documentary-style, narrative-driven, intimate. Treat the camera as a tool for emotional honesty, not just documentation.",
         outcome: "A body of work spanning documentary series, personal memoir, and shorts on uncertainty.",
         details: {
-          role: "Director / Editor",
+          role: "Director & Editor",
           timeframe: "2016 – Present",
           situation:
             "Develop a distinct visual voice through film and video: documentary-style, narrative-driven, intimate. Treat the camera as a tool for emotional honesty, not just documentation.",
@@ -1181,7 +1181,7 @@ export const characters: Record<CharacterId, Character> = {
         goal: "Create a body of partnership work that feels authentic and relatable, regardless of the industry.",
         outcome: "Collaborations with 20+ brands including Adobe, Altos Tequila, Korbel, and more.",
         details: {
-          role: "Creator / Director",
+          role: "Creator & Director",
           timeframe: "Ongoing",
           situation:
             "Create a body of partnership work that feels authentic and relatable, regardless of the industry.",
