@@ -29,6 +29,9 @@ function homes(s: Scene): P[] {
   }));
 }
 
+const JUAREZ_LAMPS: [number, number][] = [[14.7, 14.4], [43.5, 7.5], [48.9, 7.2], [58.7, 14.4], [78.6, 14.4], [94.3, 22], [1.7, 38.7], [96.5, 57.5], [2.8, 75], [93.4, 82.5], [75.9, 97], [15, 97]];
+const JUAREZ_PATRONS: [number, number][] = [[4, 72], [9, 70], [6, 80], [91, 78], [96, 74], [88, 84], [12, 92], [19, 94], [72, 93], [79, 92], [4, 36], [97, 54]];
+
 export function PeluchePlayground() {
   const [sceneIdx, setSceneIdx] = useState(0);
   const scene = scenes[sceneIdx]!;
@@ -74,6 +77,7 @@ export function PeluchePlayground() {
   const patch = (i: number, p: Partial<P>) => setPos((ps) => ps.map((q, j) => (j === i ? { ...q, ...p } : q)));
 
   const [lang, setLang] = useState<"en" | "es">("en");
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [es, setEs] = useState<Record<string, string> | null>(null);
   const translate = useServerFn(translatePlushLines);
   const tm = useMutation({
@@ -232,6 +236,16 @@ export function PeluchePlayground() {
             </button>
           ))}
         </nav>
+        <div className="relative ml-auto mr-3 shrink-0 font-mono text-[11px] uppercase">
+          <button type="button" aria-expanded={aboutOpen} onClick={() => setAboutOpen((o) => !o)} className={aboutOpen ? "font-bold text-foreground underline underline-offset-4" : "text-muted-foreground hover:text-foreground"}>{t("About")}</button>
+          {aboutOpen && (
+            <div role="dialog" aria-label="About" className="absolute right-0 top-7 z-50 w-[min(18rem,80vw)] border-2 border-foreground bg-background p-4 normal-case text-[12px] leading-relaxed shadow-[4px_4px_0_0_var(--foreground)]">
+              <button type="button" aria-label="Close" onClick={() => setAboutOpen(false)} className="absolute right-2 top-1 text-muted-foreground hover:text-foreground">×</button>
+              <p className="pr-3">{t("I made this as a love letter to the person who means the world to me, and to the little family of plushies we've built together.")}</p>
+              <p className="mt-3">{t("Want to see my other projects?")} <a href="https://traviszane.com" target="_blank" rel="noreferrer" className="underline underline-offset-4">{t("Click here")} ↗</a></p>
+            </div>
+          )}
+        </div>
         <div role="group" aria-label="Language" className="flex shrink-0 items-center font-mono text-[11px] uppercase">
           {(["en", "es"] as const).map((l, k) => (
             <span key={l} className="flex items-center">
@@ -247,15 +261,24 @@ export function PeluchePlayground() {
       </div>
 
       <div ref={stage} onPointerMove={wake} onPointerDown={wake} className="@container relative mx-auto mt-2 aspect-[4/3] w-full sm:aspect-[16/10] max-w-6xl touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
-        <img src={scene.image} alt={scene.label} className="pixelated absolute inset-0 h-full w-full object-cover" draggable={false} />
-        <div aria-hidden key={scene.id} className="peluche-ambient pointer-events-none absolute inset-0 overflow-hidden">
-          {scene.zones.filter((z) => z.kind === "water" || z.kind === "tub").map((z, k) => (
-            <span key={k} className="peluche-water absolute" style={{ left: `${z.rect.x1}%`, top: `${z.rect.y1}%`, width: `${z.rect.x2 - z.rect.x1}%`, height: `${z.rect.y2 - z.rect.y1}%` }} />
-          ))}
-          {scene.ambient.map((kind) => kind === "aurora" || kind === "glow" || kind === "neon" || kind === "mist"
+        {scenes.map((sc) => (
+          <img key={sc.id} src={sc.image} alt={sc.id === scene.id ? sc.label : ""} aria-hidden={sc.id !== scene.id} className="pixelated absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out" style={{ opacity: sc.id === scene.id ? 1 : 0 }} draggable={false} />
+        ))}
+        <div aria-hidden key={scene.id} className="peluche-ambient peluche-fadein pointer-events-none absolute inset-0 overflow-hidden">
+          {scene.zones.filter((z) => z.kind === "water" || z.kind === "tub").flatMap((z, k) => {
+            const w = z.rect.x2 - z.rect.x1, h = z.rect.y2 - z.rect.y1;
+            return Array.from({ length: z.kind === "tub" ? 3 : 8 }, (_, j) => (
+              <span key={`${k}-${j}`} className="peluche-wave" style={{ left: `${z.rect.x1 + w * (0.2 + ((j * 0.37) % 0.6))}%`, top: `${z.rect.y1 + h * (0.25 + ((j * 0.29) % 0.5))}%`, animationDelay: `${-j * 0.7}s` }} />
+            ));
+          })}
+          {scene.ambient.map((kind) => kind === "candles" ? JUAREZ_LAMPS.map(([x, y], k) => (
+              <span key={kind + k} className="peluche-candle" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-k * 0.37}s` }} />
+            )) : kind === "patrons" ? JUAREZ_PATRONS.map(([x, y], k) => (
+              <span key={kind + k} className="peluche-soot" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-k * 0.6}s` }}><i /><i /><b>{k % 3 === 0 ? "🍸" : k % 3 === 1 ? "🍹" : "🥃"}</b></span>
+            )) : kind === "aurora" || kind === "glow" || kind === "neon" || kind === "mist" || kind === "sunbeam"
             ? <span key={kind} className={`peluche-${kind} absolute inset-0`} />
-            : Array.from({ length: kind === "rain" ? 18 : 12 }, (_, k) => (
-              <span key={kind + k} className={`peluche-p peluche-${kind}`} style={{ left: `${(k * 37 + 11) % 100}%`, top: kind === "steam" || kind === "sparkle" ? `${55 + ((k * 23) % 40)}%` : undefined, animationDelay: `${-((k * 1.7) % 9)}s`, animationDuration: `${(kind === "rain" ? 0.9 : 7) + (k % 4) * (kind === "rain" ? 0.15 : 1.3)}s` }} />
+            : Array.from({ length: kind === "grass" ? 16 : 12 }, (_, k) => (
+              <span key={kind + k} className={`peluche-p peluche-${kind}`} style={{ left: `${(k * 37 + 11) % 100}%`, top: kind === "grass" ? `${80 + ((k * 13) % 18)}%` : kind === "pixels" ? `${4 + ((k * 17) % 40)}%` : kind === "steam" || kind === "sparkle" ? `${55 + ((k * 23) % 40)}%` : undefined, animationDelay: `${-((k * 1.7) % 9)}s`, animationDuration: `${(kind === "grass" ? 2.4 : kind === "pixels" ? 1.6 : 7) + (k % 4) * (kind === "pixels" ? 0.4 : 1.3)}s` }} />
             )))}
         </div>
         <h1 className={`pointer-events-none absolute transition-opacity duration-700 ${titleOn ? "opacity-100" : "opacity-0"} left-2 top-2 z-[400] font-mono text-[9px] uppercase tracking-[0.2em] sm:left-3 sm:top-3 sm:text-xs sm:tracking-[0.3em] text-card-foreground`}>

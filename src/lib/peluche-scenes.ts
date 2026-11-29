@@ -20,7 +20,7 @@ export type Zone =
   | { kind: "slide"; rect: Rect; from: { x: number; y: number }; to: { x: number; y: number }; tunnel?: boolean }
   | { kind: "swing"; rect: Rect; seat: { x: number; y: number } };
 
-export type Ambient = "petals" | "jacaranda" | "snow" | "aurora" | "rain" | "neon" | "leaves" | "steam" | "mist" | "glow" | "sparkle";
+export type Ambient = "petals" | "jacaranda" | "snow" | "aurora" | "rain" | "neon" | "leaves" | "steam" | "mist" | "glow" | "sparkle" | "pixels" | "sunbeam" | "grass" | "candles" | "patrons";
 
 export type Scene = {
   id: string;
@@ -44,7 +44,7 @@ const ALL: PlushId[] = ["tiger-piggy", "crab-piggy", "penguin", "miffy", "capyba
 
 export const scenes: Scene[] = [
   {
-    id: "cdmx", ambient: ["jacaranda", "leaves"], label: "Parque México, CDMX", image: cdmx,
+    id: "cdmx", ambient: ["jacaranda"], label: "Parque México, CDMX", image: cdmx,
     walk: { x1: 20, y1: 40, x2: 55, y2: 90 },
     zones: [{ kind: "water", rect: { x1: 58, y1: 62, x2: 93, y2: 92 } }],
     favorites: [], favoriteLine: {},
@@ -64,7 +64,7 @@ export const scenes: Scene[] = [
     },
   },
   {
-    id: "shibuya", ambient: ["neon", "rain"], label: "Shibuya, Tokyo", image: shibuya,
+    id: "shibuya", ambient: ["neon", "pixels"], label: "Shibuya, Tokyo", image: shibuya,
     walk: { x1: 10, y1: 66, x2: 90, y2: 95 },
     zones: [],
     favorites: ["capybara", "tiger-piggy"],
@@ -109,7 +109,7 @@ export const scenes: Scene[] = [
     favoriteLine: { "big-penpen": "So many fish! I'll share with everyone!", penguin: "So. Many. Fish. Fish sticks in the making!!" },
   },
   {
-    id: "playground", ambient: ["leaves"], label: "Davis, California", image: playground,
+    id: "playground", ambient: ["sunbeam", "grass"], label: "Davis, California", image: playground,
     walk: { x1: 30, y1: 55, x2: 75, y2: 92 },
     zones: [
       { kind: "slide", rect: { x1: 8, y1: 10, x2: 24, y2: 55 }, from: { x: 18, y: 22 }, to: { x: 14, y: 54 }, tunnel: true },
@@ -140,7 +140,7 @@ export const scenes: Scene[] = [
     favoriteLine: { capybara: "Ahh, hot water and tangerines. This is the capybara way. I am home." },
   },
   {
-    id: "seoul", ambient: ["neon", "petals"], label: "Myeongdong, Seoul", image: seoul,
+    id: "seoul", ambient: ["neon", "pixels"], label: "Myeongdong, Seoul", image: seoul,
     walk: { x1: 10, y1: 68, x2: 90, y2: 95 },
     zones: [],
     favorites: ["tiger-piggy", "crab-piggy"],
@@ -150,7 +150,7 @@ export const scenes: Scene[] = [
     },
   },
   {
-    id: "juarez", ambient: ["glow"], drinks: true, label: "Kentucky Club, Ciudad Juárez", image: juarez,
+    id: "juarez", ambient: ["candles", "patrons"], drinks: true, label: "Kentucky Club, Ciudad Juárez", image: juarez,
     walk: { x1: 15, y1: 62, x2: 85, y2: 90 },
     zones: [],
     favorites: "all",
