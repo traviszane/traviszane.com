@@ -9,6 +9,7 @@ import china from "@/assets/peluche/scene-china.jpg";
 import yacht from "@/assets/peluche/scene-yacht.jpg";
 import playground from "@/assets/peluche/scene-playground.jpg";
 import onsen from "@/assets/peluche/scene-onsen.jpg";
+import juarez from "@/assets/peluche/scene-juarez.jpg";
 import seoul from "@/assets/peluche/scene-seoul.jpg";
 import type { PlushId } from "./peluche";
 
@@ -18,6 +19,8 @@ export type Zone =
   | { kind: "tub"; rect: Rect }
   | { kind: "slide"; rect: Rect; from: { x: number; y: number }; to: { x: number; y: number }; tunnel?: boolean }
   | { kind: "swing"; rect: Rect; seat: { x: number; y: number } };
+
+export type Ambient = "petals" | "jacaranda" | "snow" | "aurora" | "rain" | "neon" | "leaves" | "steam" | "mist" | "glow" | "sparkle";
 
 export type Scene = {
   id: string;
@@ -29,6 +32,10 @@ export type Scene = {
   /** If set, plushies start the scene soaking in tubs at these spots (%). */
   /** Plushies dropped in water keep swimming around inside it. */
   swim?: boolean;
+  /** Lightweight looping motion drawn over the picture. */
+  ambient: Ambient[];
+  /** Everyone holds a drink here. */
+  drinks?: boolean;
   soakSpots?: { x: number; y: number }[];
   favoriteLine: Partial<Record<PlushId, string>>;
 };
@@ -37,13 +44,13 @@ const ALL: PlushId[] = ["tiger-piggy", "crab-piggy", "penguin", "miffy", "capyba
 
 export const scenes: Scene[] = [
   {
-    id: "cdmx", label: "Parque México, CDMX", image: cdmx,
+    id: "cdmx", ambient: ["jacaranda", "leaves"], label: "Parque México, CDMX", image: cdmx,
     walk: { x1: 20, y1: 40, x2: 55, y2: 90 },
     zones: [{ kind: "water", rect: { x1: 58, y1: 62, x2: 93, y2: 92 } }],
     favorites: [], favoriteLine: {},
   },
   {
-    id: "kyoto", label: "Kyoto River", image: kyoto,
+    id: "kyoto", ambient: ["petals"], label: "Kyoto River", image: kyoto,
     walk: { x1: 15, y1: 45, x2: 90, y2: 62 },
     zones: [{ kind: "water", rect: { x1: 0, y1: 68, x2: 32, y2: 100 } }],
     favorites: "all",
@@ -57,7 +64,7 @@ export const scenes: Scene[] = [
     },
   },
   {
-    id: "shibuya", label: "Shibuya, Tokyo", image: shibuya,
+    id: "shibuya", ambient: ["neon", "rain"], label: "Shibuya, Tokyo", image: shibuya,
     walk: { x1: 10, y1: 66, x2: 90, y2: 95 },
     zones: [],
     favorites: ["capybara", "tiger-piggy"],
@@ -67,14 +74,14 @@ export const scenes: Scene[] = [
     },
   },
   {
-    id: "sweden", label: "Northern Sweden", image: sweden,
+    id: "sweden", ambient: ["aurora", "snow"], label: "Northern Sweden", image: sweden,
     walk: { x1: 15, y1: 40, x2: 62, y2: 80 },
     zones: [{ kind: "water", rect: { x1: 74, y1: 60, x2: 100, y2: 100 } }],
     favorites: ["seal"],
     favoriteLine: { seal: "Snow and aurora lights! This is my favorite place in the whole world." },
   },
   {
-    id: "rio", label: "Rio de Janeiro, Brazil", image: rio,
+    id: "rio", ambient: ["sparkle"], label: "Rio de Janeiro, Brazil", image: rio,
     walk: { x1: 12, y1: 45, x2: 88, y2: 66 },
     zones: [{ kind: "water", rect: { x1: 0, y1: 70, x2: 100, y2: 100 } }],
     favorites: ["tiger-piggy", "crab-piggy"],
@@ -84,7 +91,7 @@ export const scenes: Scene[] = [
     },
   },
   {
-    id: "china", label: "Huangshan, China", image: china,
+    id: "china", ambient: ["mist", "leaves"], label: "Huangshan, China", image: china,
     walk: { x1: 38, y1: 48, x2: 82, y2: 82 },
     zones: [{ kind: "water", rect: { x1: 6, y1: 52, x2: 30, y2: 98 } }],
     favorites: ["miffy", "penguin"],
@@ -94,7 +101,7 @@ export const scenes: Scene[] = [
     },
   },
   {
-    id: "yacht", label: "The Bahamas", image: yacht,
+    id: "yacht", ambient: ["sparkle"], label: "The Bahamas", image: yacht,
     walk: { x1: 25, y1: 32, x2: 75, y2: 52 },
     zones: [{ kind: "water", rect: { x1: 0, y1: 70, x2: 100, y2: 100 } }],
     swim: true,
@@ -102,7 +109,7 @@ export const scenes: Scene[] = [
     favoriteLine: { "big-penpen": "So many fish! I'll share with everyone!", penguin: "So. Many. Fish. Fish sticks in the making!!" },
   },
   {
-    id: "playground", label: "Davis, California", image: playground,
+    id: "playground", ambient: ["leaves"], label: "Davis, California", image: playground,
     walk: { x1: 30, y1: 55, x2: 75, y2: 92 },
     zones: [
       { kind: "slide", rect: { x1: 8, y1: 10, x2: 24, y2: 55 }, from: { x: 18, y: 22 }, to: { x: 14, y: 54 }, tunnel: true },
@@ -115,7 +122,7 @@ export const scenes: Scene[] = [
     favoriteLine: { miffy: "SO MANY SLIDES!!! Look at me: Wiiiiiii!!" },
   },
   {
-    id: "onsen", label: "Hirayu, Takayama", image: onsen,
+    id: "onsen", ambient: ["steam", "leaves"], label: "Hirayu, Takayama", image: onsen,
     walk: { x1: 25, y1: 28, x2: 75, y2: 40 },
     zones: [
       { kind: "tub", rect: { x1: 28, y1: 44, x2: 72, y2: 90 } },
@@ -133,7 +140,7 @@ export const scenes: Scene[] = [
     favoriteLine: { capybara: "Ahh, hot water and tangerines. This is the capybara way. I am home." },
   },
   {
-    id: "seoul", label: "Myeongdong, Seoul", image: seoul,
+    id: "seoul", ambient: ["neon", "petals"], label: "Myeongdong, Seoul", image: seoul,
     walk: { x1: 10, y1: 68, x2: 90, y2: 95 },
     zones: [],
     favorites: ["tiger-piggy", "crab-piggy"],
@@ -142,7 +149,24 @@ export const scenes: Scene[] = [
       "crab-piggy": "Wonho is cute... but I'm cuter. And smaller. Look at me.",
     },
   },
+  {
+    id: "juarez", ambient: ["glow"], drinks: true, label: "Kentucky Club, Ciudad Juárez", image: juarez,
+    walk: { x1: 15, y1: 62, x2: 85, y2: 90 },
+    zones: [],
+    favorites: "all",
+    favoriteLine: {
+      "tiger-piggy": "The margarita was invented HERE. For me, basically. I was the first customer.",
+      "crab-piggy": "¡Salud! Extra salt on the rim, like my personality.",
+      penguin: "Is there a green margarita? Extra lime please!",
+      miffy: "Can I slide down the bar? Look at me: Wiiiiiii!!",
+      capybara: "I drank here in '48. Then I went to the clerb next door.",
+      seal: "Cheers, everyone! I love you all so much.",
+      "big-penpen": "Big margarita, big hugs! Salud!",
+    },
+  },
 ];
+const ORDER = ["cdmx", "shibuya", "onsen", "kyoto", "sweden", "rio", "yacht", "china", "seoul", "playground", "juarez"];
+scenes.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
 export const zoneAt = (s: Scene, x: number, y: number) =>
   s.zones.find((z) => x >= z.rect.x1 && x <= z.rect.x2 && y >= z.rect.y1 && y <= z.rect.y2);

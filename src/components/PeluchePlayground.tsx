@@ -248,6 +248,16 @@ export function PeluchePlayground() {
 
       <div ref={stage} onPointerMove={wake} onPointerDown={wake} className="@container relative mx-auto mt-2 aspect-[4/3] w-full sm:aspect-[16/10] max-w-6xl touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
         <img src={scene.image} alt={scene.label} className="pixelated absolute inset-0 h-full w-full object-cover" draggable={false} />
+        <div aria-hidden key={scene.id} className="peluche-ambient pointer-events-none absolute inset-0 overflow-hidden">
+          {scene.zones.filter((z) => z.kind === "water" || z.kind === "tub").map((z, k) => (
+            <span key={k} className="peluche-water absolute" style={{ left: `${z.rect.x1}%`, top: `${z.rect.y1}%`, width: `${z.rect.x2 - z.rect.x1}%`, height: `${z.rect.y2 - z.rect.y1}%` }} />
+          ))}
+          {scene.ambient.map((kind) => kind === "aurora" || kind === "glow" || kind === "neon" || kind === "mist"
+            ? <span key={kind} className={`peluche-${kind} absolute inset-0`} />
+            : Array.from({ length: kind === "rain" ? 18 : 12 }, (_, k) => (
+              <span key={kind + k} className={`peluche-p peluche-${kind}`} style={{ left: `${(k * 37 + 11) % 100}%`, top: kind === "steam" || kind === "sparkle" ? `${55 + ((k * 23) % 40)}%` : undefined, animationDelay: `${-((k * 1.7) % 9)}s`, animationDuration: `${(kind === "rain" ? 0.9 : 7) + (k % 4) * (kind === "rain" ? 0.15 : 1.3)}s` }} />
+            )))}
+        </div>
         <h1 className={`pointer-events-none absolute transition-opacity duration-700 ${titleOn ? "opacity-100" : "opacity-0"} left-2 top-2 z-[400] font-mono text-[9px] uppercase tracking-[0.2em] sm:left-3 sm:top-3 sm:text-xs sm:tracking-[0.3em] text-card-foreground`}>
           <span className="bg-card px-2 py-1">Peluche Playground<span className="text-muted-foreground"> · {t(scene.label)}</span></span>
         </h1>
@@ -323,6 +333,7 @@ export function PeluchePlayground() {
                     {[25, 55, 80].map((l, k) => <span key={l} className="peluche-steam" style={{ left: `${l}%`, animationDelay: `${k * 0.6}s` }} />)}
                   </span>
                 )}
+                {scene.drinks && at.mode !== "drag" && <span aria-hidden className="pointer-events-none absolute bottom-[25%] right-[-10%] text-[max(10px,2.2cqw)] leading-none peluche-sip">🍸</span>}
                 {at.splash > 0 && now - at.splash < 1500 && (
                   <span key={at.splash} aria-hidden className="peluche-splash pointer-events-none absolute bottom-[20%] left-1/2" />
                 )}

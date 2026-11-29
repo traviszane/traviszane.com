@@ -285,3 +285,29 @@
 .peluche-heart { position: absolute; width: 12px; height: 12px; background: oklch(0.7 0.2 10); clip-path: polygon(50% 100%, 0 40%, 15% 10%, 50% 30%, 85% 10%, 100% 40%); animation: peluche-heart 1.6s ease-out infinite; }
 @keyframes peluche-heart { from { translate: 0 0; opacity: 1; } to { translate: 0 -40px; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .peluche-wiggle, .peluche-drip, .peluche-steam, .peluche-heart { animation: none; } }
+
+/* Peluche ambient motion: transform/opacity only, a dozen nodes per place */
+.peluche-p { position: absolute; top: -4%; display: block; will-change: transform; animation: peluche-fall linear infinite; }
+@keyframes peluche-fall { from { transform: translate(0, 0) rotate(0); } to { transform: translate(6cqw, 80cqw) rotate(360deg); } }
+.peluche-petals { width: 0.6cqw; height: 0.45cqw; background: #f7b6cf; border-radius: 60% 0; }
+.peluche-jacaranda { width: 0.55cqw; height: 0.45cqw; background: #a98be0; border-radius: 60% 0; }
+.peluche-leaves { width: 0.6cqw; height: 0.4cqw; background: #6fae4a; border-radius: 0 60%; opacity: 0.8; }
+.peluche-snow { width: 0.45cqw; height: 0.45cqw; background: #fff; border-radius: 50%; opacity: 0.9; }
+.peluche-rain { width: 1px; height: 2.4cqw; background: rgba(200,220,255,0.55); animation-name: peluche-rainfall; }
+@keyframes peluche-rainfall { from { transform: translate(0, 0); } to { transform: translate(-3cqw, 80cqw); } }
+.peluche-steam { width: 3cqw; height: 3cqw; border-radius: 50%; background: radial-gradient(rgba(255,255,255,0.5), transparent 70%); animation-name: peluche-rise; animation-timing-function: ease-out; }
+@keyframes peluche-rise { from { transform: translateY(0) scale(0.6); opacity: 0; } 30% { opacity: 0.8; } to { transform: translateY(-12cqw) scale(1.6); opacity: 0; } }
+.peluche-sparkle { width: 0.5cqw; height: 0.5cqw; background: #fff; rotate: 45deg; animation-name: peluche-twinkle; animation-timing-function: ease-in-out; }
+@keyframes peluche-twinkle { 0%, 100% { opacity: 0; transform: scale(0.3); } 50% { opacity: 0.9; transform: scale(1); } }
+.peluche-aurora { background: linear-gradient(100deg, transparent 20%, rgba(80,255,170,0.22) 35%, rgba(140,120,255,0.18) 50%, transparent 65%); height: 55%; animation: peluche-aurora 14s ease-in-out infinite alternate; }
+@keyframes peluche-aurora { from { transform: translateX(-15%) skewX(-8deg); opacity: 0.5; } to { transform: translateX(15%) skewX(8deg); opacity: 1; } }
+.peluche-neon { background: radial-gradient(circle at 20% 20%, rgba(255,60,120,0.18), transparent 35%), radial-gradient(circle at 80% 25%, rgba(40,220,255,0.16), transparent 35%); animation: peluche-flicker 3.2s steps(1) infinite; }
+@keyframes peluche-flicker { 0%, 100% { opacity: 1; } 42% { opacity: 0.55; } 46% { opacity: 1; } 71% { opacity: 0.75; } }
+.peluche-glow { background: radial-gradient(ellipse at 50% 15%, rgba(255,190,90,0.22), transparent 60%); animation: peluche-flicker 4s steps(1) infinite; }
+.peluche-mist { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent); width: 60%; height: 40%; top: 20%; animation: peluche-drift 18s linear infinite; }
+@keyframes peluche-drift { from { transform: translateX(-70%); } to { transform: translateX(180%); } }
+.peluche-water { background: repeating-linear-gradient(170deg, transparent 0 10px, rgba(255,255,255,0.13) 10px 12px); mix-blend-mode: screen; animation: peluche-ripple 3s linear infinite; }
+@keyframes peluche-ripple { from { background-position: 0 0; } to { background-position: 40px 24px; } }
+.peluche-sip { animation: peluche-sip 3s ease-in-out infinite; transform-origin: bottom left; }
+@keyframes peluche-sip { 0%, 70%, 100% { rotate: 0deg; } 80%, 90% { rotate: -35deg; } }
+@media (prefers-reduced-motion: reduce) { .peluche-ambient * , .peluche-sip { animation: none !important; } .peluche-p { display: none; } }
