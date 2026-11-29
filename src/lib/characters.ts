@@ -265,7 +265,7 @@ export const characters: Record<CharacterId, Character> = {
         outcome: "Two years of consecutive publishing with a growing subscriber base.",
         details: {
           role: "Writer & Publisher",
-          timeframe: "2023 – present",
+          timeframe: "2023 – Present",
           situation:
             "Build a dedicated readership around modern culture and the art of living, connecting with a community of readers and writers.",
           approach:
@@ -1009,7 +1009,7 @@ export const characters: Record<CharacterId, Character> = {
         outcome: "Live with IIIF-backed reading, catalog.json and per-zine JSON feeds, PR-gated releases, and random_zine / search_zines MCP tools.",
         details: {
           role: "Creator & Systems Builder",
-          timeframe: "2026",
+          timeframe: "2026 – Present",
           situation: "Independent zines preserve subcultural voices and local scenes, yet many digitized items are buried under academic or institutional PDFs, lack translations, or carry restrictive licenses (like NoDerivatives). Fully automated publishing risks inventing missing dates/places or pushing unreviewed content live.",
           approach: "Combined strict source and license filtering with a human-in-the-loop pull-request workflow. The collector keeps only zines with valid IIIF manifests and translation-permissive licenses; batched Gemini jobs extract text, assign topics/vibes, write grounded “About this zine” context notes strictly from zine pages and Internet Archive metadata, and translate across 10 languages inside a shared 100-request daily cap—while every batch waits for human PR merge before going public.",
           workItems: [
@@ -1058,7 +1058,7 @@ export const characters: Record<CharacterId, Character> = {
         outcome: "27,000+ followers built organically over a decade.",
         details: {
           role: "Creator",
-          timeframe: "2014 – present",
+          timeframe: "2014 – Present",
           situation:
             "Build an authentic audience around travel, creativity, and personal storytelling without chasing trends or optimizing for the algorithm. Let the life be the content.",
           approach:
@@ -1097,7 +1097,7 @@ export const characters: Record<CharacterId, Character> = {
         outcome: "A body of work spanning documentary series, personal memoir, and shorts on uncertainty.",
         details: {
           role: "Director / Editor",
-          timeframe: "2016 – present",
+          timeframe: "2016 – Present",
           situation:
             "Develop a distinct visual voice through film and video: documentary-style, narrative-driven, intimate. Treat the camera as a tool for emotional honesty, not just documentation.",
           approach:
