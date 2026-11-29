@@ -69,6 +69,37 @@ export function PeluchePlayground() {
   // clock for expiring speech / wetness
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, []);
 
+  // keep speech bubbles from covering each other: lowest bubble keeps its spot, others shift up/sideways
+  useEffect(() => {
+    const t = setInterval(() => {
+      const root = stage.current;
+      if (!root) return;
+      const els = [...root.querySelectorAll<HTMLElement>("[data-bubble]")];
+      els.forEach((el) => { el.style.translate = "-50% 0"; });
+      const box = root.getBoundingClientRect();
+      const title = root.querySelector("h1")?.getBoundingClientRect();
+      const placed: DOMRect[] = title ? [title] : [];
+      const items = els.map((el) => ({ el, r: el.getBoundingClientRect() })).sort((a, b) => b.r.bottom - a.r.bottom);
+      for (const { el, r } of items) {
+        let dx = 0, dy = 0;
+        if (r.left < box.left + 4) dx = box.left + 4 - r.left;
+        if (r.right > box.right - 4) dx = box.right - 4 - r.right;
+        for (let n = 0; n < 12; n++) {
+          const cur = new DOMRect(r.x + dx, r.y + dy, r.width, r.height);
+          const hit = placed.find((q) => cur.left < q.right + 3 && cur.right > q.left - 3 && cur.top < q.bottom + 3 && cur.bottom > q.top - 3);
+          if (!hit) break;
+          const up = cur.bottom - hit.top + 4;
+          if (cur.top - up >= box.top + (title?.height ?? 0) + 6) dy -= up;
+          else dx += cur.left + cur.width / 2 < hit.left + hit.width / 2 ? -(cur.right - hit.left + 4) : hit.right - cur.left + 4;
+        }
+        dx = Math.min(Math.max(dx, box.left + 4 - r.left), box.right - 4 - r.right);
+        el.style.translate = `calc(-50% + ${dx}px) ${dy}px`;
+        placed.push(new DOMRect(r.x + dx, r.y + dy, r.width, r.height));
+      }
+    }, 300);
+    return () => clearInterval(t);
+  }, []);
+
   // wandering
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -76,7 +107,9 @@ export function PeluchePlayground() {
       setPos((ps) => ps.map((p) => {
         if (p.mode !== "idle" || Math.random() < 0.45) return p;
         const w = scene.walk;
-        const x = clamp(p.x + rand(-8, 8), w.x1, w.x2);
+        const lane = (w.x2 - w.x1) / plushies.length;
+        const home = w.x1 + (ps.indexOf(p) + 0.5) * lane;
+        const x = clamp(p.x + rand(-lane / 3, lane / 3), Math.max(w.x1, home - lane / 2), Math.min(w.x2, home + lane / 2));
         const y = clamp(p.y + rand(-6, 6), w.y1, w.y2);
         return { ...p, x, y, flip: x < p.x };
       }));
@@ -137,35 +170,40 @@ export function PeluchePlayground() {
 
   return (
     <main className="min-h-screen bg-background pb-8">
-      <div className="mx-auto flex max-w-6xl justify-end px-3 pt-3">
-        <div role="group" aria-label="Language" className="flex border-2 border-foreground font-mono text-[11px] uppercase">
-          {(["en", "es"] as const).map((l) => (
-            <button key={l} type="button" aria-pressed={lang === l} onClick={() => switchLang(l)}
-              className={`px-2.5 py-1 ${lang === l ? "bg-primary text-primary-foreground" : "bg-card text-card-foreground"}`}>
-              {l === "en" ? "English" : "Español"}
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 pt-3">
+        <nav aria-label="Places" className="flex min-w-0 flex-wrap gap-1">
+          {scenes.map((sc, i) => (
+            <button
+              key={sc.id}
+              type="button"
+              title={t(sc.label)}
+              aria-label={t(sc.label)}
+              aria-pressed={i === sceneIdx}
+              onClick={() => changeScene(i)}
+              className={`size-8 shrink-0 overflow-hidden border-2 sm:size-9 ${i === sceneIdx ? "border-primary ring-2 ring-primary" : "border-foreground opacity-70 hover:opacity-100"}`}
+            >
+              <img src={sc.image} alt="" draggable={false} className="pixelated size-full object-cover" />
             </button>
           ))}
+        </nav>
+        <div role="group" aria-label="Language" className="flex shrink-0 items-center font-mono text-[11px] uppercase">
+          {(["en", "es"] as const).map((l, k) => (
+            <span key={l} className="flex items-center">
+              {k > 0 && <span className="px-1 text-muted-foreground">/</span>}
+              <button type="button" aria-pressed={lang === l} onClick={() => switchLang(l)}
+                className={lang === l ? "font-bold text-foreground underline underline-offset-4" : "text-muted-foreground hover:text-foreground"}>
+                {l}
+              </button>
+            </span>
+          ))}
+          {tm.isPending && <span className="ml-2 normal-case text-muted-foreground">…</span>}
         </div>
-        {tm.isPending && <span className="ml-2 self-center font-mono text-[11px] text-muted-foreground">Traduciendo…</span>}
       </div>
-      <nav aria-label="Places" className="mx-auto flex max-w-6xl flex-wrap justify-center gap-1.5 px-3 pt-4">
-        {scenes.map((s, i) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => changeScene(i)}
-            aria-pressed={i === sceneIdx}
-            className={`border-2 border-foreground px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider ${i === sceneIdx ? "bg-primary text-primary-foreground" : "bg-card text-card-foreground hover:bg-muted"}`}
-          >
-            {t(s.label)}
-          </button>
-        ))}
-      </nav>
 
-      <div ref={stage} className="relative mx-auto mt-3 aspect-[16/10] w-full max-w-6xl touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
+      <div ref={stage} className="@container relative mx-auto mt-2 aspect-[4/3] w-full sm:aspect-[16/10] max-w-6xl touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
         <img src={scene.image} alt={scene.label} className="pixelated absolute inset-0 h-full w-full object-cover" draggable={false} />
-        <h1 className="absolute left-3 top-3 z-[200] font-mono text-xs uppercase tracking-[0.3em] text-card-foreground">
-          <span className="bg-card px-2 py-1">Peluche Playground</span>
+        <h1 className="absolute left-2 top-2 z-[400] font-mono text-[9px] uppercase tracking-[0.2em] sm:left-3 sm:top-3 sm:text-xs sm:tracking-[0.3em] text-card-foreground">
+          <span className="bg-card px-2 py-1">Peluche Playground<span className="text-muted-foreground"> · {t(scene.label)}</span></span>
         </h1>
         {plushies.map((p, i) => {
           const at = pos[i]!;
@@ -203,7 +241,7 @@ export function PeluchePlayground() {
               className={`absolute w-max -translate-x-1/2 -translate-y-full ${at.mode === "drag" ? "cursor-grabbing" : "cursor-grab"}`}
               style={{ left: `${at.x}%`, top: `${at.y}%`, transition: moving, zIndex: at.mode === "drag" ? 300 : Math.round(at.y) }}
             >
-              <span className="pointer-events-none absolute bottom-full left-1/2 mb-1 w-max max-w-[11rem] -translate-x-1/2 border-2 border-foreground bg-card px-2 py-1 text-left font-mono text-[10px] leading-snug text-card-foreground shadow-[3px_3px_0_0_var(--foreground)] sm:max-w-[14rem] sm:text-xs">
+              <span data-bubble className="pointer-events-none absolute bottom-full left-1/2 mb-1 w-max max-w-[16cqw] border-2 border-foreground bg-card px-[0.6cqw] py-[0.35cqw] text-left font-mono text-[max(7px,1.05cqw)] leading-snug text-card-foreground shadow-[2px_2px_0_0_var(--foreground)]" style={{ translate: "-50% 0" }}>
                 <span className="block font-bold">{p.name}</span>
                 {line}
               </span>
@@ -217,8 +255,8 @@ export function PeluchePlayground() {
                   src={p.sprite}
                   alt=""
                   draggable={false}
-                  className={`pixelated block w-auto max-w-none shrink-0 drop-shadow-[0_4px_0_rgba(0,0,0,0.18)] ${p.big ? "h-28 sm:h-48 md:h-56" : "h-14 sm:h-24 md:h-28"} ${at.mode === "drag" ? "peluche-wiggle" : "peluche-bob"}`}
-                  style={{ scale: at.flip ? "-1 1" : undefined, clipPath: sunk, animationDelay: `${i * 0.23}s`, filter: wet ? "saturate(1.15) brightness(0.92)" : undefined }}
+                  className={`pixelated block w-auto max-w-none shrink-0 drop-shadow-[0_4px_0_rgba(0,0,0,0.18)] ${at.mode === "drag" ? "peluche-wiggle" : "peluche-bob"}`}
+                  style={{ height: `${8.5 * (p.scale ?? 1)}cqw`, scale: at.flip ? "-1 1" : undefined, clipPath: sunk, animationDelay: `${i * 0.23}s`, filter: wet ? "saturate(1.15) brightness(0.92)" : undefined }}
                 />
                 {wet && at.mode !== "tub" && (
                   <span aria-hidden className="pointer-events-none absolute inset-0">

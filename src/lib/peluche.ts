@@ -19,8 +19,8 @@ export type Plush = {
   personality: string;
   greeting: string;
   hoverLines: string[];
-  /** Drawn at twice the size of the others. */
-  big?: boolean;
+  /** Size relative to the others (1 = normal, 2 = twice as big). */
+  scale?: number;
 };
 
 export const plushies: Plush[] = [
@@ -79,6 +79,7 @@ export const plushies: Plush[] = [
     name: "Miffy",
     species: "Miffy",
     sprite: miffy,
+    scale: 0.5,
     personality: 'Loves to slide down things and shout "Look at me: Wiiiiiii!!"',
     greeting: "I love Asia! That's where I'm from!",
     hoverLines: [
@@ -127,7 +128,7 @@ export const plushies: Plush[] = [
     name: "Big PenPen",
     species: "Big Blue Penguin",
     sprite: bigPenpen,
-    big: true,
+    scale: 2,
     personality:
       "PenPen's big blue cousin. Twice the size, always smiling with happy closed eyes, a gentle giant who gives the best squishy hugs and protects the little ones.",
     greeting: "Hi everyone! Big hugs for the whole trip!",
