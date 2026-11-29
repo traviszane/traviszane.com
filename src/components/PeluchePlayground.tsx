@@ -263,13 +263,14 @@ export function PeluchePlayground() {
             </button>
           ))}
         </nav>
-        <div className="relative ml-auto mr-3 shrink-0 font-mono text-[11px] uppercase">
-          <button type="button" aria-expanded={aboutOpen} onClick={() => setAboutOpen((o) => !o)} className={aboutOpen ? "font-bold text-foreground underline underline-offset-4" : "text-muted-foreground hover:text-foreground"}>{t("About")}</button>
+        <div className="relative ml-auto mr-2 flex shrink-0 items-center gap-2 font-mono text-[11px] lowercase">
+          <button type="button" aria-expanded={aboutOpen} onClick={() => setAboutOpen((o) => !o)} className={aboutOpen ? "font-bold text-foreground underline underline-offset-4" : "text-muted-foreground hover:text-foreground"}>{t("about")}</button>
+          <span aria-hidden className="text-muted-foreground">☷</span>
           {aboutOpen && (
-            <div role="dialog" aria-label="About" className="absolute right-0 top-7 z-50 w-[min(18rem,80vw)] border-2 border-foreground bg-background p-4 normal-case text-[12px] leading-relaxed shadow-[4px_4px_0_0_var(--foreground)]">
+            <div role="dialog" aria-label="About" className="absolute right-0 top-6 z-50 w-[clamp(11rem,26vw,16rem)] border-2 border-foreground bg-background p-[clamp(0.5rem,1.2vw,0.9rem)] normal-case text-[clamp(9px,1.1vw,12px)] leading-snug shadow-[4px_4px_0_0_var(--foreground)]">
               <button type="button" aria-label="Close" onClick={() => setAboutOpen(false)} className="absolute right-2 top-1 text-muted-foreground hover:text-foreground">×</button>
-              <p className="pr-3">{t("I made this as a love letter to the person who means the world to me, and to the little family of plushies we've built together.")}</p>
-              <p className="mt-3">{t("Want to see my other projects?")} <a href="https://traviszane.com" target="_blank" rel="noreferrer" className="underline underline-offset-4">{t("Click here")} ↗</a></p>
+              <p className="pr-3">{t("Welcome to the peluche playground! I made this as a love letter to the person who means the world to me, and to the little family we've built together.")}</p>
+              <p className="mt-2">{t("You can check out my other projects")} <a href="https://traviszane.com" target="_blank" rel="noreferrer" className="underline underline-offset-4">{t("here")} ↗</a>. — Travis ♥</p>
             </div>
           )}
         </div>
