@@ -474,7 +474,7 @@ export const characters: Record<CharacterId, Character> = {
         details: {
           client: "Lagrange",
           role: "Head of Marketing",
-          timeframe: "2024 – 2026",
+          timeframe: "2026 – 2027",
           situation: "Once verifiable AI proved initial demand, serious partner, enterprise, cloud, hardware, and defense teams needed clear open-source footing, partner-ready positioning, and a credible story around autonomous systems operating under real-world conditions.",
           approach: "Position DeepProve and Halo around verifiable execution and practical adoption across partner ecosystems and autonomous systems. Paired technical positioning and partner GTM narratives with Halo—Lagrange's coordination engine for autonomous systems—showing how verifiable compute supports model integrity and coordination without exposing sensitive models or data.",
           workItems: [
