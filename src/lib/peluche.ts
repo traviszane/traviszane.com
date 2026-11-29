@@ -7,8 +7,9 @@ import penguin from "@/assets/peluche/penguin.png";
 import miffy from "@/assets/peluche/miffy.png";
 import capybara from "@/assets/peluche/capybara.png";
 import seal from "@/assets/peluche/seal.png";
+import bigPenpen from "@/assets/peluche/big-penpen.png";
 
-export type PlushId = "tiger-piggy" | "crab-piggy" | "penguin" | "miffy" | "capybara" | "seal";
+export type PlushId = "tiger-piggy" | "crab-piggy" | "penguin" | "miffy" | "capybara" | "seal" | "big-penpen";
 
 export type Plush = {
   id: PlushId;
@@ -18,6 +19,8 @@ export type Plush = {
   personality: string;
   greeting: string;
   hoverLines: string[];
+  /** Drawn at twice the size of the others. */
+  big?: boolean;
 };
 
 export const plushies: Plush[] = [
@@ -117,6 +120,23 @@ export const plushies: Plush[] = [
       "Remember to drink some water, okay?",
       "I think you're wonderful just the way you are.",
       "Every cloud has a soft side. That's me!",
+    ],
+  },
+  {
+    id: "big-penpen",
+    name: "Big PenPen",
+    species: "Big Blue Penguin",
+    sprite: bigPenpen,
+    big: true,
+    personality:
+      "PenPen's big blue cousin. Twice the size, always smiling with happy closed eyes, a gentle giant who gives the best squishy hugs and protects the little ones.",
+    greeting: "Hi everyone! Big hugs for the whole trip!",
+    hoverLines: [
+      "Come here, I've got a big squishy hug for you!",
+      "Don't worry, little ones. Big PenPen is here.",
+      "I'm not fat, I'm extra huggable.",
+      "Little PenPen, save me a fish stick!",
+      "Hehe, I'm smiling so hard my eyes closed again.",
     ],
   },
 ];

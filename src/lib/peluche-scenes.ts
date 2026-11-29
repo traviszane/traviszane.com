@@ -27,7 +27,7 @@ export type Scene = {
   favoriteLine: Partial<Record<PlushId, string>>;
 };
 
-const ALL: PlushId[] = ["tiger-piggy", "crab-piggy", "penguin", "miffy", "capybara", "seal"];
+const ALL: PlushId[] = ["tiger-piggy", "crab-piggy", "penguin", "miffy", "capybara", "seal", "big-penpen"];
 
 export const scenes: Scene[] = [
   {
@@ -91,8 +91,8 @@ export const scenes: Scene[] = [
     id: "yacht", label: "On a yacht", image: yacht,
     walk: { x1: 25, y1: 32, x2: 75, y2: 52 },
     zones: [{ kind: "water", rect: { x1: 0, y1: 70, x2: 100, y2: 100 } }],
-    favorites: ["penguin"],
-    favoriteLine: { penguin: "So. Many. Fish. Fish sticks in the making!!" },
+    favorites: ["penguin", "big-penpen"],
+    favoriteLine: { "big-penpen": "So many fish! I'll share with everyone!", penguin: "So. Many. Fish. Fish sticks in the making!!" },
   },
   {
     id: "playground", label: "Slide playground", image: playground,

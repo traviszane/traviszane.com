@@ -217,7 +217,7 @@ export function PeluchePlayground() {
                   src={p.sprite}
                   alt=""
                   draggable={false}
-                  className={`pixelated block h-14 w-auto max-w-none shrink-0 drop-shadow-[0_4px_0_rgba(0,0,0,0.18)] sm:h-24 md:h-28 ${at.mode === "drag" ? "peluche-wiggle" : "peluche-bob"}`}
+                  className={`pixelated block w-auto max-w-none shrink-0 drop-shadow-[0_4px_0_rgba(0,0,0,0.18)] ${p.big ? "h-28 sm:h-48 md:h-56" : "h-14 sm:h-24 md:h-28"} ${at.mode === "drag" ? "peluche-wiggle" : "peluche-bob"}`}
                   style={{ scale: at.flip ? "-1 1" : undefined, clipPath: sunk, animationDelay: `${i * 0.23}s`, filter: wet ? "saturate(1.15) brightness(0.92)" : undefined }}
                 />
                 {wet && at.mode !== "tub" && (
