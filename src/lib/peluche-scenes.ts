@@ -24,6 +24,8 @@ export type Scene = {
   walk: Rect;
   zones: Zone[];
   favorites: PlushId[] | "all";
+  /** If set, plushies start the scene soaking in tubs at these spots (%). */
+  soakSpots?: { x: number; y: number }[];
   favoriteLine: Partial<Record<PlushId, string>>;
 };
 
@@ -115,6 +117,10 @@ export const scenes: Scene[] = [
       { kind: "tub", rect: { x1: 1, y1: 70, x2: 17, y2: 88 } },
       { kind: "tub", rect: { x1: 80, y1: 27, x2: 95, y2: 46 } },
       { kind: "tub", rect: { x1: 84, y1: 58, x2: 99, y2: 76 } },
+    ],
+    // where each plushie starts soaking (order of the cast), all inside a tub
+    soakSpots: [
+      { x: 40, y: 74 }, { x: 53, y: 72 }, { x: 14, y: 35 }, { x: 7.5, y: 56 }, { x: 64, y: 74 }, { x: 89, y: 39 }, { x: 48, y: 88 },
     ],
     favorites: ["capybara"],
     favoriteLine: { capybara: "Ahh, hot water and tangerines. This is the capybara way. I am home." },

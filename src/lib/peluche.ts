@@ -161,7 +161,7 @@ export const loveLines: Partial<Record<PlushId, string[]>> = {
 };
 
 // Reactions to places in a scene.
-export const reactionLines: Record<"splash" | "soak" | "slide", Partial<Record<PlushId, string>> & { default: string }> = {
+export const reactionLines: Record<"splash" | "soak" | "slide" | "cold", Partial<Record<PlushId, string>> & { default: string }> = {
   splash: {
     default: "Splash! I'm soaked!",
     penguin: "Splash! Swimming is my thing! Any fish sticks down there?",
@@ -181,5 +181,15 @@ export const reactionLines: Record<"splash" | "soak" | "slide", Partial<Record<P
     miffy: "Look at me: Wiiiiiii!!",
     penguin: "Belly sliiiide! Like on the ice!",
     capybara: "At my age? ...Okay, wheee.",
+  },
+  cold: {
+    default: "Brrr! It's so cold out here! Put me back!",
+    capybara: "Brrr... a capybara's place is in the hot water. Put me back, young one.",
+    seal: "Brr, a little chilly! But I'm okay, don't worry about me.",
+    "tiger-piggy": "I'm FREEZING! Shakira lends me her heated towels, you know!",
+    "crab-piggy": "Cold?! My pores! My perfect little face!",
+    penguin: "Cold is fine for a penguin... but the hot tub was nicer!",
+    miffy: "Brrr! Let me slide back in! Wiiiiiii!!",
+    "big-penpen": "Brrr! Somebody give me a big warm hug!",
   },
 };
