@@ -354,3 +354,14 @@
 .peluche-fish[data-c="1"] { background: #ffe066; }
 .peluche-fish::after { content: ""; position: absolute; right: -0.6cqw; top: 0.05cqw; border-left: 0.7cqw solid currentColor; border-top: 0.3cqw solid transparent; border-bottom: 0.3cqw solid transparent; color: inherit; }
 .peluche-fish { color: #ffb340; } .peluche-fish[data-c="1"] { color: #ffe066; }
+
+.peluche-maple { width: 0.7cqw; height: 0.55cqw; background: #e0662a; border-radius: 0 60%; }
+.peluche-p.peluche-maple:nth-child(3n) { background: #c4301f; } .peluche-p.peluche-maple:nth-child(3n+1) { background: #f2a03a; }
+.peluche-wzone { mask: radial-gradient(ellipse at center, #000 62%, transparent 98%); }
+.peluche-surf { height: 2.4cqw; background: radial-gradient(ellipse at 50% 30%, #fff 0 30%, rgba(255,255,255,0.6) 45%, transparent 70%); }
+.peluche-caustic { position: absolute; width: 14cqw; height: 6cqw; border-radius: 50%; background: radial-gradient(ellipse, rgba(90,230,255,0.45), rgba(40,140,255,0.15) 50%, transparent 70%); mix-blend-mode: screen; animation: peluche-caustic 7s ease-in-out infinite alternate; }
+@keyframes peluche-caustic { from { transform: translate(-3cqw, 0) scale(0.8); opacity: 0.4; } to { transform: translate(4cqw, 1.5cqw) scale(1.2); opacity: 1; } }
+.peluche-glint { position: absolute; width: 0.45cqw; height: 0.45cqw; background: #fff; rotate: 45deg; box-shadow: 0 0 0.5cqw #fff; animation: peluche-twinkle 2.6s ease-in-out infinite; }
+
+/* Thin rainbow outline */
+.peluche-rainbow { border: 1.5px solid; border-image: linear-gradient(90deg, #ff6b6b, #ffb347, #ffe66d, #6bdc8b, #5ec8ff, #a78bfa, #ff7ac6) 1; }

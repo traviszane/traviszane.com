@@ -20,7 +20,7 @@ export type Zone =
   | { kind: "slide"; rect: Rect; from: { x: number; y: number }; to: { x: number; y: number }; tunnel?: boolean }
   | { kind: "swing"; rect: Rect; seat: { x: number; y: number } };
 
-export type Ambient = "petals" | "jacaranda" | "snow" | "aurora" | "rain" | "neon" | "leaves" | "steam" | "mist" | "glow" | "sparkle" | "pixels" | "sunbeam" | "grass" | "candles" | "patrons";
+export type Ambient = "petals" | "jacaranda" | "snow" | "aurora" | "rain" | "neon" | "leaves" | "steam" | "mist" | "glow" | "sparkle" | "pixels" | "sunbeam" | "grass" | "candles" | "patrons" | "maple";
 
 export type Scene = {
   id: string;
@@ -122,7 +122,7 @@ export const scenes: Scene[] = [
     favoriteLine: { miffy: "SO MANY SLIDES!!! Look at me: Wiiiiiii!!" },
   },
   {
-    id: "onsen", ambient: ["steam", "leaves"], label: "Hirayu, Takayama", image: onsen,
+    id: "onsen", ambient: ["steam", "maple"], label: "Hirayu, Takayama", image: onsen,
     walk: { x1: 25, y1: 28, x2: 75, y2: 40 },
     zones: [
       { kind: "tub", rect: { x1: 28, y1: 44, x2: 72, y2: 90 } },

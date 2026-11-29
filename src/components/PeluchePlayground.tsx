@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { plushies, loveLines, reactionLines, type PlushId } from "@/lib/peluche";
 import { scenes, zoneAt, isFavorite, type Scene } from "@/lib/peluche-scenes";
+import { PELUCHE_ES } from "@/lib/peluche-es";
 import { askPlushies, translatePlushLines } from "@/lib/peluche.functions";
 
 type Mode = "idle" | "drag" | "slide" | "tunnel" | "water" | "tub" | "swing";
@@ -42,10 +43,40 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
     const r = z.rect;
     return <span key={`${i}-${k}`} className="peluche-bubble" style={at(r.x1 + (r.x2 - r.x1) * (0.2 + ((k * 0.37) % 0.6)), r.y1 + (r.y2 - r.y1) * (0.35 + ((k * 0.23) % 0.45)), d(k + i, 0.45))} />;
   }))}</>);
-  if (scene.id === "rio") return (<>{[0, 1, 2].map((k) => <span key={k} className="peluche-surf" style={at(-5, 71, d(k, 1.5))} />)}</>);
-  if (scene.id === "china") return (<>{zs.flatMap((z) => Array.from({ length: 6 }, (_, k) => (
-    <span key={k} className="peluche-trickle" style={at(z.rect.x1 + (z.rect.x2 - z.rect.x1) * (0.25 + ((k * 0.31) % 0.5)), z.rect.y1 + 4, d(k, 1.1))} />
-  )))}</>);
+  if (["rio", "kyoto", "yacht", "china", "sweden"].includes(scene.id)) {
+    const cfg = {
+      rio: { f: "0.012 0.05", f2: "0.016 0.07", scale: 14, dur: 6 },
+      kyoto: { f: "0.02 0.07", f2: "0.028 0.09", scale: 9, dur: 7 },
+      yacht: { f: "0.015 0.04", f2: "0.022 0.055", scale: 12, dur: 8 },
+      china: { f: "0.09 0.012", f2: "0.07 0.02", scale: 10, dur: 3 },
+      sweden: { f: "0.02 0.06", f2: "0.025 0.08", scale: 6, dur: 10 },
+    }[scene.id as "rio"];
+    const fid = `wfx-${scene.id}`;
+    return (<>
+      <svg aria-hidden className="absolute size-0">
+        <filter id={fid} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency={cfg.f} numOctaves={1} seed={3}>
+            <animate attributeName="baseFrequency" dur={`${cfg.dur}s`} values={`${cfg.f};${cfg.f2};${cfg.f}`} repeatCount="indefinite" />
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" scale={cfg.scale} xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+      {zs.map((z, i) => {
+        const r = z.rect, w = r.x2 - r.x1, h = r.y2 - r.y1;
+        return (
+          <div key={i} className="peluche-wzone absolute overflow-hidden" style={{ left: `${r.x1}%`, top: `${r.y1}%`, width: `${w}%`, height: `${h}%` }}>
+            <div className="absolute" style={{ filter: `url(#${fid})`, left: `${(-r.x1 / w) * 100}%`, top: `${(-r.y1 / h) * 100}%`, width: `${(100 / w) * 100}%`, height: `${(100 / h) * 100}%` }}>
+              <img src={scene.image} alt="" className="pixelated absolute inset-0 size-full object-cover" draggable={false} />
+              {scene.id === "rio" && [0, 1, 2].map((k) => <span key={k} className="peluche-surf" style={at(-5, 71, d(k, 1.6))} />)}
+            </div>
+            {scene.id === "yacht" && [0, 1, 2, 3, 4, 5].map((k) => <span key={"c" + k} className="peluche-caustic" style={at((k * 19) % 90, 10 + ((k * 31) % 70), d(k, 1.4))} />)}
+            {(scene.id === "kyoto" || scene.id === "sweden" || scene.id === "yacht") && Array.from({ length: 10 }, (_, k) => <span key={"s" + k} className="peluche-glint" style={at(8 + ((k * 37) % 84), 10 + ((k * 23) % 80), d(k, 0.5))} />)}
+          </div>
+        );
+      })}
+      {scene.id === "yacht" && [0, 1, 2, 3, 4].map((k) => <span key={"fish" + k} className="peluche-fish" style={at(-6, 76 + ((k * 5) % 20), { animationDelay: `${-k * 3.3}s`, animationDuration: `${12 + k * 2}s` })} data-c={k % 2} />)}
+    </>);
+  }
   const blue = scene.id === "yacht";
   return (<>
     {zs.flatMap((z, i) => Array.from({ length: blue ? 14 : 8 }, (_, k) => {
@@ -55,6 +86,13 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
     {blue && [0, 1, 2, 3, 4].map((k) => <span key={"fish" + k} className="peluche-fish" style={at(-6, 76 + ((k * 5) % 20), { animationDelay: `${-k * 3.3}s`, animationDuration: `${12 + k * 2}s` })} data-c={k % 2} />)}
   </>);
 }
+
+const UI_ES: Record<string, string> = {
+  about: "acerca de",
+  "Welcome to the peluche playground! I made this as a love letter to the person who means the world to me, and to the little family we've built together.": "¡Bienvenidos al patio de los peluches! Hice esto como una carta de amor para la persona que lo es todo para mí, y para la pequeña familia que hemos formado juntos.",
+  "You can check out my other projects": "Puedes ver mis otros proyectos",
+  here: "aquí",
+};
 
 const JUAREZ_LAMPS: [number, number][] = [[14.7, 14.4], [43.5, 7.5], [48.9, 7.2], [58.7, 14.4], [78.6, 14.4], [94.3, 22], [1.7, 38.7], [96.5, 57.5], [2.8, 75], [93.4, 82.5], [75.9, 97], [15, 97]];
 const JUAREZ_PATRONS: [number, number][] = [[4, 72], [9, 70], [6, 80], [91, 78], [96, 74], [88, 84], [12, 92], [19, 94], [72, 93], [79, 92], [4, 36], [97, 54]];
@@ -114,7 +152,7 @@ export function PeluchePlayground() {
       setEs(Object.fromEntries(vars.data.lines.map((l: string, i: number) => [l, r.lines[i] ?? l])));
     },
   });
-  const t = (text: string) => (lang === "es" && es ? es[text] ?? text : text);
+  const t = (text: string) => (lang === "es" ? UI_ES[text] ?? PELUCHE_ES[text] ?? es?.[text] ?? text : text);
   const switchLang = (next: "en" | "es") => {
     setLang(next);
     if (next === "es" && !es && !tm.isPending) {
@@ -123,7 +161,8 @@ export function PeluchePlayground() {
       Object.values(loveLines).forEach((ls) => ls?.forEach((l) => all.add(l)));
       Object.values(reactionLines).forEach((r) => Object.values(r).forEach((l) => l && all.add(l)));
       scenes.forEach((s) => { all.add(s.label); Object.values(s.favoriteLine).forEach((l) => l && all.add(l)); });
-      tm.mutate({ data: { lines: [...all] } });
+      const missing = [...all].filter((l) => !(l in PELUCHE_ES));
+      if (missing.length) tm.mutate({ data: { lines: missing } });
     }
   };
   const ask = useServerFn(askPlushies);
@@ -263,11 +302,11 @@ export function PeluchePlayground() {
             </button>
           ))}
         </nav>
-        <div className="relative ml-auto mr-2 flex shrink-0 items-center gap-2 font-mono text-[11px] lowercase">
+        <div className="relative ml-auto flex shrink-0 items-center gap-2 font-mono text-[11px] lowercase">
           <button type="button" aria-expanded={aboutOpen} onClick={() => setAboutOpen((o) => !o)} className={aboutOpen ? "font-bold text-foreground underline underline-offset-4" : "text-muted-foreground hover:text-foreground"}>{t("about")}</button>
           <span aria-hidden className="text-muted-foreground">☷</span>
           {aboutOpen && (
-            <div role="dialog" aria-label="About" className="absolute right-0 top-6 z-50 w-[clamp(11rem,26vw,16rem)] border-2 border-foreground bg-background p-[clamp(0.5rem,1.2vw,0.9rem)] normal-case text-[clamp(9px,1.1vw,12px)] leading-snug shadow-[4px_4px_0_0_var(--foreground)]">
+            <div role="dialog" aria-label="About" className="absolute right-0 top-6 z-50 w-[clamp(11rem,26vw,16rem)] peluche-rainbow bg-background p-[clamp(0.5rem,1.2vw,0.9rem)] normal-case text-[clamp(9px,1.1vw,12px)] leading-snug">
               <button type="button" aria-label="Close" onClick={() => setAboutOpen(false)} className="absolute right-2 top-1 text-muted-foreground hover:text-foreground">×</button>
               <p className="pr-3">{t("Welcome to the peluche playground! I made this as a love letter to the person who means the world to me, and to the little family we've built together.")}</p>
               <p className="mt-2">{t("You can check out my other projects")} <a href="https://traviszane.com" target="_blank" rel="noreferrer" className="underline underline-offset-4">{t("here")} ↗</a>. — Travis ♥</p>
@@ -305,7 +344,7 @@ export function PeluchePlayground() {
             )))}
         </div>
         <h1 className={`pointer-events-none absolute transition-opacity duration-700 ${titleOn ? "opacity-100" : "opacity-0"} left-2 top-2 z-[400] font-mono text-[9px] uppercase tracking-[0.2em] sm:left-3 sm:top-3 sm:text-xs sm:tracking-[0.3em] text-card-foreground`}>
-          <span className="bg-card px-2 py-1">Peluche Playground<span className="text-muted-foreground"> · {t(scene.label)}</span></span>
+          <span className="peluche-rainbow bg-card px-2 py-1">{lang === "es" ? "Patio de Peluches" : "Peluche Playground"}<span className="text-muted-foreground"> · {t(scene.label)}</span></span>
         </h1>
         {plushies.map((p, i) => {
           const at = pos[i]!;

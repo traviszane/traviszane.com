@@ -1,0 +1,3 @@
+- Peluche: Español must translate all lines, place names, about note, hint
+- Peluche: thin rainbow border on hover title and about card
+- Peluche: water fx only on blue water (kyoto, rio before beach, bahamas toned, huangshan); sweden remove water fx, aurora ribbons; shibuya billboards glow only, fix middle billboard panes
