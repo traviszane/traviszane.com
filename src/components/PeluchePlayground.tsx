@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { Lock, X } from "lucide-react";
+import { Lock, MessageSquare, MessageSquareOff, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { plushies, loveLines, reactionLines, type PlushId } from "@/lib/peluche";
 import { scenes, zoneAt, isFavorite, type Scene } from "@/lib/peluche-scenes";
@@ -291,6 +291,9 @@ export function PeluchePlayground() {
   const [muted, setMuted] = useState<Set<PlushId>>(() => new Set());
   const mutedRef = useRef(muted);
   const setMute = (id: PlushId, on: boolean) => setMuted((m) => { const n = new Set(m); if (on) n.add(id); else n.delete(id); mutedRef.current = n; return n; });
+  // hide / show every plushie's speech bubble at once
+  const allMuted = muted.size >= plushies.length;
+  const setAllMuted = (on: boolean) => { const n = new Set<PlushId>(on ? plushies.map((p) => p.id) : []); mutedRef.current = n; setMuted(n); };
   const addLog = useCallback((id: PlushId, text: string) => {
     setLog((l) => (l.at(-1)?.id === id && l.at(-1)?.text === text ? l : [...l, { id, text, at: Date.now(), muted: mutedRef.current.has(id) }].slice(-200)));
   }, []);
@@ -552,7 +555,7 @@ export function PeluchePlayground() {
         </div>
       </div>
 
-      <div ref={stage} onPointerMove={wake} onPointerDown={wake} className="@container relative mx-auto mt-2 aspect-[4/3] w-full sm:aspect-[16/10] max-w-6xl touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
+      <div ref={stage} onPointerMove={wake} onPointerDown={wake} className="group @container relative mx-auto mt-2 aspect-[4/3] w-full sm:aspect-[16/10] max-w-6xl touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
         {scenes.map((sc) => (
           <img key={sc.id} src={sc.image} alt={sc.id === scene.id ? sc.label : ""} aria-hidden={sc.id !== scene.id} className="pixelated absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out" style={{ opacity: sc.id === scene.id ? 1 : 0 }} draggable={false} />
         ))}
@@ -568,6 +571,15 @@ export function PeluchePlayground() {
               <span key={kind + k} className={`peluche-p peluche-${kind}`} style={{ left: `${(k * 37 + 11) % 100}%`, top: kind === "grass" ? `${80 + ((k * 13) % 18)}%` : kind === "pixels" ? `${4 + ((k * 17) % 40)}%` : kind === "steam" || kind === "sparkle" ? `${55 + ((k * 23) % 40)}%` : undefined, animationDelay: `${-((k * 1.7) % 9)}s`, animationDuration: `${(kind === "grass" ? 2.4 : kind === "pixels" ? 1.6 : 7) + (k % 4) * (kind === "pixels" ? 0.4 : 1.3)}s` }} />
             )))}
         </div>
+        <button
+          type="button"
+          onClick={() => setAllMuted(!allMuted)}
+          aria-label={allMuted ? (lang === "es" ? "Mostrar todos los globos" : "Show all chats") : (lang === "es" ? "Ocultar todos los globos" : "Hide all chats")}
+          className="absolute right-2 top-2 z-[450] flex items-center gap-1 border-2 border-foreground bg-card/90 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-card-foreground shadow-[2px_2px_0_0_var(--foreground)] transition-opacity hover:bg-muted focus-visible:opacity-100 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-70 sm:right-3 sm:top-3"
+        >
+          {allMuted ? <MessageSquare aria-hidden className="size-3.5" /> : <MessageSquareOff aria-hidden className="size-3.5" />}
+          <span>{allMuted ? (lang === "es" ? "Mostrar globos" : "Show all chats") : (lang === "es" ? "Ocultar globos" : "Hide all chats")}</span>
+        </button>
         <h1 className={`pointer-events-none absolute transition-opacity duration-700 ${titleOn ? "opacity-100" : "opacity-0"} left-2 top-2 z-[400] font-mono text-[9px] uppercase tracking-[0.2em] sm:left-3 sm:top-3 sm:text-xs sm:tracking-[0.3em] text-card-foreground`}>
           <span className="peluche-rainbow bg-card px-2 py-1">{lang === "es" ? "Patio de Peluches" : "Peluche Playground"}<span className="text-muted-foreground"> · {t(scene.label)}</span></span>
         </h1>

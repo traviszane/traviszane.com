@@ -4,4 +4,12 @@
   "compatibility_date": "2025-09-24",
   "compatibility_flags": ["nodejs_compat"],
   "main": "src/server.ts",
+  // keep the private test address (traviszane-com.traviszane.workers.dev) working too
+  "workers_dev": true,
+  // Live domains (Cloudflare custom domains: Cloudflare manages their DNS records)
+  "routes": [
+    { "pattern": "traviszane.com", "custom_domain": true },
+    { "pattern": "www.traviszane.com", "custom_domain": true },
+    { "pattern": "peluche.traviszane.com", "custom_domain": true },
+  ],
 }
