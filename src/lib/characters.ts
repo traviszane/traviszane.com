@@ -109,6 +109,11 @@ import dpos5 from "@/assets/quests/deepprove-os/receipt-5.webp.asset.json";
 import ocdjShot from "@/assets/quests/side/receipt-1.webp.asset.json";
 import zineShot from "@/assets/quests/side/receipt-2.webp.asset.json";
 import eyesShot from "@/assets/quests/side/receipt-3.webp.asset.json";
+// Peluche Playground
+import pelucheShanghai from "@/assets/peluche/scene-shanghai.jpg";
+import pelucheSF from "@/assets/peluche/scene-sf.jpg";
+import pelucheCdmx from "@/assets/peluche/scene-cdmx.jpg";
+import pelucheSweden from "@/assets/peluche/scene-sweden.jpg";
 import type { Embed } from "@/components/QuestEmbed";
 
 export type CharacterId = "writer" | "marketer" | "creator";
@@ -1049,9 +1054,50 @@ export const characters: Record<CharacterId, Character> = {
         ctas: [{ label: "View OCDJ", href: "https://ocdj.traviszane.com/" }],
       },
       {
+        slug: "peluche-playground",
+        title: "Peluche Playground",
+        meta: "Quest III — Interactive Gift & Creative Code",
+        description: "A pixel-art playground where our stuffed animals travel through the places that matter to us, built as a gift for my partner's 40th birthday and our second anniversary.",
+        tags: ["Creative Code", "WebGL", "Figma", "AI Characters", "Gift"],
+        cardGoal: "Turn our family of stuffed animals into a tiny world we can visit together, for a 40th birthday and a second anniversary.",
+        goal: "Make something that only the two of us could have: our stuffed animals, in their own voices, wandering through the places we come from and the places we've been together—childhood parks to the city we're moving to.",
+        outcome: "Live at peluche.traviszane.com: 14 places, 8 plushies with their own voices, drag-and-drop play, motion made from the pictures themselves, and a chat that opens with a magic word.",
+        details: {
+          role: "Designer, Writer & Engineer",
+          timeframe: "2026",
+          situation:
+            "My partner and I have a family of stuffed animals that come everywhere with us. They have names, opinions, and (allegedly) very full social lives. For a 40th birthday and our second anniversary, I wanted to give them a place to live: a little world where they could travel through the places that are precious to us both, from the parks we grew up near to Mexico City, Kyoto, Seoul, and San Francisco, the next home.",
+          situationNote:
+            "It started as a weekend experiment in code and Figma and turned into the most fun I've had building anything. Also the most time I've spent arguing with a seal's eyebrows.",
+          approach:
+            "Treat every plushie like a character with a voice guide, and every place like a scene that should feel alive without becoming a video. I wrote each personality the way I'd brief a writer: Mr. Piggy (the tiger one) lies about being best friends with celebrities; Mr. Piggy (the crab one) thinks he is the prettiest, cutest, and smallest of them all; PenPen loves the color green and fish sticks above all else; Miffy slides down anything and shouts Look at me: Wiiiiiii!!; Davey is the oldest and wisest and won't stop talking about the clerb; Cloudy is everyone's emotional support seal; Big PenPen gives the biggest, squishiest hugs; and Capychu only knows how to say I pity the fool (oops). The scenes are pixel-art pictures, with motion pulled out of the pictures themselves—a small WebGL shader moves the real pixels of the water, surf, mist, and aurora—plus custom scripts for the little things: traffic cut out of the painting and driven down the road, birds hopping between jacaranda trees, bunnies on the lawn.",
+          workItems: [
+            "Wrote a voice guide for each of the 8 plushies (personality, greeting, hover lines, and reactions to water, hot tubs, slides, swings, tunnels, and the cold) and fed the same guide to the AI so chat replies stay in character",
+            "Built a chat where visitors ask the plushies anything and every plushie answers in its own voice through Gemini, kept behind a magic word checked by the server so only the people I share it with can use it",
+            "Added a Spanish mode with Mexican slang (and Colombian slang for Tiger Piggy) translated by AI and cached on the server",
+            "Designed 14 places in order of our story, from Shanghai and Beijing to Huangshan, Shibuya, Kyoto, Hirayu, Seoul, Rio, Northern Sweden, the Bahamas, San Francisco, Parque México, Davis, and Ciudad Juárez, generating new scenes and characters in Figma and cutting them out with small custom scripts",
+            "Wrote a WebGL shader that animates each picture's own pixels: Rio's surf washing onto the sand, Huangshan's stream and drifting mist, Sweden's aurora folding like curtains, water that sparkles",
+            "Made the plushies draggable anywhere: drop them in water and they swim, on a tree or a mountain and they sit half-hidden in the leaves, in the sky and they fall to the ground",
+            "Scripted the small life of each place: traffic cut from the painting and driven down the road in Shanghai and Beijing, cyclists on San Francisco's park path, colorful birds hopping tree to tree in Parque México, bunnies in Davis, neon billboards in Shibuya and Seoul",
+          ],
+          metrics: [
+            { label: "Places", value: "14" },
+            { label: "Plushies, each with a voice guide", value: "8" },
+            { label: "Magic words required to chat", value: "1" },
+          ],
+          gallery: [
+            { src: pelucheShanghai, alt: "Peluche Playground: the Shanghai scene" },
+            { src: pelucheSF, alt: "Peluche Playground: the San Francisco scene" },
+            { src: pelucheCdmx, alt: "Peluche Playground: Parque México in Mexico City" },
+            { src: pelucheSweden, alt: "Peluche Playground: Northern Sweden under the aurora" },
+          ],
+        },
+        ctas: [{ label: "Visit the Peluche Playground", href: "https://peluche.traviszane.com/" }],
+      },
+      {
         slug: "instagram",
         title: "Mixed-Media Storytelling",
-        meta: "Quest III — Social",
+        meta: "Quest IV — Social",
         description: "A decade of documentary photography, video, and words on @travis_zane.",
         tags: ["Photography", "Lifestyle", "Documentary"],
         goal: "Build an authentic audience around travel, creativity, and personal storytelling without chasing trends or optimizing for the algorithm. Let the life be the content.",
@@ -1090,7 +1136,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "youtube",
         title: "Experimental Video",
-        meta: "Quest IV — Film",
+        meta: "Quest V — Film",
         description: "Documentary shorts, personal films, and branded content.",
         tags: ["Documentary", "Short Film", "Art"],
         goal: "Develop a distinct visual voice through film and video: documentary-style, narrative-driven, intimate. Treat the camera as a tool for emotional honesty, not just documentation.",
@@ -1130,7 +1176,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "photography",
         title: "Editorial Photography",
-        meta: "Quest V — Photography",
+        meta: "Quest VI — Photography",
         description: "Featured at the Japanese American National Museum in Los Angeles.",
         tags: ["Editorial", "Documentary", "Art"],
         goal: "Document life experience through photography, capturing the textures of culture, environment, technology, and mental health that are quintessential to the 'American experience.'",
@@ -1175,7 +1221,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "branded-content",
         title: "Brand Collaborations",
-        meta: "Quest VI — Branded Content",
+        meta: "Quest VII — Branded Content",
         description: "Storytelling that serves the brand without betraying the audience.",
         tags: ["Partnerships", "Lifestyle", "Social"],
         goal: "Create a body of partnership work that feels authentic and relatable, regardless of the industry.",
@@ -1211,7 +1257,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "ayem",
         title: "ayem Community & Studio",
-        meta: "Quest VII — Experiences",
+        meta: "Quest VIII — Experiences",
         description: "An experiment in queer education, launched online and in-person.",
         tags: ["Community", "Events", "Education"],
         goal: "Create physical and online spaces for the queer community designed for creative expression, connection, and honest conversation around identity and relationships.",
