@@ -47,7 +47,7 @@ function IconButton({
       aria-pressed={active}
       aria-label={`${label} mode`}
       className={cn(
-        "flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 transition-all border",
+        "flex items-center gap-1.5 rounded-sm px-2 py-1.5 sm:px-2.5 transition-all border",
         active
           ? "bg-background border-border text-primary"
           : "border-transparent text-muted-foreground opacity-50 hover:opacity-100",
@@ -58,7 +58,7 @@ function IconButton({
         strokeWidth={2.5}
         style={active ? { filter: "drop-shadow(0 0 5px var(--primary))" } : undefined}
       />
-      <span className="font-mono text-[10px] font-extrabold uppercase tracking-[0.18em] leading-none">
+      <span className="hidden font-mono text-[10px] font-extrabold uppercase tracking-[0.18em] leading-none sm:inline">
         {label}
       </span>
     </button>
