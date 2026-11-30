@@ -4,7 +4,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Rect } from "@/lib/peluche-scenes";
 
-type RGB = (r: number, g: number, b: number) => boolean;
+export type RGB = (r: number, g: number, b: number) => boolean;
 
 /** A box laid out exactly like the scene <img> (object-cover, 16:10, centered),
  * so children can use % of the picture instead of % of the stage. */
@@ -33,7 +33,7 @@ const union = (rs: Rect[]): Rect => ({
 
 const MASK_W = 400; // masks are computed at 1/4 of the 1600px source
 const lowRes = new Map<string, Promise<ImageData>>();
-function loadLowRes(src: string): Promise<ImageData> {
+export function loadLowRes(src: string): Promise<ImageData> {
   let p = lowRes.get(src);
   if (!p) {
     p = (async () => {
@@ -279,7 +279,6 @@ export function Billboards({ src, rects, signs = 0 }: { src: string; rects: Rect
           style={{
             ...pct(r),
             ["--c" as string]: tints[k],
-            animationDelay: `${-k * 1.3}s, ${-k * 0.7}s`,
           }}
         />
       ))}
@@ -371,6 +370,10 @@ export function CleanPatch({
 
 export const isBlueWater: RGB = (r, g, b) => b > 130 && b > r + 60 && b >= g - 10;
 export const isTealWater: RGB = (r, g, b) => b > 110 && g > r + 40 && b > r + 50;
+/** Dark blue open water at night (Sweden). */
+export const isNightWater: RGB = (r, g, b) => b > 70 && b > r + 35 && b > g + 10 && r + g + b < 380;
+/** Bright white surf foam. */
+export const isFoam: RGB = (r, g, b) => r > 205 && g > 220 && b > 220;
 /** Pale, low-colour pixels: painted mist and cloud. */
 export const isMist: RGB = (r, g, b) => r + g + b > 560 && Math.max(r, g, b) - Math.min(r, g, b) < 45;
 export const isOcean: RGB = (r, g, b) => b > 140 && b > r + 70 && b > g + 5;

@@ -9,7 +9,8 @@ import { PELUCHE_ES } from "@/lib/peluche-es";
 import { loadTerrain, terrainAt, landBelow, type TerrainMap } from "@/lib/peluche-terrain";
 import { askPlushies, translatePlushLines, unlockPlushies } from "@/lib/peluche.functions";
 import wonho from "@/assets/peluche/wonho-billboard.png";
-import { Billboards, CleanPatch, ImageSpace, MaskedMotion, isBlueWater, isAurora, isMist, isOcean, isTealWater } from "./peluche-fx";
+import { PixelMotion } from "./peluche-gl";
+import { Billboards, CleanPatch, ImageSpace, MaskedMotion, isBlueWater, isAurora, isFoam, isMist, isNightWater, isOcean, isTealWater } from "./peluche-fx";
 
 type Mode = "idle" | "drag" | "slide" | "tunnel" | "water" | "tub" | "swing" | "rest" | "perch" | "fall";
 type P = { x: number; y: number; flip: boolean; mode: Mode; wetUntil: number; splash: number; hearts: number };
@@ -70,10 +71,16 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
   const zs = scene.zones.filter((z) => z.kind === "water" || z.kind === "tub");
   const at = (x: number, y: number, extra: CSSProperties = {}): CSSProperties => ({ left: `${x}%`, top: `${y}%`, ...extra });
   const d = (k: number, step = 0.7) => ({ animationDelay: `${-k * step}s` });
-  if (scene.id === "cdmx") return (<>
-    {[0, 1, 2, 3].map((k) => <span key={"f" + k} className="peluche-fall-drop" style={at(74.6 + k * 0.5, 60, d(k, 0.25))} />)}
-    {[0, 1, 2].map((k) => <span key={"r" + k} className="peluche-ring" style={at(75.6, 69.5, d(k, 0.8))} />)}
-  </>);
+  // Parque México: the basin water ripples and the spout splashes. Placed in picture
+  // coordinates (ImageSpace) so it stays on the fountain at any window size.
+  if (scene.id === "cdmx") return (
+    <ImageSpace>
+      <MaskedMotion src={scene.image} rects={[{ x1: 56, y1: 56, x2: 96, y2: 96 }]} test={isBlueWater} glints={10}
+        wave={{ f: "0.03 0.06", f2: "0.04 0.08", scale: 5, dur: 4 }} />
+      {[0, 1, 2, 3].map((k) => <span key={"f" + k} className="peluche-fall-drop" style={at(74.6 + k * 0.5, 60, d(k, 0.25))} />)}
+      {[0, 1, 2].map((k) => <span key={"r" + k} className="peluche-ring" style={at(75.6, 69.5, d(k, 0.8))} />)}
+    </ImageSpace>
+  );
   if (scene.id === "onsen") return (<>{zs.flatMap((z, i) => Array.from({ length: i === 0 ? 8 : 3 }, (_, k) => {
     const r = z.rect;
     return <span key={`${i}-${k}`} className="peluche-bubble" style={at(r.x1 + (r.x2 - r.x1) * (0.2 + ((k * 0.37) % 0.6)), r.y1 + (r.y2 - r.y1) * (0.35 + ((k * 0.23) % 0.45)), d(k + i, 0.45))} />;
@@ -85,24 +92,22 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
         wave={{ f: "0.03 0.09", f2: "0.04 0.11", scale: 2.5, dur: 8 }} />
     </ImageSpace>
   );
-  // Huangshan: the stream trickles downhill and the mist drifts through the mountains.
+  // Huangshan: the picture's own stream pixels flow gently downhill and its mist drifts (WebGL).
   if (scene.id === "china") return (
     <ImageSpace>
-      <MaskedMotion src={scene.image} rects={[{ x1: 0, y1: 0, x2: 100, y2: 58 }]} test={isMist} erode={0} grow={2}
-        wave={{ f: "0.006 0.02", f2: "0.009 0.028", scale: 16, dur: 14 }}>
-        <span className="peluche-fog" />
-      </MaskedMotion>
-      <MaskedMotion src={scene.image} rects={[{ x1: 0, y1: 44, x2: 58, y2: 100 }]} test={isTealWater} glints={8}
-        wave={{ f: "0.06 0.018", f2: "0.075 0.024", scale: 6, dur: 3 }}>
-        <span className="peluche-flow" />
-      </MaskedMotion>
+      <PixelMotion src={scene.image} layers={[
+        { rects: [{ x1: 0, y1: 0, x2: 100, y2: 58 }], test: isMist, grow: 2, kind: "flow", dir: [1, 0.05], amount: 3, speed: 0.04 },
+        { rects: [{ x1: 0, y1: 44, x2: 58, y2: 100 }], test: isTealWater, kind: "flow", dir: [-0.45, 1], amount: 1.2, speed: 0.1 },
+      ]} />
     </ImageSpace>
   );
-  // Rio: a soft swell in the sea only, stopping at the foam line before the sand.
+  // Rio: the painted surf washes up to where the white foam ends and slides back; the sea swells (WebGL).
   if (scene.id === "rio") return (
     <ImageSpace>
-      <MaskedMotion src={scene.image} rects={[{ x1: 0, y1: 70, x2: 100, y2: 100 }]} test={isTealWater} glints={8} erode={2}
-        wave={{ f: "0.01 0.04", f2: "0.013 0.05", scale: 4, dur: 10 }} />
+      <PixelMotion src={scene.image} layers={[
+        { rects: [{ x1: 0, y1: 74, x2: 100, y2: 100 }], test: isTealWater, kind: "ripple", amount: 0.25, speed: 0.15, freq: 60 },
+        { rects: [{ x1: 0, y1: 63, x2: 100, y2: 88 }], test: (r, g, b) => isFoam(r, g, b) || isTealWater(r, g, b), kind: "surf", amount: 2.2, speed: 0.22, freq: 5 },
+      ]} />
     </ImageSpace>
   );
   // Bahamas: gentle ocean around the yacht, a few glints and fish.
@@ -110,20 +115,18 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
     <>
       <ImageSpace>
         <MaskedMotion src={scene.image} rects={YACHT_SEA} test={isOcean} glints={10}
-          wave={{ f: "0.012 0.035", f2: "0.016 0.045", scale: 7, dur: 6 }}>
-          <span className="peluche-crests" />
-        </MaskedMotion>
+          wave={{ f: "0.012 0.035", f2: "0.016 0.045", scale: 4, dur: 11 }} />
       </ImageSpace>
       {[0, 1, 2].map((k) => <span key={"fish" + k} className="peluche-fish opacity-60" style={at(-6, 80 + ((k * 6) % 16), { animationDelay: `${-k * 5}s`, animationDuration: `${18 + k * 3}s` })} data-c={k % 2} />)}
     </>
   );
-  // Sweden: no water motion; the aurora drifts and folds like ribbons.
+  // Sweden: the aurora's own pixels sway and fold like curtains; the open water sparkles (WebGL).
   if (scene.id === "sweden") return (
     <ImageSpace>
-      <MaskedMotion src={scene.image} rects={[{ x1: 0, y1: 0, x2: 100, y2: 26 }]} test={isAurora} erode={0} grow={3}
-        wave={{ f: "0.004 0.012", f2: "0.006 0.016", scale: 22, dur: 16 }}>
-        {[0, 1, 2, 3].map((k) => <span key={k} className="peluche-ribbon" data-c={k % 2} style={{ left: `${-10 + k * 27}%`, animationDelay: `${-k * 3.7}s, ${-k * 1.9}s, ${-k * 2.3}s` }} />)}
-      </MaskedMotion>
+      <PixelMotion src={scene.image} layers={[
+        { rects: [{ x1: 0, y1: 0, x2: 100, y2: 28 }], test: isAurora, grow: 3, kind: "sway", amount: 1.1, speed: 0.06, freq: 14 },
+        { rects: [{ x1: 48, y1: 48, x2: 100, y2: 100 }], test: isNightWater, kind: "sparkle", amount: 0.15, speed: 0.12, freq: 70 },
+      ]} />
     </ImageSpace>
   );
   // Seoul: Wonho on the middle billboard, cap to belt, with a blurred copy filling the sides.
