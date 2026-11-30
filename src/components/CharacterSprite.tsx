@@ -3,6 +3,7 @@ import { Play, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Character } from "@/lib/characters";
 import { useTheme } from "./ThemeProvider";
+import { useVideoPref } from "@/lib/video-pref";
 
 interface Props {
   character: Character;
@@ -17,10 +18,6 @@ const sizeMap = {
   lg: "h-full w-full max-h-full max-w-full",
   xl: "h-[28rem] max-h-full",
 };
-
-// Character videos (hover on the homepage, autoplay on character pages) are off for now.
-// Set to true to bring them back; the video files are still in src/assets.
-const VIDEOS_ENABLED = false;
 
 // Shared mute preference across all video instances
 let globalMuted = true;
@@ -37,12 +34,23 @@ export function CharacterSprite({ character, size = "lg", active = false, playOn
   const color = `var(${character.colorVar})`;
   const src = character.sprite;
   const videoSrc = isDark ? (character.painterlyVideoDark ?? character.painterlyVideo) : character.painterlyVideo;
-  const hasVideo = VIDEOS_ENABLED && !!videoSrc;
+  // Videos only run when the visitor has switched on the sparkle in the header.
+  const [videosOn, burst] = useVideoPref();
+  const hasVideo = videosOn && !!videoSrc;
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [muted, setMuted] = useState(globalMuted);
   const [onceShowing, setOnceShowing] = useState(playOnce);
   const [videoReady, setVideoReady] = useState(false);
   const [coarsePointer, setCoarsePointer] = useState(false);
+  // Switching the sparkle on plays every visible video once, then back to the sprite.
+  const [bursting, setBursting] = useState(false);
+  const firstBurst = useRef(burst);
+  useEffect(() => {
+    if (burst === firstBurst.current) return;
+    firstBurst.current = burst;
+    if (playOnce) setOnceShowing(true);
+    else setBursting(true);
+  }, [burst, playOnce]);
 
   useEffect(() => {
     const fn = (m: boolean) => setMuted(m);
@@ -61,7 +69,7 @@ export function CharacterSprite({ character, size = "lg", active = false, playOn
 
   // On coarse-pointer (mobile) homepage cards, never auto-play — show sprite only.
   // The click-in page uses playOnce, which still triggers playback there.
-  const showVideo = playOnce ? onceShowing : (active && !coarsePointer);
+  const showVideo = playOnce ? onceShowing : bursting || (active && !coarsePointer);
 
   // Drive playback (intentionally excludes `muted` so toggling volume doesn't restart)
   useEffect(() => {
@@ -89,6 +97,7 @@ export function CharacterSprite({ character, size = "lg", active = false, playOn
   };
   const handleEnded = () => {
     if (playOnce) setOnceShowing(false);
+    setBursting(false);
   };
 
 
@@ -217,7 +226,7 @@ export function CharacterSprite({ character, size = "lg", active = false, playOn
             ref={videoRef}
             key={videoSrc}
             src={videoSrc}
-            loop={!playOnce}
+            loop={!playOnce && !bursting}
             playsInline
             {...({ "webkit-playsinline": "true" } as Record<string, string>)}
             muted={muted}

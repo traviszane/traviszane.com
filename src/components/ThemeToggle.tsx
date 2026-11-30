@@ -1,11 +1,13 @@
 import { useEffect } from "react";
-import { Sun, Moon } from "lucide-react";
+import { Sun, Moon, Sparkles } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { cn } from "@/lib/utils";
+import { setVideosEnabled, useVideoPref } from "@/lib/video-pref";
 
 export function ThemeToggle() {
   const { theme, toggle } = useTheme();
   const isDark = theme === "dark";
+  const [videosOn] = useVideoPref();
 
   // Lock every blink animation on the page to the same clock so they pulse in unison.
   useEffect(() => {
@@ -25,17 +27,33 @@ export function ThemeToggle() {
     >
       <IconButton label="Dark" icon={Moon} active={isDark} onClick={() => { if (!isDark) toggle(); }} />
       <IconButton label="Light" icon={Sun} active={!isDark} onClick={() => { if (isDark) toggle(); }} />
+      <span aria-hidden className="mx-0.5 h-4 w-px bg-border" />
+      <IconButton
+        label="Animate"
+        ariaLabel="Character animations"
+        title={videosOn ? "Turn off character animations" : "Play character animations"}
+        iconOnly
+        icon={Sparkles}
+        active={videosOn}
+        onClick={() => setVideosEnabled(!videosOn)}
+      />
     </div>
   );
 }
 
 function IconButton({
   label,
+  ariaLabel,
+  title,
+  iconOnly = false,
   icon: Icon,
   active,
   onClick,
 }: {
   label: string;
+  ariaLabel?: string;
+  title?: string;
+  iconOnly?: boolean;
   icon: typeof Sun;
   active: boolean;
   onClick: () => void;
@@ -45,9 +63,10 @@ function IconButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      aria-label={`${label} mode`}
+      aria-label={ariaLabel ?? `${label} mode`}
+      title={title}
       className={cn(
-        "flex items-center gap-1.5 rounded-sm px-2 py-1.5 sm:px-2.5 transition-all border",
+        "flex items-center gap-1.5 rounded-sm px-1.5 py-1.5 sm:px-2.5 transition-all border",
         active
           ? "bg-background border-border text-primary"
           : "border-transparent text-muted-foreground opacity-50 hover:opacity-100",
@@ -58,7 +77,7 @@ function IconButton({
         strokeWidth={2.5}
         style={active ? { filter: "drop-shadow(0 0 5px var(--primary))" } : undefined}
       />
-      <span className="hidden font-mono text-[10px] font-extrabold uppercase tracking-[0.18em] leading-none sm:inline">
+      <span className={cn("hidden font-mono text-[10px] font-extrabold uppercase tracking-[0.18em] leading-none", !iconOnly && "sm:inline")}>
         {label}
       </span>
     </button>
