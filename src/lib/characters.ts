@@ -978,7 +978,7 @@ export const characters: Record<CharacterId, Character> = {
     id: "creator",
     name: "The Creator",
     className: "Maker",
-    tagline: "Architect of culture and community.",
+    tagline: "Architect of culture and code.",
     blurb:
       "Worlds built at the intersection of image, language, and experience. The Creator invents narrative from visuals, community from ideas, and categories where there are none. He masters not only how to make things, but how to ship them, too.",
     sprite: spriteCreator,
