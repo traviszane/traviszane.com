@@ -237,8 +237,8 @@ export function MaskedMotion({
 
 // ---- billboards -----------------------------------------------------------
 
-/** Soft glow + a light sweep over each billboard, tinted with its own colour. */
-export function Billboards({ src, rects }: { src: string; rects: Rect[] }) {
+/** Neon glow around each billboard / sign, tinted with its own colour. */
+export function Billboards({ src, rects, signs = 0 }: { src: string; rects: Rect[]; /** last N rects are thin neon signs */ signs?: number }) {
   const [tints, setTints] = useState<string[]>([]);
   useEffect(() => {
     let live = true;
@@ -275,6 +275,7 @@ export function Billboards({ src, rects }: { src: string; rects: Rect[] }) {
         <span
           key={k}
           className="peluche-bb"
+          data-sign={k >= rects.length - signs || undefined}
           style={{
             ...pct(r),
             ["--c" as string]: tints[k],
@@ -370,6 +371,8 @@ export function CleanPatch({
 
 export const isBlueWater: RGB = (r, g, b) => b > 130 && b > r + 60 && b >= g - 10;
 export const isTealWater: RGB = (r, g, b) => b > 110 && g > r + 40 && b > r + 50;
+/** Pale, low-colour pixels: painted mist and cloud. */
+export const isMist: RGB = (r, g, b) => r + g + b > 560 && Math.max(r, g, b) - Math.min(r, g, b) < 45;
 export const isOcean: RGB = (r, g, b) => b > 140 && b > r + 70 && b > g + 5;
 /** The painted aurora: green curtains, or violet ones (violet has more red than green; snow shadows don't). */
 export const isAurora: RGB = (r, g, b) =>

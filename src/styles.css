@@ -367,9 +367,11 @@
 .peluche-rainbow { border: 1.5px solid; border-image: linear-gradient(90deg, #ff6b6b, #ffb347, #ffe66d, #6bdc8b, #5ec8ff, #a78bfa, #ff7ac6) 1; }
 
 /* Billboards: halo in the screen's own colour + a light sweep across the glass */
-.peluche-bb { position: absolute; mix-blend-mode: screen; box-shadow: 0 0 1.2cqw 0.15cqw var(--c), inset 0 0 0.8cqw color-mix(in srgb, var(--c) 60%, transparent); background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,0.32) 50%, transparent 62%) no-repeat; background-size: 300% 100%; animation: peluche-bb-shine 6s ease-in-out infinite, peluche-bb-pulse 2.8s ease-in-out infinite alternate; }
-@keyframes peluche-bb-shine { 0% { background-position: 120% 0; } 55%, 100% { background-position: -20% 0; } }
-@keyframes peluche-bb-pulse { from { opacity: 0.55; } to { opacity: 1; } }
+/* Billboards / neon signs: anime-style neon, a bright tube edge with a coloured bloom and the odd flicker (no sheen). */
+.peluche-bb { position: absolute; mix-blend-mode: screen; border-radius: 0.2cqw; border: 0.14cqw solid color-mix(in srgb, var(--c) 45%, white); background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: 0 0 0.2cqw 0.04cqw color-mix(in srgb, var(--c) 35%, white), 0 0 0.9cqw 0.15cqw var(--c), 0 0 2.6cqw 0.45cqw color-mix(in srgb, var(--c) 55%, transparent), inset 0 0 1cqw color-mix(in srgb, var(--c) 50%, transparent); animation: peluche-bb-hum 3.4s ease-in-out infinite alternate, peluche-bb-flick 9s steps(1) infinite; }
+.peluche-bb[data-sign] { border-radius: 99px; border-width: 0.1cqw; background: color-mix(in srgb, var(--c) 30%, transparent); }
+@keyframes peluche-bb-hum { from { opacity: 0.78; } to { opacity: 1; } }
+@keyframes peluche-bb-flick { 0%, 100% { filter: none; } 58% { filter: brightness(0.45); } 59% { filter: none; } 61% { filter: brightness(0.6); } 62% { filter: none; } }
 
 /* Aurora ribbons: tall curtains of rays that sway, fold and breathe */
 .peluche-ribbon { position: absolute; top: -15%; width: 42%; height: 130%; mix-blend-mode: screen; filter: blur(0.15cqw);
@@ -381,3 +383,14 @@
 @keyframes peluche-rays { from { background-position: 0 0; } to { background-position: 6cqw 0; } }
 @keyframes peluche-breathe { from { opacity: 0.25; } to { opacity: 0.75; } }
 @media (prefers-reduced-motion: reduce) { .peluche-bb, .peluche-ribbon { animation: none; } }
+
+/* Bahamas: wave crests rolling across the sea (drawn inside the ocean mask). */
+.peluche-crests { position: absolute; inset: 0; mix-blend-mode: screen; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='32'%3E%3Cpath d='M4 18 Q 12 11 20 18 T 36 18' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M46 6 Q 52 1 58 6' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='32'%3E%3Cpath d='M4 18 Q 12 11 20 18 T 36 18' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M46 6 Q 52 1 58 6' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E"); background-size: 8cqw 3.2cqw, 5.5cqw 2.2cqw; background-position: 0 0, 2.7cqw 1.1cqw; opacity: 0.5; animation: peluche-crests 7s linear infinite; }
+@keyframes peluche-crests { to { background-position: 8cqw 3.2cqw, -2.8cqw 3.3cqw; } }
+/* Huangshan: little highlights flowing down the stream. */
+.peluche-flow { position: absolute; inset: 0; mix-blend-mode: screen; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M30 4 l-7 5' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M14 22 l-6 4' stroke='white' stroke-width='1.6' stroke-linecap='round' opacity='.8'/%3E%3Cpath d='M36 30 l-5 3' stroke='white' stroke-width='1.4' stroke-linecap='round' opacity='.6'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M30 4 l-7 5' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M14 22 l-6 4' stroke='white' stroke-width='1.6' stroke-linecap='round' opacity='.8'/%3E%3Cpath d='M36 30 l-5 3' stroke='white' stroke-width='1.4' stroke-linecap='round' opacity='.6'/%3E%3C/svg%3E"); background-size: 4cqw 4cqw, 2.6cqw 2.6cqw; background-position: 0 0, 1.3cqw 1.9cqw; opacity: 0.6; animation: peluche-flow 2.4s linear infinite; }
+@keyframes peluche-flow { to { background-position: -4cqw 4cqw, -1.3cqw 4.5cqw; } }
+/* Huangshan: fog drifting through the painted mist. */
+.peluche-fog { position: absolute; inset: -10% 0; background: radial-gradient(closest-side, rgba(255,255,255,0.55), transparent) 0 30% / 22cqw 9cqw, radial-gradient(closest-side, rgba(255,255,255,0.4), transparent) 9cqw 70% / 30cqw 11cqw; background-repeat: repeat-x; animation: peluche-fog 26s linear infinite; }
+@keyframes peluche-fog { to { background-position: 22cqw 30%, 39cqw 70%; } }
+@media (prefers-reduced-motion: reduce) { .peluche-crests, .peluche-flow, .peluche-fog { animation: none; } }

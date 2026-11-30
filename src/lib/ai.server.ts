@@ -5,7 +5,7 @@ import { z } from "zod";
 
 const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
-function env(name: string): string | undefined {
+export function env(name: string): string | undefined {
   const v = process.env[name];
   return v && v.trim() ? v.trim() : undefined;
 }
