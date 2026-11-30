@@ -7,9 +7,10 @@ import penguin from "@/assets/peluche/penguin.png";
 import miffy from "@/assets/peluche/miffy.png";
 import capybara from "@/assets/peluche/capybara.png";
 import seal from "@/assets/peluche/seal.png";
+import capychu from "@/assets/peluche/capychu.png";
 import bigPenpen from "@/assets/peluche/big-penpen.png";
 
-export type PlushId = "tiger-piggy" | "crab-piggy" | "penguin" | "miffy" | "capybara" | "seal" | "big-penpen";
+export type PlushId = "tiger-piggy" | "crab-piggy" | "penguin" | "miffy" | "capybara" | "seal" | "big-penpen" | "capychu";
 
 export type Plush = {
   id: PlushId;
@@ -109,6 +110,26 @@ export const plushies: Plush[] = [
     ],
   },
   {
+    id: "capychu",
+    name: "Capychu",
+    species: "Capybara-electric-mouse",
+    sprite: capychu,
+    personality:
+      'Half capybara, half yellow electric mouse. He thinks the only thing he knows how to say is "I pity the fool!" Most of the time he just says that (with lots of feeling). When he does say something else, he always catches himself at the end: "...oops, I meant: I pity the fool!" (or a variation like "wait, no, I pity the fool!").',
+    greeting: "I pity the fool!",
+    hoverLines: [
+      "I pity the fool!",
+      "I PITY the fool.",
+      "I pity... the fool.",
+      "I pity the fool!!!",
+      "Mmm, these snacks are delicious... oops, I meant: I pity the fool!",
+      "Travis is the best owner ever. Wait, no. I pity the fool!",
+      "Is it nap time? ...Sorry. I pity the fool!",
+      "This trip is so much fun! Uh, I mean: I pity the fool!",
+      "I love you guys! ...Ahem. I pity the fool.",
+    ],
+  },
+  {
     id: "seal",
     name: "Cloudy",
     species: "Seal",
@@ -169,18 +190,21 @@ export const reactionLines: Record<"splash" | "soak" | "slide" | "cold" | "swing
     "crab-piggy": "My hair! Well... I still look cute wet.",
     "tiger-piggy": "AAAH! This costume was a gift from Leonardo DiCaprio!",
     capybara: "Back in my day I swam across rivers. Now I just float.",
+    capychu: "Glub glub! I pity the fish! ...Oops, I meant: I pity the fool!",
   },
   soak: {
     default: "Ahhh, so warm and cozy...",
     capybara: "Hot water. Tangerines. Wisdom. This is peak capybara.",
     seal: "So toasty! Thank you for this little bath!",
     "tiger-piggy": "I own seven onsens in Japan. This one is cute though.",
+    capychu: "Ahhh, so warm. Oops: I pity the fool!",
   },
   slide: {
     default: "Wheee!",
     miffy: "Look at me: Wiiiiiii!!",
     penguin: "Belly sliiiide! Like on the ice!",
     capybara: "At my age? ...Okay, wheee.",
+    capychu: "I pity the fooOOOOOL!",
   },
   cold: {
     default: "Brrr! It's so cold out here! Put me back!",
@@ -191,6 +215,7 @@ export const reactionLines: Record<"splash" | "soak" | "slide" | "cold" | "swing
     penguin: "Cold is fine for a penguin... but the hot tub was nicer!",
     miffy: "Brrr! Let me slide back in! Wiiiiiii!!",
     "big-penpen": "Brrr! Somebody give me a big warm hug!",
+    capychu: "Brrr, my tail is frozen! I mean: I pity the fool!",
   },
   swing: {
     default: "Swing, swing, higher!",
@@ -198,10 +223,12 @@ export const reactionLines: Record<"splash" | "soak" | "slide" | "cold" | "swing
     "tiger-piggy": "I swung like this on Beyoncé's yacht. Twice.",
     "crab-piggy": "Swinging AND gorgeous. Multitasking.",
     capybara: "Ah, the swing. I did this at the clerb in '81.",
+    capychu: "I pity the fool... who doesn't swing!",
   },
   tunnel: {
     default: "Whoooa! It's dark in here!",
     miffy: "Into the tube! Look at me: Wiiiiiii!!",
     penguin: "It's like a green... no, a yellow ice tunnel!",
+    capychu: "I pity the fool in the dark tunnel! (that's me)",
   },
 };

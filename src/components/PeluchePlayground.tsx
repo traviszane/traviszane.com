@@ -10,6 +10,7 @@ import { loadTerrain, terrainAt, landBelow, type TerrainMap } from "@/lib/peluch
 import { askPlushies, translatePlushLines, unlockPlushies } from "@/lib/peluche.functions";
 import wonho from "@/assets/peluche/wonho-billboard.png";
 import { PixelMotion } from "./peluche-gl";
+import { Birds, Bunnies, Riders, RoadTraffic } from "./peluche-critters";
 import { Billboards, CleanPatch, ImageSpace, MaskedMotion, isBlueWater, isAurora, isFoam, isMist, isNightWater, isOcean, isTealWater } from "./peluche-fx";
 
 type Mode = "idle" | "drag" | "slide" | "tunnel" | "water" | "tub" | "swing" | "rest" | "perch" | "fall";
@@ -65,6 +66,45 @@ const SEOUL_BILLBOARDS = [
   { x1: 63, y1: 7, x2: 64.4, y2: 34 },
   { x1: 77.4, y1: 18, x2: 79, y2: 40 },
 ];
+// San Francisco park path: centre of each lane (feet position, % of the picture), traced from the image.
+const SF_LANE_NEAR: [number, number][] = [[10, 64.8], [15, 63.6], [20, 62.4], [25, 61.4], [30, 60.7], [35, 60.2], [40, 60], [45, 60], [50, 60.3], [55, 60.8], [60, 61.5], [65, 62.3], [70, 63.3], [75, 64.3], [80, 65.3], [85, 66.6], [90, 68.2], [95, 69.3], [100, 70.2], [104, 70.8]];
+const SF_LANE_FAR: [number, number][] = [[10, 63], [15, 61.9], [20, 60.5], [25, 59.7], [30, 59], [35, 58.5], [40, 58.3], [45, 58.3], [50, 58.6], [55, 59], [60, 59.6], [65, 60.3], [70, 61.3], [75, 62.3], [80, 63.3], [85, 64.6], [90, 66], [95, 67.1], [100, 68.2], [104, 68.8]];
+// Traffic: boxes around each painted vehicle (% of the picture); RoadTraffic cuts them out and drives them.
+const v = (x1: number, y1: number, x2: number, y2: number, dir: "l" | "r", dur: number) => ({ box: { x1, y1, x2, y2 }, dir, dur });
+const SHANGHAI_TRAFFIC = [
+  v(39, 52.4, 45.6, 56.5, "l", 11), // red car
+  v(47.2, 52.5, 54.3, 57.5, "l", 10), // yellow taxi
+  v(56, 52.1, 62.1, 56.1, "l", 12), // white car
+  v(61, 54.5, 69.1, 60.4, "r", 10), // yellow taxi
+  v(33.1, 56.5, 37.7, 63.6, "r", 8), // scooter
+  v(43.9, 55.5, 48.2, 62.1, "r", 9), // white scooter
+  v(51.9, 56.8, 56, 63.6, "r", 8.5), // red scooter
+  v(57.7, 57.2, 62.6, 65.2, "r", 12), // delivery bike
+  v(68.8, 56.1, 73.5, 63.6, "r", 13), // cyclist
+];
+const BEIJING_TRAFFIC = [
+  v(35.2, 42.3, 43.6, 51.2, "r", 14), // rickshaw
+  v(44.9, 43.8, 50.6, 49.4, "l", 9), // blue scooter
+  v(51.7, 43, 59.8, 48.2, "l", 10), // taxi
+  v(57.3, 47.3, 62.6, 52.5, "l", 9), // red scooter
+  v(62.9, 44.3, 68.3, 50.7, "r", 10), // scooter with rider
+  v(69.8, 42, 76.4, 50.9, "l", 15), // rickshaw
+];
+// Parque México: perches on the jacaranda canopies (found from the purple blossoms in the picture),
+// and the loop of trees each bird hops between.
+const J: Record<string, [number, number]> = {
+  tl: [11, 12], t1: [21, 8], t2: [37, 6], t3: [61, 6], t4: [71, 6], t5: [81, 10], tr: [91, 8],
+  r1: [92, 36], br: [92, 92], bl: [17, 92], l1: [9, 28], l2: [6, 20], l3: [6, 52], l4: [13, 64], l5: [6, 80],
+};
+const CDMX_BIRDS = [
+  { perches: [J.tl!, J.t1!, J.t2!, J.l1!], hop: 6, delay: 0 },
+  { perches: [J.t3!, J.t4!, J.t5!, J.tr!], hop: 5.5, delay: 2 },
+  { perches: [J.r1!, J.tr!, J.t4!], hop: 6.5, delay: 4 },
+  { perches: [J.l3!, J.l4!, J.l5!, J.bl!], hop: 6, delay: 1 },
+  { perches: [J.br!, J.r1!, J.t3!, J.t2!], hop: 7, delay: 3 },
+  { perches: [J.l1!, J.l2!, J.l4!, J.t1!], hop: 5, delay: 5 },
+  { perches: [J.bl!, J.l5!, J.br!], hop: 7.5, delay: 2.5 },
+];
 const SHIBUYA_SCREEN = { x: 810, y: 44, w: 192, h: 84 };
 
 function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
@@ -79,6 +119,7 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
         wave={{ f: "0.03 0.06", f2: "0.04 0.08", scale: 5, dur: 4 }} />
       {[0, 1, 2, 3].map((k) => <span key={"f" + k} className="peluche-fall-drop" style={at(74.6 + k * 0.5, 60, d(k, 0.25))} />)}
       {[0, 1, 2].map((k) => <span key={"r" + k} className="peluche-ring" style={at(75.6, 69.5, d(k, 0.8))} />)}
+      <Birds routes={CDMX_BIRDS} />
     </ImageSpace>
   );
   if (scene.id === "onsen") return (<>{zs.flatMap((z, i) => Array.from({ length: i === 0 ? 8 : 3 }, (_, k) => {
@@ -90,6 +131,56 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
     <ImageSpace>
       <MaskedMotion src={scene.image} rects={[{ x1: 0, y1: 58, x2: 62, y2: 100 }]} test={isBlueWater} glints={16}
         wave={{ f: "0.03 0.09", f2: "0.04 0.11", scale: 2.5, dur: 8 }} />
+    </ImageSpace>
+  );
+  // Davis: three little bunnies hop around on the grass.
+  if (scene.id === "playground") return (
+    <ImageSpace>
+      <Bunnies paths={[
+        { pts: [[30, 60], [44, 64], [54, 57], [40, 54]], dur: 15 },
+        { pts: [[24, 82], [40, 86], [52, 80], [36, 76]], dur: 18 },
+        { pts: [[62, 72], [77, 74], [80, 83], [65, 85]], dur: 16 },
+      ]} />
+    </ImageSpace>
+  );
+  // Shanghai: the river ripples (WebGL), the painted vehicles drive along the road,
+  // and the dumpling baskets steam.
+  if (scene.id === "shanghai") return (
+    <ImageSpace>
+      <PixelMotion src={scene.image} layers={[
+        { rects: [{ x1: 16, y1: 40, x2: 90, y2: 47.5 }], test: isBlueWater, kind: "sparkle", amount: 0.12, speed: 0.15, freq: 80 },
+      ]} />
+      {/* the asphalt between the stalls: vehicles found there are cut out and drive along it */}
+      <RoadTraffic src={scene.image} road={{ x1: 18.5, y1: 51.6, x2: 83, y2: 65.5 }} vehicles={SHANGHAI_TRAFFIC} />
+      {[[6, 64], [10, 66], [15, 63], [92, 69], [96, 71]].map(([x, y], k) => (
+        <span key={"st" + k} className="peluche-p peluche-steam" style={at(x!, y!, { animationDelay: `${-k * 1.3}s`, animationDuration: `${5 + (k % 3)}s` })} />
+      ))}
+    </ImageSpace>
+  );
+  // Beijing: the painted traffic drives along the avenue, willows sway, baozi steam.
+  if (scene.id === "beijing") return (
+    <ImageSpace>
+      <PixelMotion src={scene.image} layers={[
+        { rects: [{ x1: 0, y1: 0, x2: 22, y2: 40 }, { x1: 72, y1: 4, x2: 100, y2: 42 }], test: (r, g, b) => g > r && g > b + 20 && g > 90, grow: 1, kind: "sway", amount: 0.35, speed: 0.12, freq: 30 },
+      ]} />
+      <RoadTraffic src={scene.image} road={{ x1: 29, y1: 41.5, x2: 76.5, y2: 53 }} vehicles={BEIJING_TRAFFIC} />
+      {[[3, 60], [6, 63], [94, 57], [97, 60]].map(([x, y], k) => (
+        <span key={"st" + k} className="peluche-p peluche-steam" style={at(x!, y!, { animationDelay: `${-k * 1.3}s`, animationDuration: `${5 + (k % 3)}s` })} />
+      ))}
+    </ImageSpace>
+  );
+  // San Francisco: the bay sparkles, palms sway and bikes ride along the park path.
+  if (scene.id === "sf") return (
+    <ImageSpace>
+      <PixelMotion src={scene.image} layers={[
+        { rects: [{ x1: 10, y1: 16, x2: 100, y2: 30 }], test: isBlueWater, kind: "sparkle", amount: 0.1, speed: 0.15, freq: 80 },
+        { rects: [{ x1: 0, y1: 52, x2: 26, y2: 100 }, { x1: 84, y1: 34, x2: 100, y2: 100 }], test: (r, g, b) => g > r && g > b + 20 && g > 90, grow: 1, kind: "sway", amount: 0.3, speed: 0.15, freq: 28 },
+      ]} />
+      <Riders rides={[
+        { pts: SF_LANE_NEAR, dur: 13, delay: 0 },
+        { pts: [...SF_LANE_FAR].reverse(), dur: 16, delay: 5 },
+        { pts: SF_LANE_NEAR, dur: 14, delay: 9 },
+      ]} />
     </ImageSpace>
   );
   // Huangshan: the picture's own stream pixels flow gently downhill and its mist drifts (WebGL).
@@ -106,7 +197,7 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
     <ImageSpace>
       <PixelMotion src={scene.image} layers={[
         { rects: [{ x1: 0, y1: 74, x2: 100, y2: 100 }], test: isTealWater, kind: "ripple", amount: 0.25, speed: 0.15, freq: 60 },
-        { rects: [{ x1: 0, y1: 63, x2: 100, y2: 88 }], test: (r, g, b) => isFoam(r, g, b) || isTealWater(r, g, b), kind: "surf", amount: 2.2, speed: 0.22, freq: 5 },
+        { rects: [{ x1: 0, y1: 60, x2: 100, y2: 80 }], test: isFoam, grow: 1, kind: "surf", amount: 3, speed: 0.16, freq: 5 },
       ]} />
     </ImageSpace>
   );

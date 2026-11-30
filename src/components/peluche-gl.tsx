@@ -30,10 +30,14 @@ const KIND = { ripple: 0, flow: 1, surf: 2, sparkle: 3, sway: 4 } as const;
 const VERT = `attribute vec2 a; varying vec2 uv; void main(){ uv = vec2(a.x*0.5+0.5, 0.5-a.y*0.5); gl_Position = vec4(a,0.,1.); }`;
 const FRAG = `precision mediump float;
 varying vec2 uv;
-uniform sampler2D img; uniform sampler2D msk; uniform float t;
+uniform sampler2D img; uniform sampler2D msk; uniform sampler2D edg; uniform float t;
 uniform vec4 P[4]; // amount, speed, freq, kind
 uniform vec2 D[4];
 vec3 tx(vec2 p){ return texture2D(img, clamp(p, 0.001, 0.999)).rgb; }
+// where the painted foam starts in this column (0..1 down the picture), stored 16-bit in r,g
+float edgeAt(float x){ vec4 e = texture2D(edg, vec2(x, 0.5)); return (e.r*255.*256. + e.g*255.) / 65535.; }
+// one wash: quick surge in (0..1), slow slide back out
+float wash(float ph){ float s = fract(ph); return s < 0.3 ? smoothstep(0., 0.3, s) : 1. - smoothstep(0.3, 1., s); }
 vec3 layer(vec4 q, vec2 dir, vec2 p){
   float amt = q.x, spd = q.y, f = q.z, k = q.w;
   if (k < 0.5) { // ripple
@@ -55,16 +59,33 @@ vec3 layer(vec4 q, vec2 dir, vec2 p){
   if (k > 2.5) { // sparkle: gentle ripple, and the brightest bits of water glint on and off
     vec2 o = amt * vec2(sin(p.y*f + t*spd*6.283), sin(p.x*f*0.8 + t*spd*7.9));
     vec3 c = tx(p + o);
-    vec2 cell = floor(p * vec2(320., 200.));
+    // lots of little glints, each on its own clock, so there are always some lit
+    vec2 cell = floor(p * vec2(260., 162.));
     float h = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
-    float tw = pow(max(0., sin(t*1.6 + h*40.)), 24.) * step(0.9, h);
+    float h2 = fract(h * 91.7);
+    float tw = pow(0.5 + 0.5*sin(t*(1.2 + h2*1.6) + h*60.), 10.) * step(0.72, h);
     float lum = dot(c, vec3(0.3, 0.59, 0.11));
-    return c + tw * (0.35 + lum) * vec3(0.9, 0.97, 1.);
+    return c + tw * (0.25 + lum*0.9) * vec3(0.85, 0.95, 1.);
   }
-  // surf: sample from further out to sea, so foam rides up toward the sand and slides back
-  float w = 0.5 + 0.5*sin(t*spd*6.283 - p.x*f);
-  w = w*w*(3.-2.*w);
-  return tx(p + vec2(0., amt*w));
+  // surf: a sheet of foam surges up past the painted foam line onto the sand and slides back,
+  // leaving a darker wet band that dries. Below the line the foam band rides up with it.
+  float e = edgeAt(p.x);
+  float ph = t*spd - p.x*f*0.16;
+  float w = wash(ph);
+  float front = e - amt*w;
+  vec3 base = tx(p);
+  if (p.y < front) {
+    float wetTop = e - amt*max(w, wash(ph - 0.12));
+    return p.y > wetTop ? base*vec3(0.8, 0.82, 0.86) : base;
+  }
+  if (p.y < e) {
+    float d = (p.y - front) / max(amt*w, 0.0001); // 0 at the leading edge, 1 at the painted line
+    vec3 foam = tx(vec2(p.x + 0.004*sin(p.y*400. + t*3.), e + 0.004 + d*0.012));
+    foam = mix(vec3(1.), foam, smoothstep(0., 0.35, d));
+    return mix(base*0.85, foam, 0.55 + 0.4*smoothstep(0., 0.25, d));
+  }
+  float fall = 1. - smoothstep(0., amt*1.6, p.y - e);
+  return tx(p + vec2(0., amt*w*fall*0.7));
 }
 void main(){
   vec4 m = texture2D(msk, uv);
@@ -176,6 +197,7 @@ export function PixelMotion({ src, layers }: { src: string; layers: MotionLayer[
     gl.uniform2fv(gl.getUniformLocation(prog, "D"), D);
     gl.uniform1i(gl.getUniformLocation(prog, "img"), 0);
     gl.uniform1i(gl.getUniformLocation(prog, "msk"), 1);
+    gl.uniform1i(gl.getUniformLocation(prog, "edg"), 2);
     const tLoc = gl.getUniformLocation(prog, "t");
 
     const img = new Image();
@@ -185,9 +207,35 @@ export function PixelMotion({ src, layers }: { src: string; layers: MotionLayer[
       tex(0, gl.NEAREST);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       const bits = ls.map((l) => maskBits(low, l));
+      // surf: find the top of the painted foam in each column, and extend that layer's mask
+      // up onto the sand as far as the wash can reach
+      const edge = new Uint8Array(low.width * 4);
+      ls.forEach((l, li) => {
+        if (l.kind !== "surf") return;
+        const W = low.width, H = low.height, b = bits[li]!;
+        const reach = Math.ceil((l.amount / 100) * H) + 2;
+        const tops: number[] = [];
+        for (let x = 0; x < W; x++) {
+          let top = -1;
+          for (let y = 0; y < H; y++) if (b[y * W + x]! > 0.5) { top = y; break; }
+          tops.push(top);
+        }
+        // smooth the line a little and fill gaps from neighbours
+        for (let x = 0; x < W; x++) {
+          let s = 0, n = 0;
+          for (let k = -3; k <= 3; k++) { const v = tops[x + k]; if (v !== undefined && v >= 0) { s += v; n++; } }
+          const top = n ? s / n : -1;
+          if (top < 0) continue;
+          const v = Math.round((top / H) * 65535);
+          edge[x * 4] = v >> 8; edge[x * 4 + 1] = v & 255; edge[x * 4 + 3] = 255;
+          for (let y = Math.max(0, Math.floor(top) - reach); y < top; y++) b[y * W + x] = 1;
+        }
+      });
       const m = new Uint8Array(low.width * low.height * 4);
       for (let i = 0; i < low.width * low.height; i++)
         for (let c = 0; c < 4; c++) m[i * 4 + c] = Math.round((bits[c]?.[i] ?? 0) * 255);
+      tex(2, gl.NEAREST);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, low.width, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, edge);
       tex(1, gl.LINEAR);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, low.width, low.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, m);

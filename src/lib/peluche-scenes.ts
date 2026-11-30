@@ -6,6 +6,9 @@ import shibuya from "@/assets/peluche/scene-shibuya.jpg";
 import sweden from "@/assets/peluche/scene-sweden.jpg";
 import rio from "@/assets/peluche/scene-rio.jpg";
 import china from "@/assets/peluche/scene-china.jpg";
+import shanghai from "@/assets/peluche/scene-shanghai.jpg";
+import beijing from "@/assets/peluche/scene-beijing.jpg";
+import sf from "@/assets/peluche/scene-sf.jpg";
 import yacht from "@/assets/peluche/scene-yacht.jpg";
 import playground from "@/assets/peluche/scene-playground.jpg";
 import onsen from "@/assets/peluche/scene-onsen.jpg";
@@ -42,14 +45,50 @@ export type Scene = {
   favoriteLine: Partial<Record<PlushId, string>>;
 };
 
-const ALL: PlushId[] = ["tiger-piggy", "crab-piggy", "penguin", "miffy", "capybara", "seal", "big-penpen"];
+const ALL: PlushId[] = ["tiger-piggy", "crab-piggy", "penguin", "miffy", "capybara", "seal", "big-penpen", "capychu"];
 
 export const scenes: Scene[] = [
   {
-    id: "cdmx", terrain: { trees: [{ x1: 0, y1: 0, x2: 100, y2: 35 }, { x1: 0, y1: 0, x2: 25, y2: 100 }, { x1: 80, y1: 0, x2: 100, y2: 70 }, { x1: 0, y1: 85, x2: 40, y2: 100 }] }, ambient: ["jacaranda"], label: "Parque México, CDMX", image: cdmx,
-    walk: { x1: 20, y1: 40, x2: 55, y2: 90 },
-    zones: [{ kind: "water", rect: { x1: 58, y1: 62, x2: 93, y2: 92 } }],
-    favorites: [], favoriteLine: {},
+    id: "shanghai", label: "Shanghai, China", image: shanghai, ambient: [],
+    terrain: { sky: 38, leaves: ["green"], trees: [{ x1: 12, y1: 36, x2: 30, y2: 62 }, { x1: 80, y1: 12, x2: 96, y2: 50 }] },
+    walk: { x1: 24, y1: 70, x2: 76, y2: 94 },
+    zones: [{ kind: "water", rect: { x1: 18, y1: 40, x2: 88, y2: 47 } }],
+    favorites: ["tiger-piggy", "penguin"],
+    favoriteLine: {
+      "tiger-piggy": "Shanghai skyline + me = the most iconic photo ever taken.",
+      penguin: "Dumplings! Do they have fish dumplings?!",
+    },
+  },
+  {
+    id: "beijing", label: "Beijing, China", image: beijing, ambient: [],
+    terrain: { sky: 22, leaves: ["green"], trees: [{ x1: 0, y1: 0, x2: 22, y2: 40 }, { x1: 72, y1: 4, x2: 100, y2: 42 }, { x1: 25, y1: 28, x2: 76, y2: 40 }] },
+    walk: { x1: 28, y1: 62, x2: 72, y2: 94 },
+    zones: [],
+    favorites: ["crab-piggy", "big-penpen"],
+    favoriteLine: {
+      "crab-piggy": "Red walls, red lanterns, red me. Beijing gets it.",
+      "big-penpen": "Peking duck AND tanghulu?! Group hug for Beijing!",
+    },
+  },
+  {
+    id: "china", terrain: { sky: 50, waterBelow: 45, trees: [{ x1: 0, y1: 0, x2: 100, y2: 100 }], leafMax: 125 }, ambient: ["leaves"], label: "Huangshan, China", image: china,
+    walk: { x1: 38, y1: 48, x2: 82, y2: 82 },
+    zones: [{ kind: "water", rect: { x1: 6, y1: 52, x2: 30, y2: 98 } }],
+    favorites: ["miffy", "penguin"],
+    favoriteLine: {
+      penguin: "GREEN! EVERYTHING IS GREEN! Best. Day. Ever.",
+      miffy: "So green and so many hills to slide down! Wiiiiiii!!",
+    },
+  },
+  {
+    id: "shibuya", terrain: { leaves: ["green"], trees: [{ x1: 18, y1: 45, x2: 36, y2: 76 }, { x1: 68, y1: 46, x2: 82, y2: 72 }, { x1: 86, y1: 55, x2: 100, y2: 92 }, { x1: 0, y1: 68, x2: 10, y2: 100 }, { x1: 40, y1: 18, x2: 50, y2: 40 }] }, ambient: [], label: "Shibuya, Tokyo", image: shibuya,
+    walk: { x1: 10, y1: 66, x2: 90, y2: 95 },
+    zones: [],
+    favorites: ["capybara", "tiger-piggy"],
+    favoriteLine: {
+      capybara: "Shibuya! I ran these clerbs in '82. Shook my ass till sunrise.",
+      "tiger-piggy": "My billboard is up there somewhere. I'm VERY famous here.",
+    },
   },
   {
     id: "kyoto", terrain: { trees: [{ x1: 0, y1: 0, x2: 20, y2: 25 }, { x1: 28, y1: 3, x2: 46, y2: 36 }, { x1: 80, y1: 0, x2: 100, y2: 16 }, { x1: 0, y1: 68, x2: 30, y2: 100 }, { x1: 84, y1: 58, x2: 100, y2: 100 }] }, ambient: ["petals"], label: "Kyoto River", image: kyoto,
@@ -64,64 +103,6 @@ export const scenes: Scene[] = [
       capybara: "I meditated here in '79. Then I went to the clerb.",
       seal: "Everyone is so happy here. Me too!",
     },
-  },
-  {
-    id: "shibuya", terrain: { leaves: ["green"], trees: [{ x1: 18, y1: 45, x2: 36, y2: 76 }, { x1: 68, y1: 46, x2: 82, y2: 72 }, { x1: 86, y1: 55, x2: 100, y2: 92 }, { x1: 0, y1: 68, x2: 10, y2: 100 }, { x1: 40, y1: 18, x2: 50, y2: 40 }] }, ambient: [], label: "Shibuya, Tokyo", image: shibuya,
-    walk: { x1: 10, y1: 66, x2: 90, y2: 95 },
-    zones: [],
-    favorites: ["capybara", "tiger-piggy"],
-    favoriteLine: {
-      capybara: "Shibuya! I ran these clerbs in '82. Shook my ass till sunrise.",
-      "tiger-piggy": "My billboard is up there somewhere. I'm VERY famous here.",
-    },
-  },
-  {
-    id: "sweden", terrain: { waterByColor: false, sky: 26, trees: [{ x1: 0, y1: 0, x2: 26, y2: 100 }, { x1: 0, y1: 0, x2: 100, y2: 36 }, { x1: 76, y1: 18, x2: 100, y2: 46 }, { x1: 0, y1: 72, x2: 48, y2: 100 }] }, ambient: ["snow"], label: "Northern Sweden", image: sweden,
-    walk: { x1: 15, y1: 40, x2: 62, y2: 80 },
-    zones: [{ kind: "water", rect: { x1: 74, y1: 60, x2: 100, y2: 100 } }],
-    favorites: ["seal"],
-    favoriteLine: { seal: "Snow and aurora lights! This is my favorite place in the whole world." },
-  },
-  {
-    id: "rio", terrain: { sky: 22, leaves: ["green"], trees: [{ x1: 0, y1: 4, x2: 100, y2: 34 }] }, ambient: ["sparkle"], label: "Rio de Janeiro, Brazil", image: rio,
-    walk: { x1: 12, y1: 45, x2: 88, y2: 66 },
-    zones: [{ kind: "water", rect: { x1: 0, y1: 70, x2: 100, y2: 100 } }],
-    favorites: ["tiger-piggy", "crab-piggy"],
-    favoriteLine: {
-      "tiger-piggy": "THE BEACH! It reminds me of Colombia. ¡Qué chimba!",
-      "crab-piggy": "Beach day! Just like home in Mexico. ¡Órale!",
-    },
-  },
-  {
-    id: "china", terrain: { sky: 50, waterBelow: 45, trees: [{ x1: 0, y1: 0, x2: 100, y2: 100 }], leafMax: 125 }, ambient: ["leaves"], label: "Huangshan, China", image: china,
-    walk: { x1: 38, y1: 48, x2: 82, y2: 82 },
-    zones: [{ kind: "water", rect: { x1: 6, y1: 52, x2: 30, y2: 98 } }],
-    favorites: ["miffy", "penguin"],
-    favoriteLine: {
-      penguin: "GREEN! EVERYTHING IS GREEN! Best. Day. Ever.",
-      miffy: "So green and so many hills to slide down! Wiiiiiii!!",
-    },
-  },
-  {
-    id: "yacht", terrain: { sky: 7 }, ambient: ["sparkle"], label: "The Bahamas", image: yacht,
-    walk: { x1: 25, y1: 32, x2: 75, y2: 52 },
-    zones: [{ kind: "water", rect: { x1: 0, y1: 70, x2: 100, y2: 100 } }],
-    swim: true,
-    favorites: ["penguin", "big-penpen"],
-    favoriteLine: { "big-penpen": "So many fish! I'll share with everyone!", penguin: "So. Many. Fish. Fish sticks in the making!!" },
-  },
-  {
-    id: "playground", terrain: { trees: [{ x1: 0, y1: 0, x2: 14, y2: 100 }, { x1: 0, y1: 0, x2: 100, y2: 14 }, { x1: 86, y1: 0, x2: 100, y2: 100 }, { x1: 0, y1: 84, x2: 100, y2: 100 }], leafMax: 120, leaves: ["green"] }, ambient: ["sunbeam", "grass"], label: "Davis, California", image: playground,
-    walk: { x1: 30, y1: 55, x2: 75, y2: 92 },
-    zones: [
-      { kind: "slide", rect: { x1: 8, y1: 10, x2: 24, y2: 55 }, from: { x: 18, y: 22 }, to: { x: 14, y: 54 }, tunnel: true },
-      { kind: "swing", rect: { x1: 8, y1: 58, x2: 17, y2: 80 }, seat: { x: 13, y: 76 } },
-      { kind: "swing", rect: { x1: 17, y1: 58, x2: 26, y2: 80 }, seat: { x: 21, y: 76 } },
-      { kind: "slide", rect: { x1: 45, y1: 5, x2: 56, y2: 45 }, from: { x: 50, y: 14 }, to: { x: 50, y: 46 } },
-      { kind: "slide", rect: { x1: 76, y1: 15, x2: 94, y2: 47 }, from: { x: 80, y: 24 }, to: { x: 89, y: 47 } },
-    ],
-    favorites: ["miffy"],
-    favoriteLine: { miffy: "SO MANY SLIDES!!! Look at me: Wiiiiiii!!" },
   },
   {
     id: "onsen", terrain: { trees: [{ x1: 0, y1: 0, x2: 100, y2: 18 }, { x1: 0, y1: 0, x2: 10, y2: 100 }, { x1: 91, y1: 0, x2: 100, y2: 100 }] }, ambient: ["steam", "maple"], label: "Hirayu, Takayama", image: onsen,
@@ -152,6 +133,62 @@ export const scenes: Scene[] = [
     },
   },
   {
+    id: "rio", terrain: { sky: 22, leaves: ["green"], trees: [{ x1: 0, y1: 4, x2: 100, y2: 34 }] }, ambient: ["sparkle"], label: "Rio de Janeiro, Brazil", image: rio,
+    walk: { x1: 12, y1: 45, x2: 88, y2: 66 },
+    zones: [{ kind: "water", rect: { x1: 0, y1: 70, x2: 100, y2: 100 } }],
+    favorites: ["tiger-piggy", "crab-piggy"],
+    favoriteLine: {
+      "tiger-piggy": "THE BEACH! It reminds me of Colombia. ¡Qué chimba!",
+      "crab-piggy": "Beach day! Just like home in Mexico. ¡Órale!",
+    },
+  },
+  {
+    id: "sweden", terrain: { waterByColor: false, sky: 26, trees: [{ x1: 0, y1: 0, x2: 26, y2: 100 }, { x1: 0, y1: 0, x2: 100, y2: 36 }, { x1: 76, y1: 18, x2: 100, y2: 46 }, { x1: 0, y1: 72, x2: 48, y2: 100 }] }, ambient: ["snow"], label: "Northern Sweden", image: sweden,
+    walk: { x1: 15, y1: 40, x2: 62, y2: 80 },
+    zones: [{ kind: "water", rect: { x1: 74, y1: 60, x2: 100, y2: 100 } }],
+    favorites: ["seal"],
+    favoriteLine: { seal: "Snow and aurora lights! This is my favorite place in the whole world." },
+  },
+  {
+    id: "yacht", terrain: { sky: 7 }, ambient: ["sparkle"], label: "The Bahamas", image: yacht,
+    walk: { x1: 25, y1: 32, x2: 75, y2: 52 },
+    zones: [{ kind: "water", rect: { x1: 0, y1: 70, x2: 100, y2: 100 } }],
+    swim: true,
+    favorites: ["penguin", "big-penpen"],
+    favoriteLine: { "big-penpen": "So many fish! I'll share with everyone!", penguin: "So. Many. Fish. Fish sticks in the making!!" },
+  },
+  {
+    id: "sf", label: "San Francisco, California", image: sf, ambient: [],
+    terrain: { sky: 14, leaves: ["green"], trees: [{ x1: 0, y1: 52, x2: 26, y2: 100 }, { x1: 84, y1: 34, x2: 100, y2: 100 }, { x1: 26, y1: 36, x2: 84, y2: 56 }] },
+    walk: { x1: 22, y1: 70, x2: 80, y2: 92 },
+    zones: [{ kind: "water", rect: { x1: 12, y1: 16, x2: 100, y2: 30 } }],
+    favorites: "all",
+    favoriteLine: {
+      capybara: "Our new home! I hear the clerbs here are LEGENDARY.",
+      miffy: "So many hills to roll down! Wiiiiiii!!",
+      capychu: "Golden Gate Bridge! Oops, I meant: I pity the fool!",
+    },
+  },
+  {
+    id: "cdmx", terrain: { trees: [{ x1: 0, y1: 0, x2: 100, y2: 35 }, { x1: 0, y1: 0, x2: 25, y2: 100 }, { x1: 80, y1: 0, x2: 100, y2: 70 }, { x1: 0, y1: 85, x2: 40, y2: 100 }] }, ambient: ["jacaranda"], label: "Parque México, CDMX", image: cdmx,
+    walk: { x1: 20, y1: 40, x2: 55, y2: 90 },
+    zones: [{ kind: "water", rect: { x1: 58, y1: 62, x2: 93, y2: 92 } }],
+    favorites: [], favoriteLine: {},
+  },
+  {
+    id: "playground", terrain: { trees: [{ x1: 0, y1: 0, x2: 14, y2: 100 }, { x1: 0, y1: 0, x2: 100, y2: 14 }, { x1: 86, y1: 0, x2: 100, y2: 100 }, { x1: 0, y1: 84, x2: 100, y2: 100 }], leafMax: 120, leaves: ["green"] }, ambient: ["sunbeam", "grass"], label: "Davis, California", image: playground,
+    walk: { x1: 30, y1: 55, x2: 75, y2: 92 },
+    zones: [
+      { kind: "slide", rect: { x1: 8, y1: 10, x2: 24, y2: 55 }, from: { x: 18, y: 22 }, to: { x: 14, y: 54 }, tunnel: true },
+      { kind: "swing", rect: { x1: 8, y1: 58, x2: 17, y2: 80 }, seat: { x: 13, y: 76 } },
+      { kind: "swing", rect: { x1: 17, y1: 58, x2: 26, y2: 80 }, seat: { x: 21, y: 76 } },
+      { kind: "slide", rect: { x1: 45, y1: 5, x2: 56, y2: 45 }, from: { x: 50, y: 14 }, to: { x: 50, y: 46 } },
+      { kind: "slide", rect: { x1: 76, y1: 15, x2: 94, y2: 47 }, from: { x: 80, y: 24 }, to: { x: 89, y: 47 } },
+    ],
+    favorites: ["miffy"],
+    favoriteLine: { miffy: "SO MANY SLIDES!!! Look at me: Wiiiiiii!!" },
+  },
+  {
     id: "juarez", ambient: ["candles", "patrons"], drinks: true, label: "Kentucky Club, Ciudad Juárez", image: juarez,
     walk: { x1: 15, y1: 62, x2: 85, y2: 90 },
     zones: [],
@@ -166,8 +203,10 @@ export const scenes: Scene[] = [
       "big-penpen": "Big margarita, big hugs! Salud!",
     },
   },
+
 ];
-const ORDER = ["cdmx", "shibuya", "onsen", "kyoto", "sweden", "rio", "yacht", "china", "seoul", "playground", "juarez"];
+// The order of the place buttons (Shanghai first).
+const ORDER = ["shanghai", "beijing", "china", "shibuya", "kyoto", "onsen", "seoul", "rio", "sweden", "yacht", "sf", "cdmx", "playground", "juarez"];
 scenes.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
 export const zoneAt = (s: Scene, x: number, y: number) =>

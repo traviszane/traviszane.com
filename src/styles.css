@@ -395,3 +395,20 @@
 .peluche-surf-rio { position: absolute; width: 110%; height: 2.2cqw; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='24'%3E%3Cpath d='M0 14 C 20 4 40 4 60 12 S 100 22 120 12 S 150 6 160 14' fill='none' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M0 19 C 25 12 45 13 70 18 S 120 24 160 19' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' opacity='.6'/%3E%3C/svg%3E") repeat-x 0 0 / 14cqw 100%; filter: drop-shadow(0 0 0.4cqw rgba(255,255,255,0.8)); animation: peluche-surf 4.5s ease-in-out infinite, peluche-surf-slide 9s linear infinite; }
 @keyframes peluche-surf-slide { to { background-position: 14cqw 0; } }
 @media (prefers-reduced-motion: reduce) { .peluche-surf-rio { animation: none; opacity: 0; } }
+
+/* Shanghai: vehicles (cut from the picture itself) driving along the road. */
+.peluche-car { position: absolute; background-repeat: no-repeat; animation: peluche-drive linear infinite; }
+.peluche-car[data-dir="l"] { animation-name: peluche-drive-l; }
+@keyframes peluche-drive { from { left: -14%; } to { left: 108%; } }
+@keyframes peluche-drive-l { from { left: 108%; } to { left: -14%; } }
+@media (prefers-reduced-motion: reduce) { .peluche-car { animation: none; display: none; } }
+
+/* Critters (peluche-critters.tsx): bunnies hop, birds flap. */
+.peluche-hop { image-rendering: pixelated; animation: peluche-bunny-hop 0.34s ease-in-out infinite; }
+@keyframes peluche-bunny-hop { 0%, 100% { translate: 0 0; } 50% { translate: 0 -35%; } }
+.peluche-flap { image-rendering: pixelated; background-position: 0 0; animation: peluche-flap 0.24s steps(1) infinite; }
+@keyframes peluche-flap { 0% { background-position: 0 0; } 50% { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { .peluche-critter, .peluche-critter *, .peluche-flap { animation: none !important; } }
+.peluche-pedal { image-rendering: pixelated; animation: peluche-pedal 0.4s steps(2) infinite; }
+@keyframes peluche-pedal { 50% { translate: 0 -4%; } }
+@keyframes peluche-drive-v { from { left: var(--from); } to { left: var(--to); } }
