@@ -18,6 +18,10 @@ const sizeMap = {
   xl: "h-[28rem] max-h-full",
 };
 
+// Character videos (hover on the homepage, autoplay on character pages) are off for now.
+// Set to true to bring them back; the video files are still in src/assets.
+const VIDEOS_ENABLED = false;
+
 // Shared mute preference across all video instances
 let globalMuted = true;
 const muteListeners = new Set<(m: boolean) => void>();
@@ -33,7 +37,7 @@ export function CharacterSprite({ character, size = "lg", active = false, playOn
   const color = `var(${character.colorVar})`;
   const src = character.sprite;
   const videoSrc = isDark ? (character.painterlyVideoDark ?? character.painterlyVideo) : character.painterlyVideo;
-  const hasVideo = !!videoSrc;
+  const hasVideo = VIDEOS_ENABLED && !!videoSrc;
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [muted, setMuted] = useState(globalMuted);
   const [onceShowing, setOnceShowing] = useState(playOnce);
