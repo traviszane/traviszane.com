@@ -10,7 +10,7 @@ export function SiteHeader() {
         <span className="font-display text-xl uppercase italic tracking-wide text-foreground group-hover:text-primary transition-colors">
           <span className="text-primary not-italic inline-block align-middle -translate-y-[2px]">☷</span>&nbsp;TRAVIS&nbsp;ZANE
         </span>
-        <span className="pl-[23px] font-mono text-[8px] tracking-[0.04em] sm:text-[7px] sm:tracking-[0.04em] md:text-[8px] lg:text-[10px] lg:tracking-[0.12em] whitespace-nowrap text-muted-foreground/70">
+        <span className="w-0 min-w-full sm:w-auto sm:min-w-0 pl-[23px] font-mono text-[7px] leading-tight tracking-[0.04em] sm:text-[7px] md:text-[8px] lg:text-[10px] lg:tracking-[0.12em] sm:whitespace-nowrap text-muted-foreground/70">
           Storyteller and systems-maker.
         </span>
       </Link>
@@ -21,7 +21,7 @@ export function SiteHeader() {
         <InventoryMenu />
       </nav>
 
-      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
         <div className="sm:hidden">
           <InventoryMenu align="right" />
         </div>

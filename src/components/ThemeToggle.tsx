@@ -23,11 +23,11 @@ export function ThemeToggle() {
     <div
       role="group"
       aria-label="Theme"
-      className="inline-flex items-center gap-0.5 rounded-md border border-border bg-card/70 p-0.5 backdrop-blur-sm shadow-[2px_2px_0_color-mix(in_oklab,var(--foreground)_8%,transparent)]"
+      className="inline-flex items-center gap-0 sm:gap-0.5 rounded-md border border-border bg-card/70 p-0.5 backdrop-blur-sm shadow-[2px_2px_0_color-mix(in_oklab,var(--foreground)_8%,transparent)]"
     >
       <IconButton label="Dark" icon={Moon} active={isDark} onClick={() => { if (!isDark) toggle(); }} />
       <IconButton label="Light" icon={Sun} active={!isDark} onClick={() => { if (isDark) toggle(); }} />
-      <span aria-hidden className="mx-0.5 h-4 w-px bg-border" />
+      <span aria-hidden className="mx-0.5 h-3 sm:h-4 w-px bg-border" />
       <IconButton
         label="Animate"
         ariaLabel="Character animations"
@@ -66,14 +66,14 @@ function IconButton({
       aria-label={ariaLabel ?? `${label} mode`}
       title={title}
       className={cn(
-        "flex items-center gap-1.5 rounded-sm px-1.5 py-1.5 sm:px-2.5 transition-all border",
+        "flex items-center gap-1.5 rounded-sm p-1 sm:px-2.5 sm:py-1.5 transition-all border",
         active
           ? "bg-background border-border text-primary"
           : "border-transparent text-muted-foreground opacity-50 hover:opacity-100",
       )}
     >
       <Icon
-        className={cn("h-4 w-4", active && "anim-blink")}
+        className={cn("h-3 w-3 sm:h-4 sm:w-4", active && "anim-blink")}
         strokeWidth={2.5}
         style={active ? { filter: "drop-shadow(0 0 5px var(--primary))" } : undefined}
       />

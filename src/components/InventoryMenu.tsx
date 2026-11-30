@@ -37,7 +37,7 @@ export function InventoryMenu({ align = "left" }: { align?: "left" | "right" }) 
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={`font-mono text-[11px] uppercase tracking-[0.18em] hover:text-foreground group-hover:text-foreground transition-colors ${open ? "text-foreground" : "text-muted-foreground"}`}
+        className={`font-mono text-[9px] tracking-[0.12em] sm:text-[11px] sm:tracking-[0.18em] uppercase hover:text-foreground group-hover:text-foreground transition-colors ${open ? "text-foreground" : "text-muted-foreground"}`}
       >
         Inventory
       </button>
