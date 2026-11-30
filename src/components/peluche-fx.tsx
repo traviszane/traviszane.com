@@ -161,7 +161,10 @@ export function MaskedMotion({
   erode = 1,
   grow = 0,
   children,
+  tex,
 }: {
+  /** picture to show inside the mask (defaults to src) */
+  tex?: string;
   src: string;
   rects: Rect[];
   test: RGB;
@@ -215,7 +218,7 @@ export function MaskedMotion({
             }}
           >
             <img
-              src={src}
+              src={tex ?? src}
               alt=""
               className="pixelated absolute inset-0 size-full"
               draggable={false}

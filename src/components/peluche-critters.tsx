@@ -162,14 +162,16 @@ export function Riders({ rides }: { rides: { pts: Pt[]; dur: number; delay: numb
  * box is repainted with road mirrored from just beside it (keeps the lane lines). Vehicles drive along their
  * lane inside `road` and vanish at its ends (e.g. behind food stalls). */
 type Box = { x1: number; y1: number; x2: number; y2: number };
-export function RoadTraffic({ src, road, vehicles }: { src: string; road: Box; vehicles: { box: Box; dir: "l" | "r"; dur: number }[] }) {
+export function RoadTraffic({ src, tex, road, vehicles }: { src: string; tex?: string; road: Box; vehicles: { box: Box; dir: "l" | "r"; dur: number }[] }) {
   const bg = useRef<HTMLCanvasElement>(null);
   const [cars, setCars] = useState<{ url: string; x: number; y: number; w: number; h: number; dir: "l" | "r"; dur: number; delay: number }[]>([]);
   useEffect(() => {
     let live = true;
     const img = new Image();
     img.src = src;
-    img.decode().then(() => {
+    const shown = new Image();
+    shown.src = tex ?? src;
+    Promise.all([img.decode(), shown.decode()]).then(() => {
       if (!live) return;
       const IW = img.naturalWidth, IH = img.naturalHeight;
       const X = (p: number) => Math.round((p / 100) * IW), Y = (p: number) => Math.round((p / 100) * IH);
@@ -178,7 +180,9 @@ export function RoadTraffic({ src, road, vehicles }: { src: string; road: Box; v
       c.width = bw; c.height = bh;
       const g = c.getContext("2d", { willReadFrequently: true })!;
       g.drawImage(img, bx, by, bw, bh, 0, 0, bw, bh);
-      const px = g.getImageData(0, 0, bw, bh).data;
+      const px = g.getImageData(0, 0, bw, bh).data; // original: decides what is road / vehicle
+      g.drawImage(shown, bx, by, bw, bh, 0, 0, bw, bh);
+      const tx = g.getImageData(0, 0, bw, bh).data; // picture on screen: what gets copied
       const roadLike = (k: number) => {
         const r = px[k * 4]!, gg = px[k * 4 + 1]!, b = px[k * 4 + 2]!;
         return Math.max(r, gg, b) - Math.min(r, gg, b) < 30 && (r + gg + b) / 3 > 70;
@@ -188,7 +192,7 @@ export function RoadTraffic({ src, road, vehicles }: { src: string; road: Box; v
         return { x1, y1, x2: Math.min(bw - 1, X(v.box.x2) - bx), y2: Math.min(bh - 1, Y(v.box.y2) - by) };
       });
       const out = g.createImageData(bw, bh);
-      out.data.set(px);
+      out.data.set(tx);
       const sprites: typeof cars = [];
       boxes.forEach((b, vi) => {
         const v = vehicles[vi]!;
@@ -215,7 +219,7 @@ export function RoadTraffic({ src, road, vehicles }: { src: string; road: Box; v
           for (let x = 0; x < w; x++) {
             if (bgm[y * w + x]) continue;
             const k = (b.y1 + y) * bw + b.x1 + x;
-            sd.data.set(px.subarray(k * 4, k * 4 + 4), (y * w + x) * 4);
+            sd.data.set(tx.subarray(k * 4, k * 4 + 4), (y * w + x) * 4);
           }
         sg.putImageData(sd, 0, 0);
         const wp = (w / bw) * 100, at = (b.x1 / bw) * 100;
@@ -240,7 +244,7 @@ export function RoadTraffic({ src, road, vehicles }: { src: string; road: Box; v
             }
             if (sx >= 0) break;
           }
-          if (sx >= 0) out.data.set(px.subarray((y * bw + sx) * 4, (y * bw + sx) * 4 + 4), (y * bw + x) * 4);
+          if (sx >= 0) out.data.set(tx.subarray((y * bw + sx) * 4, (y * bw + sx) * 4 + 4), (y * bw + x) * 4);
         }
       const cv = bg.current;
       if (cv) { cv.width = bw; cv.height = bh; cv.getContext("2d")!.putImageData(out, 0, 0); }
@@ -248,7 +252,7 @@ export function RoadTraffic({ src, road, vehicles }: { src: string; road: Box; v
     }).catch(() => {});
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [src]);
+  }, [src, tex]);
   return (
     <div aria-hidden className="absolute overflow-hidden" style={{ left: `${road.x1}%`, top: `${road.y1}%`, width: `${road.x2 - road.x1}%`, height: `${road.y2 - road.y1}%` }}>
       <canvas ref={bg} className="pixelated absolute inset-0 size-full" />

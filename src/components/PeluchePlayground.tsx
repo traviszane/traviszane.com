@@ -1,15 +1,18 @@
 import type { CSSProperties } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { Lock, MessageSquare, MessageSquareOff, X } from "lucide-react";
+import { Lock, MessageSquare, MessageSquareOff, Moon, Music, Sun, SunMoon, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { plushies, loveLines, reactionLines, type PlushId } from "@/lib/peluche";
+import { plushies, loveLines, reactionLines, danceLines, type PlushId } from "@/lib/peluche";
 import { scenes, zoneAt, isFavorite, type Scene } from "@/lib/peluche-scenes";
 import { PELUCHE_ES } from "@/lib/peluche-es";
 import { loadTerrain, terrainAt, landBelow, type TerrainMap } from "@/lib/peluche-terrain";
 import { askPlushies, translatePlushLines, unlockPlushies } from "@/lib/peluche.functions";
 import wonho from "@/assets/peluche/wonho-billboard.png";
 import { PixelMotion } from "./peluche-gl";
+import { GoldenHour } from "./peluche-night";
+import { useSceneLight, type TimeMode } from "@/lib/peluche-time";
+import { BEAT, HouseMusic } from "@/lib/peluche-music";
 import { Birds, Bunnies, Riders, RoadTraffic } from "./peluche-critters";
 import { Billboards, CleanPatch, ImageSpace, MaskedMotion, isBlueWater, isAurora, isFoam, isMist, isNightWater, isOcean, isTealWater } from "./peluche-fx";
 
@@ -105,9 +108,14 @@ const CDMX_BIRDS = [
   { perches: [J.l1!, J.l2!, J.l4!, J.t1!], hop: 5, delay: 5 },
   { perches: [J.bl!, J.l5!, J.br!], hop: 7.5, delay: 2.5 },
 ];
+// Scenes that don't follow the clock (indoors).
+const NO_DAYLIGHT = new Set(["juarez"]);
+// each plushie's signature move: 1 bounce · 2 sway · 3 groove · 4 shuffle
+const DANCE_MOVE: Partial<Record<PlushId, number>> = { miffy: 1, "crab-piggy": 1, "big-penpen": 2, seal: 2, capybara: 3, "tiger-piggy": 3, capychu: 4, penguin: 4 };
+const NEXT_TIME: Record<TimeMode, TimeMode> = { auto: "day", day: "night", night: "auto" };
 const SHIBUYA_SCREEN = { x: 810, y: 44, w: 192, h: 84 };
 
-function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
+function WaterFx({ scene, tex, night }: { scene: (typeof scenes)[number]; tex: string; night: number }) {
   const zs = scene.zones.filter((z) => z.kind === "water" || z.kind === "tub");
   const at = (x: number, y: number, extra: CSSProperties = {}): CSSProperties => ({ left: `${x}%`, top: `${y}%`, ...extra });
   const d = (k: number, step = 0.7) => ({ animationDelay: `${-k * step}s` });
@@ -115,7 +123,7 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
   // coordinates (ImageSpace) so it stays on the fountain at any window size.
   if (scene.id === "cdmx") return (
     <ImageSpace>
-      <MaskedMotion src={scene.image} rects={[{ x1: 56, y1: 56, x2: 96, y2: 96 }]} test={isBlueWater} glints={10}
+      <MaskedMotion src={scene.image} tex={tex} rects={[{ x1: 56, y1: 56, x2: 96, y2: 96 }]} test={isBlueWater} glints={10}
         wave={{ f: "0.03 0.06", f2: "0.04 0.08", scale: 5, dur: 4 }} />
       {[0, 1, 2, 3].map((k) => <span key={"f" + k} className="peluche-fall-drop" style={at(74.6 + k * 0.5, 60, d(k, 0.25))} />)}
       {[0, 1, 2].map((k) => <span key={"r" + k} className="peluche-ring" style={at(75.6, 69.5, d(k, 0.8))} />)}
@@ -129,7 +137,7 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
   // Kyoto: only the blue river sparkles.
   if (scene.id === "kyoto") return (
     <ImageSpace>
-      <MaskedMotion src={scene.image} rects={[{ x1: 0, y1: 58, x2: 62, y2: 100 }]} test={isBlueWater} glints={16}
+      <MaskedMotion src={scene.image} tex={tex} rects={[{ x1: 0, y1: 58, x2: 62, y2: 100 }]} test={isBlueWater} glints={16}
         wave={{ f: "0.03 0.09", f2: "0.04 0.11", scale: 2.5, dur: 8 }} />
     </ImageSpace>
   );
@@ -147,11 +155,11 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
   // and the dumpling baskets steam.
   if (scene.id === "shanghai") return (
     <ImageSpace>
-      <PixelMotion src={scene.image} layers={[
+      <PixelMotion src={scene.image} tex={tex} layers={[
         { rects: [{ x1: 16, y1: 40, x2: 90, y2: 47.5 }], test: isBlueWater, kind: "sparkle", amount: 0.12, speed: 0.15, freq: 80 },
       ]} />
       {/* the asphalt between the stalls: vehicles found there are cut out and drive along it */}
-      <RoadTraffic src={scene.image} road={{ x1: 18.5, y1: 51.6, x2: 83, y2: 65.5 }} vehicles={SHANGHAI_TRAFFIC} />
+      <RoadTraffic src={scene.image} tex={tex} road={{ x1: 18.5, y1: 51.6, x2: 83, y2: 65.5 }} vehicles={SHANGHAI_TRAFFIC} />
       {[[6, 64], [10, 66], [15, 63], [92, 69], [96, 71]].map(([x, y], k) => (
         <span key={"st" + k} className="peluche-p peluche-steam" style={at(x!, y!, { animationDelay: `${-k * 1.3}s`, animationDuration: `${5 + (k % 3)}s` })} />
       ))}
@@ -160,10 +168,10 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
   // Beijing: the painted traffic drives along the avenue, willows sway, baozi steam.
   if (scene.id === "beijing") return (
     <ImageSpace>
-      <PixelMotion src={scene.image} layers={[
+      <PixelMotion src={scene.image} tex={tex} layers={[
         { rects: [{ x1: 0, y1: 0, x2: 22, y2: 40 }, { x1: 72, y1: 4, x2: 100, y2: 42 }], test: (r, g, b) => g > r && g > b + 20 && g > 90, grow: 1, kind: "sway", amount: 0.35, speed: 0.12, freq: 30 },
       ]} />
-      <RoadTraffic src={scene.image} road={{ x1: 29, y1: 41.5, x2: 76.5, y2: 53 }} vehicles={BEIJING_TRAFFIC} />
+      <RoadTraffic src={scene.image} tex={tex} road={{ x1: 29, y1: 41.5, x2: 76.5, y2: 53 }} vehicles={BEIJING_TRAFFIC} />
       {[[3, 60], [6, 63], [94, 57], [97, 60]].map(([x, y], k) => (
         <span key={"st" + k} className="peluche-p peluche-steam" style={at(x!, y!, { animationDelay: `${-k * 1.3}s`, animationDuration: `${5 + (k % 3)}s` })} />
       ))}
@@ -172,7 +180,7 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
   // San Francisco: the bay sparkles, palms sway and bikes ride along the park path.
   if (scene.id === "sf") return (
     <ImageSpace>
-      <PixelMotion src={scene.image} layers={[
+      <PixelMotion src={scene.image} tex={tex} layers={[
         { rects: [{ x1: 10, y1: 16, x2: 100, y2: 30 }], test: isBlueWater, kind: "sparkle", amount: 0.1, speed: 0.15, freq: 80 },
         { rects: [{ x1: 0, y1: 52, x2: 26, y2: 100 }, { x1: 84, y1: 34, x2: 100, y2: 100 }], test: (r, g, b) => g > r && g > b + 20 && g > 90, grow: 1, kind: "sway", amount: 0.3, speed: 0.15, freq: 28 },
       ]} />
@@ -186,7 +194,7 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
   // Huangshan: the picture's own stream pixels flow gently downhill and its mist drifts (WebGL).
   if (scene.id === "china") return (
     <ImageSpace>
-      <PixelMotion src={scene.image} layers={[
+      <PixelMotion src={scene.image} tex={tex} layers={[
         { rects: [{ x1: 0, y1: 0, x2: 100, y2: 58 }], test: isMist, grow: 2, kind: "flow", dir: [1, 0.05], amount: 3, speed: 0.04 },
         { rects: [{ x1: 0, y1: 44, x2: 58, y2: 100 }], test: isTealWater, kind: "flow", dir: [-0.45, 1], amount: 1.2, speed: 0.1 },
       ]} />
@@ -195,7 +203,7 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
   // Rio: the painted surf washes up to where the white foam ends and slides back; the sea swells (WebGL).
   if (scene.id === "rio") return (
     <ImageSpace>
-      <PixelMotion src={scene.image} layers={[
+      <PixelMotion src={scene.image} tex={tex} layers={[
         { rects: [{ x1: 0, y1: 74, x2: 100, y2: 100 }], test: isTealWater, kind: "ripple", amount: 0.25, speed: 0.15, freq: 60 },
         { rects: [{ x1: 0, y1: 60, x2: 100, y2: 80 }], test: isFoam, grow: 1, kind: "surf", amount: 3, speed: 0.16, freq: 5 },
       ]} />
@@ -205,7 +213,7 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
   if (scene.id === "yacht") return (
     <>
       <ImageSpace>
-        <MaskedMotion src={scene.image} rects={YACHT_SEA} test={isOcean} glints={10}
+        <MaskedMotion src={scene.image} tex={tex} rects={YACHT_SEA} test={isOcean} glints={10}
           wave={{ f: "0.012 0.035", f2: "0.016 0.045", scale: 4, dur: 11 }} />
       </ImageSpace>
       {[0, 1, 2].map((k) => <span key={"fish" + k} className="peluche-fish opacity-60" style={at(-6, 80 + ((k * 6) % 16), { animationDelay: `${-k * 5}s`, animationDuration: `${18 + k * 3}s` })} data-c={k % 2} />)}
@@ -214,8 +222,9 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
   // Sweden: the aurora's own pixels sway and fold like curtains; the open water sparkles (WebGL).
   if (scene.id === "sweden") return (
     <ImageSpace>
-      <PixelMotion src={scene.image} layers={[
-        { rects: [{ x1: 0, y1: 0, x2: 100, y2: 28 }], test: isAurora, grow: 3, kind: "sway", amount: 1.1, speed: 0.06, freq: 14 },
+      <PixelMotion key={night > 0.5 ? "n" : "d"} src={scene.image} tex={tex} layers={[
+        // the aurora only moves at night (the daytime picture has a plain sky there)
+        ...(night > 0.5 ? [{ rects: [{ x1: 0, y1: 0, x2: 100, y2: 28 }], test: isAurora, grow: 3, kind: "sway" as const, amount: 1.1, speed: 0.06, freq: 14 }] : []),
         { rects: [{ x1: 48, y1: 48, x2: 100, y2: 100 }], test: isNightWater, kind: "sparkle", amount: 0.15, speed: 0.12, freq: 70 },
       ]} />
     </ImageSpace>
@@ -227,14 +236,14 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
         <img src={wonho} alt="" className="pixelated absolute inset-0 size-full scale-125 object-cover opacity-50 blur-[3px]" draggable={false} />
         <img src={wonho} alt="" className="pixelated absolute top-0 left-1/2 h-[139%] w-auto max-w-none -translate-x-1/2" draggable={false} />
       </div>
-      <Billboards src={scene.image} rects={SEOUL_BILLBOARDS} signs={4} />
+      <div className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: 0.25 + 0.75 * night }}><Billboards src={scene.image} rects={SEOUL_BILLBOARDS} signs={4} /></div>
     </ImageSpace>
   );
   // Shibuya: billboards glow like neon; the middle screen is redrawn without window panes.
   if (scene.id === "shibuya") return (
     <ImageSpace>
-      <CleanPatch src={scene.image} px={SHIBUYA_SCREEN} />
-      <Billboards src={scene.image} rects={SHIBUYA_BILLBOARDS} />
+      <CleanPatch src={tex} px={SHIBUYA_SCREEN} />
+      <div className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: 0.25 + 0.75 * night }}><Billboards src={scene.image} rects={SHIBUYA_BILLBOARDS} /></div>
     </ImageSpace>
   );
   const blue = scene.id === "yacht";
@@ -291,6 +300,25 @@ export function PeluchePlayground() {
   const [muted, setMuted] = useState<Set<PlushId>>(() => new Set());
   const mutedRef = useRef(muted);
   const setMute = (id: PlushId, on: boolean) => setMuted((m) => { const n = new Set(m); if (on) n.add(id); else n.delete(id); mutedRef.current = n; return n; });
+  // time of day (visitor's clock, or forced day/night). These scenes are already night or indoors.
+  const { light: clock, mode: timeMode, setMode: setTimeMode, auto } = useSceneLight();
+  const light = NO_DAYLIGHT.has(scene.id) ? { night: 0, warm: 0 } : clock;
+  // each scene's other-time picture fades in with the clock (night version for day scenes, day for night ones)
+  const altAmount = (sc: Scene) => (sc.alt?.night ? clock.night : sc.alt?.day ? 1 - clock.night : 0);
+  const shownPic = altAmount(scene) > 0.5 ? (scene.alt?.night ?? scene.alt?.day ?? scene.image) : scene.image;
+  // house music + dancing
+  const music = useRef<HouseMusic | null>(null);
+  const [dancing, setDancing] = useState(false);
+  const toggleMusic = async () => {
+    if (music.current?.playing) { music.current.stop(); setDancing(false); return; }
+    music.current ??= new HouseMusic();
+    const lead = await music.current.start();
+    setTimeout(() => {
+      setDancing(true);
+      plushies.forEach((p, k) => setTimeout(() => speak(p.id, danceLines[p.id] ?? danceLines.default, 5000, true), k * 250));
+    }, lead * 1000);
+  };
+  useEffect(() => () => music.current?.stop(), []);
   // hide / show every plushie's speech bubble at once
   const allMuted = muted.size >= plushies.length;
   const setAllMuted = (on: boolean) => { const n = new Set<PlushId>(on ? plushies.map((p) => p.id) : []); mutedRef.current = n; setMuted(n); };
@@ -555,12 +583,21 @@ export function PeluchePlayground() {
         </div>
       </div>
 
-      <div ref={stage} onPointerMove={wake} onPointerDown={wake} className="group @container relative mx-auto mt-2 aspect-[4/3] w-full sm:aspect-[16/10] max-w-6xl touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
+      <div ref={stage} data-night={light.night > 0.5 || undefined} style={{ ["--beat" as string]: `${BEAT}s` }} onPointerMove={wake} onPointerDown={wake} className="group @container relative mx-auto mt-2 aspect-[4/3] w-full sm:aspect-[16/10] max-w-6xl touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
         {scenes.map((sc) => (
           <img key={sc.id} src={sc.image} alt={sc.id === scene.id ? sc.label : ""} aria-hidden={sc.id !== scene.id} className="pixelated absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out" style={{ opacity: sc.id === scene.id ? 1 : 0 }} draggable={false} />
         ))}
+        {scenes.map((sc) => {
+          const alt = sc.alt?.night ?? sc.alt?.day;
+          if (!alt) return null;
+          const on = sc.id === scene.id ? altAmount(sc) : 0;
+          // only load the other picture for the scene on screen
+          return sc.id === scene.id || on > 0 ? (
+            <img key={sc.id + "-alt"} src={alt} alt="" aria-hidden className="pixelated absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out" style={{ opacity: on }} draggable={false} />
+          ) : null;
+        })}
         <div aria-hidden key={scene.id} className="peluche-ambient peluche-fadein pointer-events-none absolute inset-0 overflow-hidden">
-          <WaterFx scene={scene} />
+          <WaterFx scene={scene} tex={shownPic} night={clock.night} />
           {scene.ambient.map((kind) => kind === "candles" ? JUAREZ_LAMPS.map(([x, y], k) => (
               <span key={kind + k} className="peluche-candle" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-k * 0.37}s` }} />
             )) : kind === "patrons" ? JUAREZ_PATRONS.map(([x, y], k) => (
@@ -571,15 +608,35 @@ export function PeluchePlayground() {
               <span key={kind + k} className={`peluche-p peluche-${kind}`} style={{ left: `${(k * 37 + 11) % 100}%`, top: kind === "grass" ? `${80 + ((k * 13) % 18)}%` : kind === "pixels" ? `${4 + ((k * 17) % 40)}%` : kind === "steam" || kind === "sparkle" ? `${55 + ((k * 23) % 40)}%` : undefined, animationDelay: `${-((k * 1.7) % 9)}s`, animationDuration: `${(kind === "grass" ? 2.4 : kind === "pixels" ? 1.6 : 7) + (k % 4) * (kind === "pixels" ? 0.4 : 1.3)}s` }} />
             )))}
         </div>
-        <button
-          type="button"
-          onClick={() => setAllMuted(!allMuted)}
-          aria-label={allMuted ? (lang === "es" ? "Mostrar todos los globos" : "Show all chats") : (lang === "es" ? "Ocultar todos los globos" : "Hide all chats")}
-          className="absolute right-2 top-2 z-[450] flex items-center gap-1 border-2 border-foreground bg-card/90 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-card-foreground shadow-[2px_2px_0_0_var(--foreground)] transition-opacity hover:bg-muted focus-visible:opacity-100 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-70 sm:right-3 sm:top-3"
-        >
-          {allMuted ? <MessageSquare aria-hidden className="size-3.5" /> : <MessageSquareOff aria-hidden className="size-3.5" />}
-          <span>{allMuted ? (lang === "es" ? "Mostrar globos" : "Show all chats") : (lang === "es" ? "Ocultar globos" : "Hide all chats")}</span>
-        </button>
+        <div aria-hidden key={"light-" + scene.id} className="pointer-events-none absolute inset-0 overflow-hidden">
+          <GoldenHour light={light} />
+          {dancing && <div className="peluche-disco absolute inset-0" />}
+        </div>
+        {/* corner controls: appear on hover (always faintly on touch screens) */}
+        <div className="absolute right-2 top-2 z-[450] flex gap-1.5 transition-opacity focus-within:opacity-100 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-70 sm:right-3 sm:top-3">
+          {(() => {
+            const btn = "flex items-center gap-1 border-2 border-foreground bg-card/90 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-card-foreground shadow-[2px_2px_0_0_var(--foreground)] hover:bg-muted";
+            const es = lang === "es";
+            const timeLabel = timeMode === "day" ? (es ? "Día" : "Day") : timeMode === "night" ? (es ? "Noche" : "Night") : (es ? "Hora real" : "Live time");
+            const TimeIcon = timeMode === "day" ? Sun : timeMode === "night" ? Moon : SunMoon;
+            return (<>
+              <button type="button" onClick={() => setTimeMode(NEXT_TIME[timeMode])} className={btn}
+                aria-label={es ? `Hora del día: ${timeLabel}` : `Time of day: ${timeLabel}`}
+                title={timeMode === "auto" ? (es ? `Sigue tu reloj (${auto.night > 0.5 ? "noche" : "día"})` : `Follows your clock (${auto.night > 0.5 ? "night" : "day"} now)`) : undefined}>
+                <TimeIcon aria-hidden className="size-3.5" /><span className="hidden sm:inline">{timeLabel}</span>
+              </button>
+              <button type="button" onClick={toggleMusic} aria-pressed={dancing} className={`${btn} ${dancing ? "bg-primary text-primary-foreground hover:bg-primary" : ""}`}
+                aria-label={dancing ? (es ? "Parar la fiesta" : "Stop the party") : (es ? "Empezar la fiesta" : "Start the party")}>
+                <Music aria-hidden className={`size-3.5 ${dancing ? "peluche-dance peluche-dance-1" : ""}`} /><span className="hidden sm:inline">{dancing ? (es ? "Parar" : "Stop party") : (es ? "Fiesta" : "Party")}</span>
+              </button>
+              <button type="button" onClick={() => setAllMuted(!allMuted)} className={btn}
+                aria-label={allMuted ? (es ? "Mostrar todos los globos" : "Show all chats") : (es ? "Ocultar todos los globos" : "Hide all chats")}>
+                {allMuted ? <MessageSquare aria-hidden className="size-3.5" /> : <MessageSquareOff aria-hidden className="size-3.5" />}
+                <span className="hidden sm:inline">{allMuted ? (es ? "Mostrar globos" : "Show all chats") : (es ? "Ocultar globos" : "Hide all chats")}</span>
+              </button>
+            </>);
+          })()}
+        </div>
         <h1 className={`pointer-events-none absolute transition-opacity duration-700 ${titleOn ? "opacity-100" : "opacity-0"} left-2 top-2 z-[400] font-mono text-[9px] uppercase tracking-[0.2em] sm:left-3 sm:top-3 sm:text-xs sm:tracking-[0.3em] text-card-foreground`}>
           <span className="peluche-rainbow bg-card px-2 py-1">{lang === "es" ? "Patio de Peluches" : "Peluche Playground"}<span className="text-muted-foreground"> · {t(scene.label)}</span></span>
         </h1>
@@ -648,8 +705,8 @@ export function PeluchePlayground() {
                   src={p.sprite}
                   alt=""
                   draggable={false}
-                  className={`pixelated block w-auto max-w-none shrink-0 drop-shadow-[0_4px_0_rgba(0,0,0,0.18)] ${at.mode === "drag" ? "peluche-wiggle" : "peluche-bob"}`}
-                  style={{ height: `${8.5 * (p.scale ?? 1)}cqw`, scale: at.flip ? "-1 1" : undefined, clipPath: sunk, animationDelay: `${i * 0.23}s`, filter: wet ? "saturate(1.15) brightness(0.92)" : undefined }}
+                  className={`pixelated block w-auto max-w-none shrink-0 drop-shadow-[0_4px_0_rgba(0,0,0,0.18)] ${at.mode === "drag" ? "peluche-wiggle" : dancing && (at.mode === "idle" || at.mode === "rest" || at.mode === "perch" || at.mode === "water" || at.mode === "tub") ? `peluche-dance peluche-dance-${DANCE_MOVE[p.id] ?? (i % 4) + 1}` : "peluche-bob"}`}
+                  style={{ height: `${8.5 * (p.scale ?? 1)}cqw`, scale: at.flip ? "-1 1" : undefined, clipPath: sunk, animationDelay: dancing ? "0s" : `${i * 0.23}s`, filter: [wet ? "saturate(1.15) brightness(0.92)" : "", light.night > 0.05 ? `brightness(${1 - light.night * 0.15}) saturate(${1 - light.night * 0.1})` : ""].join(" ").trim() || undefined }}
                 />
                 {wet && at.mode !== "tub" && (
                   <span aria-hidden className="pointer-events-none absolute inset-0">

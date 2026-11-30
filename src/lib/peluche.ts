@@ -182,6 +182,19 @@ export const loveLines: Partial<Record<PlushId, string[]>> = {
 };
 
 // Reactions to places in a scene.
+/** What each plushie shouts when the house music starts. */
+export const danceLines: Partial<Record<PlushId, string>> & { default: string } = {
+  default: "Dance party!",
+  "tiger-piggy": "Beyoncé taught me this move. Personally. At her house.",
+  "crab-piggy": "Everyone look at me dancing. Prettiest dancer here. Smallest too.",
+  penguin: "Is this song about fish sticks? It should be.",
+  miffy: "Look at me dance: Wiiiiiii!!",
+  capybara: "Now THIS is the clerb. Back in my day I shook it till sunrise.",
+  capychu: "I pity the fool who doesn't dance! Oops, I meant: I pity the fool!",
+  seal: "You're all such good dancers! I'm so proud of us!",
+  "big-penpen": "Group hug... but make it dancing!",
+};
+
 export const reactionLines: Record<"splash" | "soak" | "slide" | "cold" | "swing" | "tunnel", Partial<Record<PlushId, string>> & { default: string }> = {
   splash: {
     default: "Splash! I'm soaked!",

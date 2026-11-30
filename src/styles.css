@@ -412,3 +412,23 @@
 .peluche-pedal { image-rendering: pixelated; animation: peluche-pedal 0.4s steps(2) infinite; }
 @keyframes peluche-pedal { 50% { translate: 0 -4%; } }
 @keyframes peluche-drive-v { from { left: var(--from); } to { left: var(--to); } }
+
+/* Night: birds, bunnies and bikes go to bed. */
+.peluche-critter { transition: opacity 1.2s; }
+[data-night] .peluche-critter { opacity: 0 !important; }
+
+/* Dance party: every move lasts 1 or 2 beats (--beat is set from the music's BPM). */
+.peluche-dance { animation-duration: var(--beat); animation-timing-function: ease-in-out; animation-iteration-count: infinite; transform-origin: 50% 100%; }
+.peluche-dance-1 { animation-name: peluche-d-bounce; }
+.peluche-dance-2 { animation-name: peluche-d-sway; animation-duration: calc(var(--beat) * 2); }
+.peluche-dance-3 { animation-name: peluche-d-groove; animation-duration: calc(var(--beat) * 2); }
+.peluche-dance-4 { animation-name: peluche-d-shuffle; animation-duration: calc(var(--beat) * 2); }
+@keyframes peluche-d-bounce { 0%, 100% { transform: translateY(0) scale(1.06, 0.92); } 45% { transform: translateY(-16%) scale(0.96, 1.05); } }
+@keyframes peluche-d-sway { 0%, 100% { transform: rotate(-9deg) translateX(-4%); } 25%, 75% { transform: rotate(0) translateY(-6%); } 50% { transform: rotate(9deg) translateX(4%); } }
+@keyframes peluche-d-groove { 0%, 50%, 100% { transform: translateY(0) rotate(-5deg) scale(1.04, 0.95); } 25% { transform: translateY(-8%) rotate(4deg); } 75% { transform: translateY(-8%) rotate(-12deg); } }
+@keyframes peluche-d-shuffle { 0%, 100% { transform: translateX(-9%) translateY(0); } 12% { transform: translateX(-4%) translateY(-7%); } 25%, 75% { transform: translateX(0) translateY(0) scale(1.05, 0.95); } 37% { transform: translateX(4%) translateY(-7%); } 50% { transform: translateX(9%) translateY(0); } 62% { transform: translateX(4%) translateY(-7%); } 87% { transform: translateX(-4%) translateY(-7%); } }
+/* soft coloured club lights that pulse on the beat */
+.peluche-disco { mix-blend-mode: screen; background: radial-gradient(circle at 20% 30%, rgba(255,60,180,0.5), transparent 32%), radial-gradient(circle at 75% 25%, rgba(60,200,255,0.45), transparent 30%), radial-gradient(circle at 50% 75%, rgba(255,220,60,0.35), transparent 35%); animation: peluche-disco-pulse var(--beat) ease-out infinite, peluche-disco-hue calc(var(--beat) * 16) linear infinite; }
+@keyframes peluche-disco-pulse { 0% { opacity: 0.35; } 100% { opacity: 0.08; } }
+@keyframes peluche-disco-hue { to { filter: hue-rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .peluche-dance, .peluche-disco { animation: none; } }

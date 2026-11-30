@@ -140,7 +140,8 @@ function maskBits(data: ImageData, l: MotionLayer): Float32Array {
   return soft;
 }
 
-export function PixelMotion({ src, layers }: { src: string; layers: MotionLayer[] }) {
+/** `src` decides which pixels move (masks); `tex` is the picture actually shown (e.g. its night version). */
+export function PixelMotion({ src, tex, layers }: { src: string; tex?: string; layers: MotionLayer[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -174,7 +175,7 @@ export function PixelMotion({ src, layers }: { src: string; layers: MotionLayer[
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
-    const tex = (unit: number, filter: number) => {
+    const makeTex = (unit: number, filter: number) => {
       const t = gl.createTexture()!;
       made.push(t);
       gl.activeTexture(gl.TEXTURE0 + unit);
@@ -201,10 +202,10 @@ export function PixelMotion({ src, layers }: { src: string; layers: MotionLayer[
     const tLoc = gl.getUniformLocation(prog, "t");
 
     const img = new Image();
-    img.src = src;
+    img.src = tex ?? src;
     Promise.all([img.decode(), loadLowRes(src)]).then(([, low]) => {
       if (!live) return;
-      tex(0, gl.NEAREST);
+      makeTex(0, gl.NEAREST);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       const bits = ls.map((l) => maskBits(low, l));
       // surf: find the top of the painted foam in each column, and extend that layer's mask
@@ -234,9 +235,9 @@ export function PixelMotion({ src, layers }: { src: string; layers: MotionLayer[
       const m = new Uint8Array(low.width * low.height * 4);
       for (let i = 0; i < low.width * low.height; i++)
         for (let c = 0; c < 4; c++) m[i * 4 + c] = Math.round((bits[c]?.[i] ?? 0) * 255);
-      tex(2, gl.NEAREST);
+      makeTex(2, gl.NEAREST);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, low.width, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, edge);
-      tex(1, gl.LINEAR);
+      makeTex(1, gl.LINEAR);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, low.width, low.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, m);
 
@@ -268,6 +269,6 @@ export function PixelMotion({ src, layers }: { src: string; layers: MotionLayer[
     };
     // layers are static per scene
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [src]);
+  }, [src, tex]);
   return <canvas ref={ref} aria-hidden className="pixelated absolute inset-0 size-full" />;
 }
