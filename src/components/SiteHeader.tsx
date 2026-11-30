@@ -5,8 +5,8 @@ import { InventoryMenu } from "./InventoryMenu";
 
 export function SiteHeader() {
   return (
-    <header className="relative z-30 flex items-center justify-between gap-4 px-6 py-5 md:px-10">
-      <Link to="/" className="group flex flex-col">
+    <header className="relative z-30 flex items-center justify-between gap-3 px-4 py-5 sm:gap-4 sm:px-6 md:px-10">
+      <Link to="/" className="group flex min-w-0 flex-col">
         <span className="font-display text-xl uppercase italic tracking-wide text-foreground group-hover:text-primary transition-colors">
           <span className="text-primary not-italic inline-block align-middle -translate-y-[2px]">☷</span>&nbsp;TRAVIS&nbsp;ZANE
         </span>
@@ -21,7 +21,7 @@ export function SiteHeader() {
         <InventoryMenu />
       </nav>
 
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center gap-3">
         <div className="sm:hidden">
           <InventoryMenu align="right" />
         </div>

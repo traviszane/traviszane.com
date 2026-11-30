@@ -365,3 +365,19 @@
 
 /* Thin rainbow outline */
 .peluche-rainbow { border: 1.5px solid; border-image: linear-gradient(90deg, #ff6b6b, #ffb347, #ffe66d, #6bdc8b, #5ec8ff, #a78bfa, #ff7ac6) 1; }
+
+/* Billboards: halo in the screen's own colour + a light sweep across the glass */
+.peluche-bb { position: absolute; mix-blend-mode: screen; box-shadow: 0 0 1.2cqw 0.15cqw var(--c), inset 0 0 0.8cqw color-mix(in srgb, var(--c) 60%, transparent); background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,0.32) 50%, transparent 62%) no-repeat; background-size: 300% 100%; animation: peluche-bb-shine 6s ease-in-out infinite, peluche-bb-pulse 2.8s ease-in-out infinite alternate; }
+@keyframes peluche-bb-shine { 0% { background-position: 120% 0; } 55%, 100% { background-position: -20% 0; } }
+@keyframes peluche-bb-pulse { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* Aurora ribbons: tall curtains of rays that sway, fold and breathe */
+.peluche-ribbon { position: absolute; top: -15%; width: 42%; height: 130%; mix-blend-mode: screen; filter: blur(0.15cqw);
+  background: repeating-linear-gradient(90deg, transparent 0 0.5cqw, rgba(110,255,180,0.5) 0.8cqw, transparent 1.3cqw);
+  mask: linear-gradient(to bottom, transparent 0%, #000 35%, #000 70%, transparent 100%);
+  animation: peluche-ribbon 13s ease-in-out infinite alternate, peluche-rays 7s linear infinite, peluche-breathe 5s ease-in-out infinite alternate; }
+.peluche-ribbon[data-c="1"] { background-image: repeating-linear-gradient(90deg, transparent 0 0.6cqw, rgba(170,120,255,0.45) 0.9cqw, transparent 1.5cqw); }
+@keyframes peluche-ribbon { from { transform: translateX(-8%) skewX(-14deg) scaleY(0.9); } to { transform: translateX(10%) skewX(12deg) scaleY(1.08); } }
+@keyframes peluche-rays { from { background-position: 0 0; } to { background-position: 6cqw 0; } }
+@keyframes peluche-breathe { from { opacity: 0.25; } to { opacity: 0.75; } }
+@media (prefers-reduced-motion: reduce) { .peluche-bb, .peluche-ribbon { animation: none; } }

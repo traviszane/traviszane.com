@@ -64,7 +64,7 @@ export const scenes: Scene[] = [
     },
   },
   {
-    id: "shibuya", ambient: ["neon", "pixels"], label: "Shibuya, Tokyo", image: shibuya,
+    id: "shibuya", ambient: [], label: "Shibuya, Tokyo", image: shibuya,
     walk: { x1: 10, y1: 66, x2: 90, y2: 95 },
     zones: [],
     favorites: ["capybara", "tiger-piggy"],
@@ -74,7 +74,7 @@ export const scenes: Scene[] = [
     },
   },
   {
-    id: "sweden", ambient: ["aurora", "snow"], label: "Northern Sweden", image: sweden,
+    id: "sweden", ambient: ["snow"], label: "Northern Sweden", image: sweden,
     walk: { x1: 15, y1: 40, x2: 62, y2: 80 },
     zones: [{ kind: "water", rect: { x1: 74, y1: 60, x2: 100, y2: 100 } }],
     favorites: ["seal"],

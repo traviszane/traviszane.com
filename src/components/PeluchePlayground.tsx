@@ -7,6 +7,8 @@ import { plushies, loveLines, reactionLines, type PlushId } from "@/lib/peluche"
 import { scenes, zoneAt, isFavorite, type Scene } from "@/lib/peluche-scenes";
 import { PELUCHE_ES } from "@/lib/peluche-es";
 import { askPlushies, translatePlushLines } from "@/lib/peluche.functions";
+import wonho from "@/assets/peluche/wonho-billboard.png";
+import { Billboards, CleanPatch, ImageSpace, MaskedMotion, isBlueWater, isAurora, isOcean, isTealWater } from "./peluche-fx";
 
 type Mode = "idle" | "drag" | "slide" | "tunnel" | "water" | "tub" | "swing";
 type P = { x: number; y: number; flip: boolean; mode: Mode; wetUntil: number; splash: number; hearts: number };
@@ -31,6 +33,26 @@ function homes(s: Scene): P[] {
   }));
 }
 
+// Effect areas, in % of the picture (not the stage).
+const YACHT_SEA = [
+  { x1: 0, y1: 4, x2: 13, y2: 100 },
+  { x1: 87, y1: 4, x2: 100, y2: 100 },
+  { x1: 0, y1: 4, x2: 100, y2: 9 },
+  { x1: 0, y1: 70, x2: 100, y2: 100 },
+];
+const SHIBUYA_BILLBOARDS = [
+  { x1: 12.6, y1: 10, x2: 20.3, y2: 27.2 }, // ramen
+  { x1: 22.1, y1: 0, x2: 26.4, y2: 14 }, // green tower sign
+  { x1: 31.7, y1: 3, x2: 36.3, y2: 14.5 }, // pink/white screen
+  { x1: 50.6, y1: 4.4, x2: 62.6, y2: 12.6 }, // middle screen
+  { x1: 79, y1: 5.5, x2: 88.3, y2: 13 }, // cat
+  { x1: 80.4, y1: 16.5, x2: 86.6, y2: 26.2 }, // mountain
+  { x1: 90.8, y1: 0.5, x2: 99.8, y2: 23.5 }, // girl
+  { x1: 94.7, y1: 35.5, x2: 99.8, y2: 47 }, // cyan panel
+  { x1: 23.9, y1: 27.6, x2: 27.4, y2: 36 }, // yellow sign
+];
+const SHIBUYA_SCREEN = { x: 810, y: 44, w: 192, h: 84 };
+
 function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
   const zs = scene.zones.filter((z) => z.kind === "water" || z.kind === "tub");
   const at = (x: number, y: number, extra: CSSProperties = {}): CSSProperties => ({ left: `${x}%`, top: `${y}%`, ...extra });
@@ -43,40 +65,63 @@ function WaterFx({ scene }: { scene: (typeof scenes)[number] }) {
     const r = z.rect;
     return <span key={`${i}-${k}`} className="peluche-bubble" style={at(r.x1 + (r.x2 - r.x1) * (0.2 + ((k * 0.37) % 0.6)), r.y1 + (r.y2 - r.y1) * (0.35 + ((k * 0.23) % 0.45)), d(k + i, 0.45))} />;
   }))}</>);
-  if (["rio", "kyoto", "yacht", "china", "sweden"].includes(scene.id)) {
-    const cfg = {
-      rio: { f: "0.012 0.05", f2: "0.016 0.07", scale: 14, dur: 6 },
-      kyoto: { f: "0.02 0.07", f2: "0.028 0.09", scale: 9, dur: 7 },
-      yacht: { f: "0.015 0.04", f2: "0.022 0.055", scale: 12, dur: 8 },
-      china: { f: "0.09 0.012", f2: "0.07 0.02", scale: 10, dur: 3 },
-      sweden: { f: "0.02 0.06", f2: "0.025 0.08", scale: 6, dur: 10 },
-    }[scene.id as "rio"];
-    const fid = `wfx-${scene.id}`;
-    return (<>
-      <svg aria-hidden className="absolute size-0">
-        <filter id={fid} x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency={cfg.f} numOctaves={1} seed={3}>
-            <animate attributeName="baseFrequency" dur={`${cfg.dur}s`} values={`${cfg.f};${cfg.f2};${cfg.f}`} repeatCount="indefinite" />
-          </feTurbulence>
-          <feDisplacementMap in="SourceGraphic" scale={cfg.scale} xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
-      {zs.map((z, i) => {
-        const r = z.rect, w = r.x2 - r.x1, h = r.y2 - r.y1;
-        return (
-          <div key={i} className="peluche-wzone absolute overflow-hidden" style={{ left: `${r.x1}%`, top: `${r.y1}%`, width: `${w}%`, height: `${h}%` }}>
-            <div className="absolute" style={{ filter: `url(#${fid})`, left: `${(-r.x1 / w) * 100}%`, top: `${(-r.y1 / h) * 100}%`, width: `${(100 / w) * 100}%`, height: `${(100 / h) * 100}%` }}>
-              <img src={scene.image} alt="" className="pixelated absolute inset-0 size-full object-cover" draggable={false} />
-              {scene.id === "rio" && [0, 1, 2].map((k) => <span key={k} className="peluche-surf" style={at(-5, 71, d(k, 1.6))} />)}
-            </div>
-            {scene.id === "yacht" && [0, 1, 2, 3, 4, 5].map((k) => <span key={"c" + k} className="peluche-caustic" style={at((k * 19) % 90, 10 + ((k * 31) % 70), d(k, 1.4))} />)}
-            {(scene.id === "kyoto" || scene.id === "sweden" || scene.id === "yacht") && Array.from({ length: 10 }, (_, k) => <span key={"s" + k} className="peluche-glint" style={at(8 + ((k * 37) % 84), 10 + ((k * 23) % 80), d(k, 0.5))} />)}
-          </div>
-        );
-      })}
-      {scene.id === "yacht" && [0, 1, 2, 3, 4].map((k) => <span key={"fish" + k} className="peluche-fish" style={at(-6, 76 + ((k * 5) % 20), { animationDelay: `${-k * 3.3}s`, animationDuration: `${12 + k * 2}s` })} data-c={k % 2} />)}
-    </>);
-  }
+  // Kyoto: only the blue river sparkles.
+  if (scene.id === "kyoto") return (
+    <ImageSpace>
+      <MaskedMotion src={scene.image} rects={[{ x1: 0, y1: 58, x2: 62, y2: 100 }]} test={isBlueWater} glints={16}
+        wave={{ f: "0.03 0.09", f2: "0.04 0.11", scale: 2.5, dur: 8 }} />
+    </ImageSpace>
+  );
+  // Huangshan: the river trickles; trees, rocks and waterfalls stay still.
+  if (scene.id === "china") return (
+    <ImageSpace>
+      <MaskedMotion src={scene.image} rects={[{ x1: 0, y1: 44, x2: 58, y2: 100 }]} test={isTealWater} glints={8}
+        wave={{ f: "0.06 0.018", f2: "0.075 0.024", scale: 4, dur: 5 }} />
+    </ImageSpace>
+  );
+  // Rio: a soft swell in the sea only, stopping at the foam line before the sand.
+  if (scene.id === "rio") return (
+    <ImageSpace>
+      <MaskedMotion src={scene.image} rects={[{ x1: 0, y1: 70, x2: 100, y2: 100 }]} test={isTealWater} glints={8} erode={2}
+        wave={{ f: "0.01 0.04", f2: "0.013 0.05", scale: 4, dur: 10 }} />
+    </ImageSpace>
+  );
+  // Bahamas: gentle ocean around the yacht, a few glints and fish.
+  if (scene.id === "yacht") return (
+    <>
+      <ImageSpace>
+        <MaskedMotion src={scene.image} rects={YACHT_SEA} test={isOcean} glints={10}
+          wave={{ f: "0.012 0.035", f2: "0.016 0.045", scale: 4, dur: 11 }} />
+      </ImageSpace>
+      {[0, 1, 2].map((k) => <span key={"fish" + k} className="peluche-fish opacity-60" style={at(-6, 80 + ((k * 6) % 16), { animationDelay: `${-k * 5}s`, animationDuration: `${18 + k * 3}s` })} data-c={k % 2} />)}
+    </>
+  );
+  // Sweden: no water motion; the aurora drifts and folds like ribbons.
+  if (scene.id === "sweden") return (
+    <ImageSpace>
+      <MaskedMotion src={scene.image} rects={[{ x1: 0, y1: 0, x2: 100, y2: 26 }]} test={isAurora} erode={0} grow={3}
+        wave={{ f: "0.004 0.012", f2: "0.006 0.016", scale: 22, dur: 16 }}>
+        {[0, 1, 2, 3].map((k) => <span key={k} className="peluche-ribbon" data-c={k % 2} style={{ left: `${-10 + k * 27}%`, animationDelay: `${-k * 3.7}s, ${-k * 1.9}s, ${-k * 2.3}s` }} />)}
+      </MaskedMotion>
+    </ImageSpace>
+  );
+  // Seoul: Wonho on the middle billboard, cap to belt, with a blurred copy filling the sides.
+  if (scene.id === "seoul") return (
+    <ImageSpace>
+      <div className="absolute overflow-hidden bg-black" style={{ left: "34.1%", top: "3.6%", width: "26.3%", height: "26.2%" }}>
+        <img src={wonho} alt="" className="pixelated absolute inset-0 size-full scale-125 object-cover opacity-50 blur-[3px]" draggable={false} />
+        <img src={wonho} alt="" className="pixelated absolute top-0 left-1/2 h-[139%] w-auto max-w-none -translate-x-1/2" draggable={false} />
+        <span className="peluche-bb" style={{ inset: 0, ["--c" as string]: "rgb(255 190 170)" }} />
+      </div>
+    </ImageSpace>
+  );
+  // Shibuya: billboards glow and shine; the middle screen is redrawn without window panes.
+  if (scene.id === "shibuya") return (
+    <ImageSpace>
+      <CleanPatch src={scene.image} px={SHIBUYA_SCREEN} />
+      <Billboards src={scene.image} rects={SHIBUYA_BILLBOARDS} />
+    </ImageSpace>
+  );
   const blue = scene.id === "yacht";
   return (<>
     {zs.flatMap((z, i) => Array.from({ length: blue ? 14 : 8 }, (_, k) => {
