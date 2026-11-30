@@ -21,10 +21,11 @@ export function SiteHeader() {
         <InventoryMenu />
       </nav>
 
-      <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-        <div className="sm:hidden">
-          <InventoryMenu align="right" />
-        </div>
+      <div className="flex flex-1 justify-center sm:hidden">
+        <InventoryMenu />
+      </div>
+
+      <div className="flex shrink-0 items-center">
         <ThemeToggle />
       </div>
     </header>
