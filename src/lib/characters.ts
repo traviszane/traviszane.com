@@ -325,7 +325,7 @@ export const characters: Record<CharacterId, Character> = {
         goal: "Write a book with the goal of making something fun, an experiment in form triggered by a TikTok spiral about what \"good writing\" actually is.",
         outcome: "Named \"#1 New Release in LGBTQ+ Poetry.\" 5-star ratings across countries.",
         details: {
-          role: "Author, Designer, Publisher",
+          role: "Author, Designer & Publisher",
           timeframe: "2024 – 2025",
           situation:
             "Write a book with the goal of making something fun, an experiment in form triggered by a TikTok spiral about what \"good writing\" actually is.",
