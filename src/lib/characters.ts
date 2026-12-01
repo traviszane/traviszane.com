@@ -114,6 +114,8 @@ import pelucheShanghai from "@/assets/peluche/scene-shanghai.jpg";
 import pelucheSF from "@/assets/peluche/scene-sf.jpg";
 import pelucheCdmx from "@/assets/peluche/scene-cdmx.jpg";
 import pelucheSweden from "@/assets/peluche/scene-sweden.jpg";
+// Marketing OS Kit
+import kitHome from "@/assets/quests/marketing-os-kit/kit-home.jpg";
 import type { Embed } from "@/components/QuestEmbed";
 
 export type CharacterId = "writer" | "marketer" | "creator";
@@ -497,7 +499,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "eyes-on-ai",
         title: "Tracking the AI Sentiment Landscape",
-        meta: "Quest II — Narrative & Sentiment Intelligence",
+        meta: "Quest II — Brand & Narrative",
         description: "Multi-source conversation tracking across Hacker News, Bluesky, and GDELT with deterministic sampling, framing labels, and a hard 200-request daily Gemini cap.",
         tags: ["Marketing Engineering", "Narrative Intelligence", "Data Pipelines", "MCP"],
         goal: "Track how conversations, launches, hype/slop signals, sentiment, and narrative framing shift across key AI topics and sources while enforcing strict daily API limits and honest methodology.",
@@ -521,9 +523,48 @@ export const characters: Record<CharacterId, Character> = {
         ctas: [{ label: "View Eyes on AI", href: "https://eyesonai.traviszane.com/" }],
       },
       {
+        slug: "marketing-os-kit",
+        title: "Open-Source Marketing OS Kit for Startups",
+        meta: "Quest III — Marketing Engineering",
+        description: "A zero-email-gate web configurator and open-source marketing system that assembles a tailored Marketing OS in 30 seconds—shipping both a 10-minute No-Code Kit and a Git-native Builder Kit from one Markdown source of truth.",
+        tags: ["Marketing Engineering", "Open Source", "AEO", "AI Workflows"],
+        goal: "Give small business owners and early-stage founders a marketing system they actually use—positioning foundations, strict voice rules, and repeatable distribution—with a first win in 15 minutes, whether they write code or not.",
+        outcome: "Live at kit.traviszane.com: answer 4 questions and the browser builds a custom .zip and personalized START_HERE.md in 30 seconds, with zero server calls and no email wall.",
+        details: {
+          client: "Public",
+          role: "Creator & Marketing Engineer",
+          timeframe: "2026",
+          situation:
+            "Small business owners and early-stage founders usually fall into one of two traps: buying bloated SaaS stacks they never configure, or generating generic \"AI slop\" because they lack positioning foundations, strict voice constraints, and repeatable distribution workflows. Non-technical business owners and technical startup founders also need completely different setups.",
+          situationNote:
+            "Built from workflow discovery across five buyer archetypes—local service studios, seed-stage startup founders, devtool builders, solo consultants, and boutique brands—to remove setup friction and focus on a 15-minute first win.",
+          approach:
+            "Treated the kit like a product with one source of truth. Modular Markdown templates, CSV content calendars, and deterministic Python scripts live in /content/ and compile into two kits without duplicating copy: a 10-minute No-Code Kit and a Git-native Builder Kit. The configurator runs entirely in the browser, and the split is deliberate—deterministic code handles the plumbing, while strict voice rules and human approval gates protect the taste.",
+          workItems: [
+            "Ran workflow discovery across five buyer archetypes (local service studios, seed-stage startup founders, devtool builders, solo consultants, and boutique brands) to design for a 15-minute first win",
+            "Kept modular Markdown templates, CSV content calendars, and deterministic Python scripts in /content/ as a single source of truth that compiles into a No-Code Kit and a Builder Kit without duplicated copy",
+            "Built a client-side configurator with Astro, Tailwind CSS, and JSZip: visitors answer 4 questions (business type, technical setup, primary AI tool, #1 bottleneck) and the browser assembles a custom .zip and personalized START_HERE.md with zero server calls, no tracking bloat, and no email wall",
+            "Split plumbing from taste: deterministic code handles feed collection, keyword scoring, and file bundling, while anti-slop voice rules and human-in-the-loop approval gates make sure a person reviews every word before anything goes live",
+            "Designed it as a flagship marketing-engineering system covering end-to-end product marketing, AEO infrastructure, and AI workflow design, with a low-friction note inside the kit for teams that want a custom version wired into their stack",
+          ],
+          sections: [
+            { heading: "1. Brand Foundation", body: "Positioning worksheet, brand voice guide, and an anti-slop Voice Enforcer skill adapted for Claude Projects, Custom GPTs, or Gemini Gems." },
+            { heading: "2. Get Found (Local & AEO)", body: "Google Business Profile checklist, review-request scripts, and AI-answer-ready article and FAQ templates." },
+            { heading: "3. Content Engine", body: "Weekly content calendar, an idea-to-draft skill, and a 1-to-5 channel-native content repurposer." },
+            { heading: "4. Launch Kit (Startups)", body: "Launch narrative worksheet and a 4-part announcement rewrite skill that turns raw changelogs into plain-English launch copy." },
+            { heading: "5. Customers & Proof", body: "Testimonial collection prompts and a lightweight newsletter template (under 250 words)." },
+            { heading: "6. Trend Radar (Builder Kit)", body: "Python RSS collector, keyword classifier, and a scheduled GitHub Action that builds a weekly digest for human review." },
+            { heading: "7. Guardrails", body: "A one-page AI use policy and a pre-publish human approval checklist." },
+          ],
+          metrics: [{ label: "Modules", value: "7" }, { label: "Buyer archetypes researched", value: "5" }, { label: "Server calls to build your kit", value: "0" }],
+          gallery: [{ src: kitHome, alt: "Marketing OS Kit homepage: A Marketing OS you'll actually use" }],
+        },
+        ctas: [{ label: "Build Your Kit", href: "https://kit.traviszane.com/" }],
+      },
+      {
         slug: "marketing-engineering",
         title: "Redefining “Marketing” with Autonomous GTM Pipelines",
-        meta: "Quest III — Marketing Engineering",
+        meta: "Quest IV — Marketing Engineering",
         description: "Building enterprise Growth OS infrastructure for major tech clients.",
         tags: ["Marketing Engineering", "Systems Architecture", "Product Marketing", "Content"],
         goal: "Transition three high-growth B2B tech companies away from disjointed \"random acts of content\" and into a continuous delivery pipeline for revenue.",
@@ -560,7 +601,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "deepprove-gtm",
         title: "AI Product \"DeepProve\"",
-        meta: "Quest IV — Product Launch",
+        meta: "Quest V — Product Launch",
         description: "Making verifiable AI playable and impossible to ignore.",
         tags: ["GTM", "Campaign", "Content", "Product Marketing"],
         goal: "Make zero-knowledge machine learning legible (and exciting) to developers and mainstream audiences, without alienating either.",
@@ -612,7 +653,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "la-token-launch",
         title: "Zero to $500M+ with $LA",
-        meta: "Quest V — Product Launch",
+        meta: "Quest VI — Product Launch",
         description: "Took a token from initial concept to nine-figure valuation at launch.",
         tags: ["Product Marketing", "GTM", "PR", "Partnerships"],
         goal: "Achieve everything required to launch a new token at scale (narrative, community infrastructure, and distribution), and execute the launch from beginning to end.",
@@ -663,7 +704,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "oasis-rebrand",
         title: "Creating a New Category for AI Infrastructure",
-        meta: "Quest VI — Brand & Content",
+        meta: "Quest VII — Brand & Content",
         description: "767% social growth and ownership of a new category.",
         tags: ["Rebrand", "Positioning", "Product Marketing", "Social Growth"],
         goal: "Position the entire project around privacy-preserving AI, a genuinely differentiated category, before anyone else claimed it.",
@@ -717,7 +758,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "superlayer",
         title: "481% Growth Across Six Consumer Apps",
-        meta: "Quest VII — Social & Growth",
+        meta: "Quest VIII — Social & Growth",
         description: "481% growth across key products in six months. Built brand recognition for an ecosystem of mobile and web apps.",
         tags: ["Product Marketing", "GTM", "Content", "Community"],
         goal: "Establish credibility across a portfolio of consumer apps (Unite, Joyride, Hotline, Trophy, SuperChamps, Taki), each requiring brand recognition and GTM strategy in a different vertical.",
@@ -752,7 +793,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "lagrange-social",
         title: "Niche Dev Account to Crypto Thought Leader",
-        meta: "Quest VIII — Social & Growth",
+        meta: "Quest IX — Social & Growth",
         description: "340% YoY growth, establishing Lagrange as a leader in emerging tech.",
         tags: ["Social Strategy", "Content", "Community", "Brand"],
         goal: "Grow @lagrangedev from a niche developer account into a recognized, trusted voice in verifiable AI and zero-knowledge technology.",
@@ -795,7 +836,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "rally",
         title: "Fast Company’s “Top 5 Most Innovative”",
-        meta: "Quest IX — Brand & Content",
+        meta: "Quest X — Brand & Content",
         description: "Winning an audience of creators and consumers with bespoke social and PR strategy.",
         tags: ["PR", "Social Strategy", "Content", "Community"],
         goal: "Build a content and community presence that told the creator-token story clearly (and get it in front of the right people).",
@@ -842,7 +883,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "azuki-odyssey",
         title: "Bridging ZK Infrastructure with Mainstream NFTs",
-        meta: "Quest X — Experiential",
+        meta: "Quest XI — Experiential",
         description: "Made zero-knowledge technology accessible to mainstream crypto.",
         tags: ["Partnerships", "Product Marketing", "Campaign", "Consumer"],
         goal: "Make Lagrange's ZK Coprocessor tangible and beautiful for a mainstream NFT audience by partnering with the leading consumer brand in crypto.",
@@ -883,7 +924,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "colangelo-influencer",
         title: "The 15-Client Influencer Revenue Playbook",
-        meta: "Quest XI — Influencer Marketing",
+        meta: "Quest XII — Influencer Marketing",
         description: "Launched a program that won 15+ new clients, setting the standard for influencer marketing in the food and beverage industry.",
         tags: ["Partnerships", "Content", "Strategy", "Brand"],
         goal: "Lead a new influencer marketing program for a portfolio of premium alcohol and beverage brands, each with distinct audiences, aesthetics, and compliance requirements.",
@@ -925,7 +966,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "refinery29-unleashed",
         title: "650K+ Reach Film Release With Zero Ad Spend",
-        meta: "Quest XII — Creative Direction",
+        meta: "Quest XIII — Creative Direction",
         description: "654K reach. 8.92% engagement. Zero budget.",
         tags: ["Partnerships", "Content", "Strategy", "Brand"],
         goal: "Create genuine hype for a Refinery29 documentary launch with no marketing budget, using nothing but creative leverage and organic campaigns.",
