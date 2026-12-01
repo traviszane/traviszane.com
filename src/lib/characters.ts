@@ -1060,7 +1060,7 @@ export const characters: Record<CharacterId, Character> = {
         description: "A pixel-art playground where our stuffed animals travel through the places that matter to us, built as a gift for my partner's 40th birthday and our second anniversary.",
         tags: ["Creative Code", "WebGL", "Figma", "AI Characters", "Gift"],
         cardGoal: "Turn our family of stuffed animals into a tiny world we can visit together, for a 40th birthday and a second anniversary.",
-        goal: "Make something that only the two of us could have: our stuffed animals, in their own voices, wandering through the places we come from and the places we've been together—childhood parks to the city we're moving to.",
+        goal: "Make something that only the two of us could have: our stuffed animals, in their own voices, wandering through the places we come from and the places we've been together.",
         outcome: "Live at peluche.traviszane.com: 14 places, 8 plushies with their own voices, drag-and-drop play, motion made from the pictures themselves, and a chat that opens with a magic word.",
         details: {
           role: "Designer, Writer & Engineer",
@@ -1068,9 +1068,9 @@ export const characters: Record<CharacterId, Character> = {
           situation:
             "My partner and I have a family of stuffed animals that come everywhere with us. They have names, opinions, and (allegedly) very full social lives. For a 40th birthday and our second anniversary, I wanted to give them a place to live: a little world where they could travel through the places that are precious to us both, from the parks we grew up near to Mexico City, Kyoto, Seoul, and San Francisco, the next home.",
           situationNote:
-            "It started as a weekend experiment in code and Figma and turned into the most fun I've had building anything. Also the most time I've spent arguing with a seal's eyebrows.",
+            "It started as a weekend experiment in code and Figma and turned into the most fun I've had building anything. Also the most time I've spent editing a seal's fur.",
           approach:
-            "Treat every plushie like a character with a voice guide, and every place like a scene that should feel alive without becoming a video. I wrote each personality the way I'd brief a writer: Mr. Piggy (the tiger one) lies about being best friends with celebrities; Mr. Piggy (the crab one) thinks he is the prettiest, cutest, and smallest of them all; PenPen loves the color green and fish sticks above all else; Miffy slides down anything and shouts Look at me: Wiiiiiii!!; Davey is the oldest and wisest and won't stop talking about the clerb; Cloudy is everyone's emotional support seal; Big PenPen gives the biggest, squishiest hugs; and Capychu only knows how to say I pity the fool (oops). The scenes are pixel-art pictures, with motion pulled out of the pictures themselves—a small WebGL shader moves the real pixels of the water, surf, mist, and aurora—plus custom scripts for the little things: traffic cut out of the painting and driven down the road, birds hopping between jacaranda trees, bunnies on the lawn.",
+            "Treat every plushie like a character with a voice guide, and every place like a scene that should feel alive without becoming a video. I wrote each personality the way I'd brief a writer: Mr. Piggy (the tiger one) lies about being best friends with celebrities; Mr. Piggy (the crab one) thinks he is the prettiest, cutest, and smallest of them all; PenPen loves the color green and fish sticks above all else; Miffy slides down anything and shouts \"Look at me: Wiiiiiii!!\"; Davey is the oldest and wisest and won't stop talking about the clerb; Cloudy is everyone's emotional support seal; Big PenPen gives the biggest, squishiest hugs; and Capychu only knows how to say \"I pity the fool\" (oops). The scenes are pixel-art pictures, with motion pulled out of the pictures themselves—a small WebGL shader moves the real pixels of the water, surf, mist, and aurora—plus custom scripts for the little things: traffic cut out of the painting and driven down the road, birds hopping between jacaranda trees, bunnies on the lawn.",
           workItems: [
             "Wrote a voice guide for each of the 8 plushies (personality, greeting, hover lines, and reactions to water, hot tubs, slides, swings, tunnels, and the cold) and fed the same guide to the AI so chat replies stay in character",
             "Built a chat where visitors ask the plushies anything and every plushie answers in its own voice through Gemini, kept behind a magic word checked by the server so only the people I share it with can use it",
@@ -1081,9 +1081,9 @@ export const characters: Record<CharacterId, Character> = {
             "Scripted the small life of each place: traffic cut from the painting and driven down the road in Shanghai and Beijing, cyclists on San Francisco's park path, colorful birds hopping tree to tree in Parque México, bunnies in Davis, neon billboards in Shibuya and Seoul",
           ],
           metrics: [
-            { label: "Places", value: "14" },
+            { label: "Places that change with the time of day", value: "14" },
             { label: "Plushies, each with a voice guide", value: "8" },
-            { label: "Magic words required to chat", value: "1" },
+            { label: "Interactive modules (live chat, drag and drop, party mode)", value: "3" },
           ],
           gallery: [
             { src: pelucheShanghai, alt: "Peluche Playground: the Shanghai scene" },
