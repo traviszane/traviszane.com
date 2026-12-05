@@ -7,13 +7,16 @@ import { SceneBackdrop } from "@/components/SceneBackdrop";
 import { CharacterCard } from "@/components/CharacterCard";
 import { characterList, type CharacterId } from "@/lib/characters";
 import backdropUrl from "@/assets/scene-backdrop.jpg";
+import { pelucheHead } from "@/lib/peluche-head";
+import { NewsletterPopover } from "@/components/NewsletterPopover";
 
 export const Route = createFileRoute("/")({
   beforeLoad: async () => {
     const host = typeof window === "undefined" ? await getHost() : window.location.host;
     return { isPeluche: host.startsWith("peluche.") };
   },
-  head: () => ({
+  // peluche.traviszane.com is served by this route too, so it gets its own icon and share card
+  head: ({ match }) => (match.context.isPeluche ? pelucheHead() : {
     meta: [
       { title: "Choose your character. — Travis Zane" },
       {
@@ -91,13 +94,13 @@ function PortfolioHome() {
             <span className="text-primary anim-flicker">Hover to focus</span>
           </div>
           <nav className="flex gap-6">
-            <Link to="/newsletter" className="hover:text-foreground transition-colors">Newsletter</Link>
+            <NewsletterPopover className="uppercase hover:text-foreground data-[state=open]:text-foreground transition-colors" />
             <Link to="/prints" className="hover:text-foreground transition-colors">Prints</Link>
           </nav>
           <span>© 2026 Travis Zane</span>
         </footer>
         <footer className="relative z-20 mt-3 flex shrink-0 items-center justify-center border-t border-border bg-background/70 pt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground backdrop-blur-sm md:hidden gap-5">
-          <Link to="/newsletter" className="hover:text-foreground transition-colors">Newsletter</Link>
+          <NewsletterPopover className="uppercase hover:text-foreground data-[state=open]:text-foreground transition-colors" />
           <Link to="/prints" className="hover:text-foreground transition-colors">Prints</Link>
           <span>© 2026 Travis Zane</span>
         </footer>

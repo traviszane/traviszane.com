@@ -2,8 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SceneBackdrop } from "@/components/SceneBackdrop";
 
-// Sign-up posts straight to Substack (sleepoverxyz.substack.com, also at sleepover.life) and opens their confirmation in a new tab.
-const SUBSTACK = "https://sleepoverxyz.substack.com";
+// Shareable sign-up page; the footer on the home page opens the same form as a popup (NewsletterPopover).
+import { SUBSTACK } from "@/components/NewsletterPopover";
 const TITLE = "Sleepover Newsletter — Travis Zane";
 const DESC = "Sleepover, a newsletter by Travis Zane about how we connect in modern life: to ourselves, to each other, and to the places we live.";
 

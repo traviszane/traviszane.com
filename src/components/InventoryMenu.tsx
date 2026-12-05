@@ -37,7 +37,7 @@ export function InventoryMenu({ align = "left" }: { align?: "left" | "right" }) 
 
   const shown = open ? "visible opacity-100" : "invisible opacity-0";
   return (
-    <div ref={root} className="group relative">
+    <div ref={root} className="group relative flex">
       <button
         type="button"
         aria-haspopup="menu"
@@ -55,7 +55,7 @@ export function InventoryMenu({ align = "left" }: { align?: "left" | "right" }) 
           className="rounded-md border border-border bg-card/95 backdrop-blur-sm py-1 shadow-lg"
         >
           <p className="px-4 pt-1.5 pb-2 mb-1 border-b border-border font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground/70 whitespace-nowrap">
-            Live builds &amp; shipped domains
+            Independent builds
           </p>
           {external.map((e) => (
             <a
