@@ -58,3 +58,13 @@ export function useSceneLight(tz?: string): { light: Light; mode: TimeMode; setM
   const light = mode === "day" ? { night: 0, warm: 0 } : mode === "night" ? { night: 1, warm: 0 } : mode === "local" ? local : auto;
   return { light, mode, setMode, auto, local, now };
 }
+
+/** The light right now for a place, read straight from the clock and the saved mode (for use outside render,
+ *  e.g. to preload the night picture before switching places). */
+export function lightNow(tz?: string): Light {
+  let mode: TimeMode = "auto";
+  try { const m = localStorage.getItem(KEY); if (m === "day" || m === "night" || m === "local") mode = m; } catch { /* storage blocked */ }
+  if (mode === "day") return { night: 0, warm: 0 };
+  if (mode === "night") return { night: 1, warm: 0 };
+  return lightAt(hoursIn(new Date(), mode === "local" ? tz : undefined));
+}

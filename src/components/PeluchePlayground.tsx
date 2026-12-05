@@ -12,7 +12,7 @@ import { askPlushies, translatePlushLines, unlockPlushies } from "@/lib/peluche.
 import wonho from "@/assets/peluche/wonho-billboard.png";
 import { PixelMotion } from "./peluche-gl";
 import { GoldenHour } from "./peluche-night";
-import { useSceneLight, clockText, type TimeMode } from "@/lib/peluche-time";
+import { useSceneLight, clockText, lightNow, type TimeMode } from "@/lib/peluche-time";
 import { StageSelect } from "./peluche-stage-select";
 import { SceneFx } from "./peluche-scene-fx";
 import { RoadTripCar, RoadTripScroll, seatOf, CAR_SCALE } from "./peluche-roadtrip";
@@ -123,7 +123,7 @@ const DANCE_MOVE: Partial<Record<PlushId, number>> = { miffy: 1, "crab-piggy": 1
 const NEXT_TIME: Record<TimeMode, TimeMode> = { auto: "local", local: "day", day: "night", night: "auto" };
 const SHIBUYA_SCREEN = { x: 810, y: 44, w: 192, h: 84 };
 
-function WaterFx({ scene, tex, night, swingsBusy = [] }: { scene: (typeof scenes)[number]; tex: string; night: number; swingsBusy?: boolean[] }) {
+function WaterFx({ scene, tex, night, altNight = night, swingsBusy = [] }: { scene: (typeof scenes)[number]; tex: string; night: number; altNight?: number; swingsBusy?: boolean[] }) {
   const zs = scene.zones.filter((z) => z.kind === "water" || z.kind === "tub");
   const at = (x: number, y: number, extra: CSSProperties = {}): CSSProperties => ({ left: `${x}%`, top: `${y}%`, ...extra });
   const d = (k: number, step = 0.7) => ({ animationDelay: `${-k * step}s` });
@@ -152,7 +152,7 @@ function WaterFx({ scene, tex, night, swingsBusy = [] }: { scene: (typeof scenes
   // Davis: three little bunnies hop around on the grass.
   if (scene.id === "playground") return (
     <ImageSpace>
-      <Swings src={scene.image} nightSrc={scene.alt?.night} night={night} busy={swingsBusy} swings={[
+      <Swings src={scene.image} nightSrc={scene.alt?.night} night={altNight} busy={swingsBusy} swings={[
         { pivot: [13.3, 59.1], chains: [11.6, 15.0], seatY: 75.2, seat: "#d8423a", seatDark: "#7a1f1a" },
         { pivot: [20.95, 59.1], chains: [19.2, 22.7], seatY: 75.2, seat: "#3f7fd6", seatDark: "#1d3f78" },
       ]} />
@@ -332,7 +332,11 @@ export function PeluchePlayground() {
   const light = NO_DAYLIGHT.has(scene.id) ? { night: 0, warm: 0 } : clock;
   // each scene's other-time picture fades in with the clock (night version for day scenes, day for night ones)
   const altAmount = (sc: Scene) => (sc.alt?.night ? clock.night : sc.alt?.day ? 1 - clock.night : 0);
-  const shownPic = altAmount(scene) > 0.5 ? (scene.alt?.night ?? scene.alt?.day ?? scene.image) : scene.image;
+  // a picture only fades in once it is fully decoded (otherwise it paints in blocks while it loads)
+  const [decoded, setDecoded] = useState<ReadonlySet<string>>(() => new Set());
+  const markDecoded = useCallback((src: string) => setDecoded((d) => (d.has(src) ? d : new Set(d).add(src))), []);
+  const altShown = (sc: Scene) => { const a = sc.alt?.night ?? sc.alt?.day; return a && decoded.has(a) ? altAmount(sc) : 0; };
+  const shownPic = altShown(scene) > 0.5 ? (scene.alt?.night ?? scene.alt?.day ?? scene.image) : scene.image;
   // house music + dancing
   const music = useRef<HouseMusic | null>(null);
   const [dancing, setDancing] = useState(false);
@@ -498,7 +502,28 @@ export function PeluchePlayground() {
     return () => clearInterval(t);
   }, [speak]);
 
+  const switching = useRef(0);
+  // a "Traveling to…" note while a place's pictures load (only if it takes more than a moment)
+  const [traveling, setTraveling] = useState<Scene | null>(null);
   const changeScene = (i: number) => {
+    const s = scenes[i]!;
+    // at night (or dawn/dusk) decode the place's other-time picture first, so it shows up whole instead of
+    // flashing the daytime picture and then painting the night one in blocks
+    // (and always wait for the place's own picture, so it never paints in from the top on a slow connection)
+    const alt = s.alt?.night ?? s.alt?.day;
+    const l = lightNow(s.tz);
+    const needAlt = !!alt && (s.alt?.night ? l.night : 1 - l.night) > 0 && !decoded.has(alt);
+    const my = ++switching.current;
+    if (s.id === scene.id || (decoded.has(s.image) && !needAlt)) { showScene(i); return; }
+    const pre = (src: string) => { const im = new Image(); im.src = src; return im.decode().then(() => markDecoded(src), () => {}); };
+    const cap = (p: Promise<unknown>, ms: number) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
+    const base = decoded.has(s.image) ? Promise.resolve() : pre(s.image);
+    // the night picture gets a head start; if it's still loading after that it fades in (whole) when ready
+    const note = setTimeout(() => { if (my === switching.current) setTraveling(s); }, 350);
+    Promise.all([cap(base, 8000), needAlt ? cap(pre(alt!), 2500) : null])
+      .then(() => { clearTimeout(note); if (my === switching.current) { setTraveling(null); showScene(i); } });
+  };
+  const showScene = (i: number) => {
     const s = scenes[i]!;
     if (s.id !== scene.id) setPrevId(scene.id);
     setSceneIdx(i);
@@ -624,20 +649,25 @@ export function PeluchePlayground() {
       </div>
 
       <div ref={stage} data-night={light.night > 0.5 || undefined} style={{ ["--beat" as string]: `${60 / bpmOf(genre)}s` }} onPointerMove={wake} onPointerDown={wake} className="group @container relative mx-auto mt-2 aspect-[4/3] w-full sm:aspect-[16/10] max-w-6xl touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
-        {scenes.filter((sc) => sc.id === scene.id || sc.id === prevId).map((sc) => (
-          <img key={sc.id} src={sc.image} alt={sc.id === scene.id ? sc.label : ""} aria-hidden={sc.id !== scene.id} className="pixelated absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out" style={{ opacity: sc.id === scene.id ? 1 : 0 }} draggable={false} />
-        ))}
-        {scenes.map((sc) => {
+        {traveling && (
+          <div aria-live="polite" className="peluche-fadein pointer-events-none absolute left-1/2 top-1/2 z-[500] -translate-x-1/2 -translate-y-1/2 border-2 border-white/80 bg-neutral-950/85 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-white sm:text-xs">
+            ✈️ {lang === "es" ? "Viajando a" : "Traveling to"} {traveling.section === "new" && !revealed.has(traveling.id) ? "???" : t(traveling.label).split(",").pop()!.trim()}…
+          </div>
+        )}
+        {/* each place's day picture with its night picture over it, faded together when you switch places */}
+        {scenes.filter((sc) => sc.id === scene.id || sc.id === prevId).map((sc) => {
           const alt = sc.alt?.night ?? sc.alt?.day;
-          if (!alt) return null;
-          const on = sc.id === scene.id ? altAmount(sc) : 0;
-          // only load the other picture for the scene on screen
-          return sc.id === scene.id || on > 0 ? (
-            <img key={sc.id + "-alt"} src={alt} alt="" aria-hidden className="pixelated absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out" style={{ opacity: on }} draggable={false} />
-          ) : null;
+          const mark = (el: HTMLImageElement | null, src: string) => { if (!decoded.has(src) && el?.complete && el.naturalWidth) el.decode().then(() => markDecoded(src), () => {}); };
+          return (
+            <div key={sc.id} className="absolute inset-0 transition-opacity duration-700 ease-out" style={{ opacity: sc.id === scene.id ? 1 : 0 }}>
+              <img src={sc.image} alt={sc.id === scene.id ? sc.label : ""} aria-hidden={sc.id !== scene.id} ref={(el) => mark(el, sc.image)} onLoad={(e) => mark(e.currentTarget, sc.image)} className="pixelated absolute inset-0 h-full w-full object-cover" draggable={false} />
+              {alt && <img src={alt} alt="" aria-hidden ref={(el) => mark(el, alt)} onLoad={(e) => mark(e.currentTarget, alt)}
+                className="pixelated absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out" style={{ opacity: altShown(sc) }} draggable={false} />}
+            </div>
+          );
         })}
         <div aria-hidden key={scene.id} className="peluche-ambient peluche-fadein pointer-events-none absolute inset-0 overflow-hidden">
-          <WaterFx scene={scene} tex={shownPic} night={clock.night} swingsBusy={scene.zones.filter((z) => z.kind === "swing").map((z) => z.kind === "swing" && pos.some((q) => q.mode === "swing" && Math.abs(q.x - z.seat.x) < 0.5))} />
+          <WaterFx scene={scene} tex={shownPic} night={clock.night} altNight={altShown(scene)} swingsBusy={scene.zones.filter((z) => z.kind === "swing").map((z) => z.kind === "swing" && pos.some((q) => q.mode === "swing" && Math.abs(q.x - z.seat.x) < 0.5))} />
           {(clock.night > 0.5 && scene.ambientNight ? scene.ambientNight : scene.ambient).map((kind) => kind === "candles" ? (scene.candles ?? JUAREZ_LAMPS).map(([x, y], k) => (
               <span key={kind + k} className="peluche-candle" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-k * 0.37}s` }} />
             )) : kind === "patrons" ? JUAREZ_PATRONS.map(([x, y], k) => (
