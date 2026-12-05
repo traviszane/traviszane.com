@@ -30,7 +30,7 @@ const KIND = { ripple: 0, flow: 1, surf: 2, sparkle: 3, sway: 4 } as const;
 const VERT = `attribute vec2 a; varying vec2 uv; void main(){ uv = vec2(a.x*0.5+0.5, 0.5-a.y*0.5); gl_Position = vec4(a,0.,1.); }`;
 const FRAG = `precision mediump float;
 varying vec2 uv;
-uniform sampler2D img; uniform sampler2D msk; uniform sampler2D edg; uniform float t;
+uniform sampler2D img; uniform sampler2D msk; uniform sampler2D edg; uniform float t; uniform float dbg;
 uniform vec4 P[4]; // amount, speed, freq, kind
 uniform vec2 D[4];
 vec3 tx(vec2 p){ return texture2D(img, clamp(p, 0.001, 0.999)).rgb; }
@@ -94,6 +94,7 @@ void main(){
   for (int i = 0; i < 4; i++) {
     if (ms[i] > 0.01) { c = mix(c, layer(P[i], D[i], uv), ms[i]); a = max(a, ms[i]); }
   }
+  if (dbg > 0.5 && a > 0.01) { c = mix(c, vec3(1., 0., 0.), 0.6); }
   gl_FragColor = vec4(c*a, a);
 }`;
 
@@ -200,6 +201,8 @@ export function PixelMotion({ src, tex, layers }: { src: string; tex?: string; l
     gl.uniform1i(gl.getUniformLocation(prog, "msk"), 1);
     gl.uniform1i(gl.getUniformLocation(prog, "edg"), 2);
     const tLoc = gl.getUniformLocation(prog, "t");
+    // ?masks in the URL tints every moving area red (for checking that motion stays where it belongs)
+    gl.uniform1f(gl.getUniformLocation(prog, "dbg"), /[?&]masks\b/.test(window.location.search) ? 1 : 0);
 
     const img = new Image();
     img.src = tex ?? src;

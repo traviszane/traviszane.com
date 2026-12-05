@@ -1,148 +1,120 @@
-// A little original house loop made live with the Web Audio API (no audio files, no licensing):
-// four-on-the-floor kick, claps on 2 & 4, shuffled hats with open hats on the off-beats,
-// a syncopated bassline and jazzy chord stabs over Am7 – Dm7 – Fmaj7 – Em7.
-export const BPM = 122;
-export const BEAT = 60 / BPM; // seconds per beat
+// Party music: one short instrumental loop per style (src/assets/peluche/music/<genre>.m4a, made with an AI
+// music tool, cut on the beat so it loops seamlessly). Every place picks a style (see Scene.music).
+// Loops load only when the party starts and play gaplessly through Web Audio.
+export type Genre =
+  | "house" | "jpop" | "koto" | "kpop" | "funk" | "bossa" | "samba" | "tango" | "mariachi" | "cumbia"
+  | "reggaeton" | "hawaiian" | "jazz" | "techno" | "italo" | "guzheng" | "nordic" | "yacht" | "calypso"
+  | "tropical" | "norteno" | "vpop" | "ryukyu";
 
-const STEP = BEAT / 4; // 16th note
-const midi = (n: number) => 440 * 2 ** ((n - 69) / 12);
+const FILES = import.meta.glob("../assets/peluche/music/*.m4a", { eager: true, import: "default" }) as Record<string, string>;
+const fileOf = (g: Genre) => FILES[`../assets/peluche/music/${g}.m4a`] ?? FILES["../assets/peluche/music/house.m4a"];
 
-const CHORDS = [
-  [57, 60, 64, 67], // Am7
-  [60, 62, 65, 69], // Dm7
-  [60, 64, 65, 69], // Fmaj7
-  [59, 62, 64, 67], // Em7
-];
-const ROOTS = [33, 38, 41, 40]; // A1 D2 F2 E2
-// bass: [step, semitones above the root]
-const BASS: [number, number][] = [[0, 0], [3, 12], [6, 0], [8, 0], [10, 7], [11, 12], [14, 10]];
-const STABS = [3, 6, 10, 14];
+/** Each loop's tempo (measured from the recording; the loop starts on a beat) and the dance moves the
+ *  plushies use for it: 1 bounce · 2 sway · 3 groove · 4 shuffle. */
+const STYLES: Record<Genre, { bpm: number; dance: number[] }> = {
+  house: { bpm: 119.76, dance: [1, 2, 3, 4] },
+  jpop: { bpm: 139.7, dance: [1, 1, 4, 3] },
+  koto: { bpm: 83.8, dance: [2, 2, 3] },
+  kpop: { bpm: 127.66, dance: [4, 1, 4, 3] },
+  funk: { bpm: 129.73, dance: [1, 3, 1, 4] },
+  bossa: { bpm: 121.7, dance: [2, 3, 2] },
+  samba: { bpm: 104.8, dance: [1, 4, 1] },
+  tango: { bpm: 119.76, dance: [2, 2, 3] },
+  mariachi: { bpm: 120, dance: [2, 1, 3] },
+  cumbia: { bpm: 99.75, dance: [3, 2, 1] },
+  reggaeton: { bpm: 91.81, dance: [3, 3, 4, 2] },
+  hawaiian: { bpm: 119.76, dance: [2, 2, 3] },
+  jazz: { bpm: 129.73, dance: [2, 3, 2, 4] },
+  techno: { bpm: 135.75, dance: [4, 4, 1] },
+  italo: { bpm: 119.76, dance: [1, 3, 2] },
+  guzheng: { bpm: 103.81, dance: [2, 3, 1] },
+  nordic: { bpm: 109.79, dance: [2, 2, 1] },
+  yacht: { bpm: 102.92, dance: [2, 3, 3] },
+  calypso: { bpm: 109.69, dance: [1, 2, 3] },
+  tropical: { bpm: 109.79, dance: [2, 1, 3] },
+  norteno: { bpm: 125, dance: [1, 4, 1] },
+  vpop: { bpm: 119.76, dance: [1, 3, 4] },
+  ryukyu: { bpm: 101.78, dance: [2, 1, 2] },
+};
+
+export const DEFAULT_BPM = STYLES.house.bpm;
+export const bpmOf = (g: Genre) => STYLES[g].bpm;
+export const danceOf = (g: Genre) => STYLES[g].dance;
 
 export class HouseMusic {
   private ctx: AudioContext | null = null;
   private out: GainNode | null = null;
-  private noise: AudioBuffer | null = null;
-  private timer: ReturnType<typeof setInterval> | undefined;
-  private step = 0;
-  private next = 0;
-  /** AudioContext time of the first downbeat (for syncing animations). */
-  startedAt = 0;
+  private cur: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
+  private buffers = new Map<Genre, Promise<AudioBuffer>>();
+  private token = 0;
+  genre: Genre = "house";
 
   get playing() { return !!this.ctx; }
 
-  /** Starts the loop; resolves with the delay (seconds) until the first beat. */
-  async start(): Promise<number> {
-    if (this.ctx) return 0;
-    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new Ctx();
+  private load(g: Genre) {
+    let b = this.buffers.get(g);
+    if (!b) {
+      const ctx = this.ctx!;
+      b = fetch(fileOf(g)!).then((r) => r.arrayBuffer()).then((a) => ctx.decodeAudioData(a));
+      b.catch(() => this.buffers.delete(g));
+      this.buffers.set(g, b);
+    }
+    return b;
+  }
+
+  /** Starts (or switches to) a style's loop; resolves with the delay (seconds) until its first beat.
+   *  Every change fades: the first loop fades in, a new place crossfades, and stop() fades out, so nothing clicks. */
+  async start(genre: Genre = "house"): Promise<number> {
+    this.genre = genre;
+    const my = ++this.token;
+    if (!this.ctx) {
+      // created inside the click so the browser lets it play
+      const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      this.ctx = new Ctx();
+      this.out = this.ctx.createGain();
+      this.out.connect(this.ctx.destination);
+    }
+    const ctx = this.ctx;
     await ctx.resume();
-    this.ctx = ctx;
-    const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -14; comp.ratio.value = 4;
-    const out = ctx.createGain();
-    out.gain.value = 0.55;
-    out.connect(comp).connect(ctx.destination);
-    this.out = out;
-    const len = ctx.sampleRate;
-    this.noise = ctx.createBuffer(1, len, ctx.sampleRate);
-    const d = this.noise.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    const lead = 0.12;
-    this.step = 0;
-    this.next = this.startedAt = ctx.currentTime + lead;
-    this.timer = setInterval(() => this.schedule(), 25);
-    this.schedule();
-    return lead;
+    let buf: AudioBuffer;
+    try { buf = await this.load(genre); } catch { return 0; }
+    if (my !== this.token || this.ctx !== ctx) return 0; // stopped or switched while loading
+    const at = ctx.currentTime + 0.05;
+    const old = this.cur;
+    const fade = old ? XFADE : FADE_IN;
+    if (old) {
+      fadeTo(old.gain, 0, ctx.currentTime, XFADE);
+      old.src.stop(ctx.currentTime + XFADE + 0.1);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    fadeTo(gain, VOLUME, at, fade);
+    src.connect(gain).connect(this.out!);
+    src.start(at);
+    this.cur = { src, gain };
+    return at - ctx.currentTime;
   }
 
   stop() {
-    clearInterval(this.timer);
-    const ctx = this.ctx;
-    this.ctx = null;
-    if (ctx && this.out) {
-      this.out.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
-      setTimeout(() => ctx.close().catch(() => {}), 300);
+    this.token++;
+    const ctx = this.ctx, out = this.out;
+    this.ctx = null; this.out = null; this.cur = null;
+    this.buffers.clear();
+    if (ctx && out) {
+      fadeTo(out, 0, ctx.currentTime, FADE_OUT);
+      setTimeout(() => ctx.close().catch(() => {}), (FADE_OUT + 0.2) * 1000);
     }
   }
+}
 
-  private schedule() {
-    const ctx = this.ctx;
-    if (!ctx) return;
-    while (this.next < ctx.currentTime + 0.15) {
-      this.play(this.step % 64, this.next);
-      // a touch of swing on the off 16ths
-      this.next += STEP * (this.step % 2 === 0 ? 1.08 : 0.92);
-      this.step++;
-    }
-  }
+const VOLUME = 0.9, FADE_IN = 0.6, XFADE = 1.2, FADE_OUT = 0.8;
 
-  private play(s: number, t: number) {
-    const bar = Math.floor(s / 16), i = s % 16;
-    if (i % 4 === 0) this.kick(t);
-    if (i === 4 || i === 12) this.clap(t);
-    this.hat(t, i % 4 === 2 ? 0.16 : 0.07, i % 4 === 2 ? 0.22 : 0.035);
-    for (const [st, semi] of BASS) if (st === i) this.bass(midi(ROOTS[bar]! + semi), t);
-    if (STABS.includes(i) && !(bar === 3 && i === 14)) this.stab(CHORDS[bar]!, t);
-  }
-
-  private env(t: number, peak: number, decay: number) {
-    const g = this.ctx!.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
-    g.connect(this.out!);
-    return g;
-  }
-
-  private kick(t: number) {
-    const o = this.ctx!.createOscillator();
-    o.frequency.setValueAtTime(150, t);
-    o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
-    o.connect(this.env(t, 1, 0.35));
-    o.start(t); o.stop(t + 0.4);
-  }
-
-  private noiseHit(t: number, type: BiquadFilterType, freq: number, peak: number, decay: number) {
-    const src = this.ctx!.createBufferSource();
-    src.buffer = this.noise;
-    const f = this.ctx!.createBiquadFilter();
-    f.type = type; f.frequency.value = freq;
-    src.connect(f).connect(this.env(t, peak, decay));
-    src.start(t, Math.random() * 0.5); src.stop(t + decay + 0.05);
-  }
-
-  private clap(t: number) {
-    for (const dt of [0, 0.012, 0.024]) this.noiseHit(t + dt, "bandpass", 1600, 0.45, 0.16);
-  }
-
-  private hat(t: number, peak: number, decay: number) {
-    this.noiseHit(t, "highpass", 8000, peak, decay);
-  }
-
-  private bass(freq: number, t: number) {
-    const ctx = this.ctx!;
-    const o = ctx.createOscillator();
-    o.type = "sawtooth"; o.frequency.value = freq;
-    const f = ctx.createBiquadFilter();
-    f.type = "lowpass"; f.Q.value = 7;
-    f.frequency.setValueAtTime(900, t);
-    f.frequency.exponentialRampToValueAtTime(160, t + 0.2);
-    o.connect(f).connect(this.env(t, 0.32, 0.24));
-    o.start(t); o.stop(t + 0.3);
-  }
-
-  private stab(notes: number[], t: number) {
-    const ctx = this.ctx!;
-    const f = ctx.createBiquadFilter();
-    f.type = "lowpass"; f.Q.value = 2;
-    f.frequency.setValueAtTime(2600, t);
-    f.frequency.exponentialRampToValueAtTime(700, t + 0.22);
-    f.connect(this.env(t, 0.11, 0.26));
-    for (const n of notes)
-      for (const det of [-7, 7]) {
-        const o = ctx.createOscillator();
-        o.type = "sawtooth"; o.frequency.value = midi(n); o.detune.value = det;
-        o.connect(f); o.start(t); o.stop(t + 0.3);
-      }
-  }
+/** Smooth fade of a gain from wherever it is now to `to`, starting at `t` (safe to call again mid-fade). */
+function fadeTo(g: GainNode, to: number, t: number, secs: number) {
+  const p = g.gain;
+  p.cancelScheduledValues(t);
+  p.setValueAtTime(p.value, t);
+  p.linearRampToValueAtTime(to, t + secs);
 }

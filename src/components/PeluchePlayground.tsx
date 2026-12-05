@@ -1,23 +1,27 @@
 import type { CSSProperties } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { Lock, MessageSquare, MessageSquareOff, Moon, Music, Sun, SunMoon, X } from "lucide-react";
+import { Clock, Globe, Lock, MessageSquare, MessageSquareOff, Moon, Music, Sun, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { plushies, loveLines, reactionLines, danceLines, type PlushId } from "@/lib/peluche";
-import { scenes, zoneAt, isFavorite, type Scene } from "@/lib/peluche-scenes";
+import { scenes, zoneAt, isFavorite, flagOf, type Scene } from "@/lib/peluche-scenes";
+import { placeLines } from "@/lib/peluche-place-lines";
 import { PELUCHE_ES } from "@/lib/peluche-es";
 import { loadTerrain, terrainAt, landBelow, type TerrainMap } from "@/lib/peluche-terrain";
 import { askPlushies, translatePlushLines, unlockPlushies } from "@/lib/peluche.functions";
 import wonho from "@/assets/peluche/wonho-billboard.png";
 import { PixelMotion } from "./peluche-gl";
 import { GoldenHour } from "./peluche-night";
-import { useSceneLight, type TimeMode } from "@/lib/peluche-time";
-import { BEAT, HouseMusic } from "@/lib/peluche-music";
-import { Birds, Bunnies, Riders, RoadTraffic } from "./peluche-critters";
+import { useSceneLight, clockText, type TimeMode } from "@/lib/peluche-time";
+import { StageSelect } from "./peluche-stage-select";
+import { SceneFx } from "./peluche-scene-fx";
+import { RoadTripCar, RoadTripScroll, seatOf, CAR_SCALE } from "./peluche-roadtrip";
+import { HouseMusic, bpmOf, danceOf } from "@/lib/peluche-music";
+import { Birds, Bunnies, Riders, Swings, Traffic, CARS, TWO_WHEELERS, swingDelay } from "./peluche-critters";
 import { Billboards, CleanPatch, ImageSpace, MaskedMotion, isBlueWater, isAurora, isFoam, isMist, isNightWater, isOcean, isTealWater } from "./peluche-fx";
 
 type Mode = "idle" | "drag" | "slide" | "tunnel" | "water" | "tub" | "swing" | "rest" | "perch" | "fall";
-type P = { x: number; y: number; flip: boolean; mode: Mode; wetUntil: number; splash: number; hearts: number };
+type P = { x: number; y: number; flip: boolean; mode: Mode; wetUntil: number; splash: number; hearts: number; k?: number };
 type Say = { text: string; until: number; at: number };
 type Log = { id: PlushId; text: string; at: number; muted: boolean };
 const MIN_SHOW = 4000; // a line stays at least this long before another can replace it
@@ -26,9 +30,12 @@ const PASS_KEY = "peluche-pass";
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)]!;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+const nearest = (path: [number, number][], x: number, y: number) => path.reduce((b, [px, py], k) => (Math.hypot(px - x, py - y) < Math.hypot(path[b]![0] - x, path[b]![1] - y) ? k : b), 0);
+const FLOATIE = ["#ff5fa2", "#ffd23f", "#3fd0ff", "#7be36b", "#ff8a3d", "#b58cff", "#ff5f5f", "#4fe0c0"];
 
 function homes(s: Scene): P[] {
   const { x1, x2, y1, y2 } = s.walk;
+  if (s.car) { const c = s.car; let k = 0; return plushies.map((p) => { const front = p.id === "penguin" || p.id === "tiger-piggy"; const { x, y } = seatOf(c, p.id, front ? 0 : k++); return { x, y, flip: false, mode: "tub" as Mode, wetUntil: 0, splash: 0, hearts: 0 }; }); }
   if (s.soakSpots) return plushies.map((_, i) => {
     const sp = s.soakSpots![i % s.soakSpots!.length]!;
     return { x: sp.x, y: sp.y, flip: i % 2 === 1, mode: "tub" as Mode, wetUntil: 0, splash: 0, hearts: 0 };
@@ -72,8 +79,9 @@ const SEOUL_BILLBOARDS = [
 // San Francisco park path: centre of each lane (feet position, % of the picture), traced from the image.
 const SF_LANE_NEAR: [number, number][] = [[10, 64.8], [15, 63.6], [20, 62.4], [25, 61.4], [30, 60.7], [35, 60.2], [40, 60], [45, 60], [50, 60.3], [55, 60.8], [60, 61.5], [65, 62.3], [70, 63.3], [75, 64.3], [80, 65.3], [85, 66.6], [90, 68.2], [95, 69.3], [100, 70.2], [104, 70.8]];
 const SF_LANE_FAR: [number, number][] = [[10, 63], [15, 61.9], [20, 60.5], [25, 59.7], [30, 59], [35, 58.5], [40, 58.3], [45, 58.3], [50, 58.6], [55, 59], [60, 59.6], [65, 60.3], [70, 61.3], [75, 62.3], [80, 63.3], [85, 64.6], [90, 66], [95, 67.1], [100, 68.2], [104, 68.8]];
-// Traffic: boxes around each painted vehicle (% of the picture); RoadTraffic cuts them out and drives them.
-const v = (x1: number, y1: number, x2: number, y2: number, dir: "l" | "r", dur: number) => ({ box: { x1, y1, x2, y2 }, dir, dur });
+// Traffic: boxes around the vehicles painted into the picture (% of the picture); Traffic paints road over
+// them, then drives sprite vehicles along lanes.
+const v = (x1: number, y1: number, x2: number, y2: number, _dir?: string, _dur?: number) => ({ x1, y1, x2, y2 });
 const SHANGHAI_TRAFFIC = [
   v(39, 52.4, 45.6, 56.5, "l", 11), // red car
   v(47.2, 52.5, 54.3, 57.5, "l", 10), // yellow taxi
@@ -112,10 +120,10 @@ const CDMX_BIRDS = [
 const NO_DAYLIGHT = new Set(["juarez"]);
 // each plushie's signature move: 1 bounce · 2 sway · 3 groove · 4 shuffle
 const DANCE_MOVE: Partial<Record<PlushId, number>> = { miffy: 1, "crab-piggy": 1, "big-penpen": 2, seal: 2, capybara: 3, "tiger-piggy": 3, capychu: 4, penguin: 4 };
-const NEXT_TIME: Record<TimeMode, TimeMode> = { auto: "day", day: "night", night: "auto" };
+const NEXT_TIME: Record<TimeMode, TimeMode> = { auto: "local", local: "day", day: "night", night: "auto" };
 const SHIBUYA_SCREEN = { x: 810, y: 44, w: 192, h: 84 };
 
-function WaterFx({ scene, tex, night }: { scene: (typeof scenes)[number]; tex: string; night: number }) {
+function WaterFx({ scene, tex, night, swingsBusy = [] }: { scene: (typeof scenes)[number]; tex: string; night: number; swingsBusy?: boolean[] }) {
   const zs = scene.zones.filter((z) => z.kind === "water" || z.kind === "tub");
   const at = (x: number, y: number, extra: CSSProperties = {}): CSSProperties => ({ left: `${x}%`, top: `${y}%`, ...extra });
   const d = (k: number, step = 0.7) => ({ animationDelay: `${-k * step}s` });
@@ -144,6 +152,10 @@ function WaterFx({ scene, tex, night }: { scene: (typeof scenes)[number]; tex: s
   // Davis: three little bunnies hop around on the grass.
   if (scene.id === "playground") return (
     <ImageSpace>
+      <Swings src={tex} busy={swingsBusy} swings={[
+        { pivot: [13.3, 59.1], chains: [11.6, 15.0], seatY: 75.2, seat: "#d8423a", seatDark: "#7a1f1a" },
+        { pivot: [20.95, 59.1], chains: [19.2, 22.7], seatY: 75.2, seat: "#3f7fd6", seatDark: "#1d3f78" },
+      ]} />
       <Bunnies paths={[
         { pts: [[30, 60], [44, 64], [54, 57], [40, 54]], dur: 15 },
         { pts: [[24, 82], [40, 86], [52, 80], [36, 76]], dur: 18 },
@@ -156,10 +168,14 @@ function WaterFx({ scene, tex, night }: { scene: (typeof scenes)[number]; tex: s
   if (scene.id === "shanghai") return (
     <ImageSpace>
       <PixelMotion src={scene.image} tex={tex} layers={[
-        { rects: [{ x1: 16, y1: 40, x2: 90, y2: 47.5 }], test: isBlueWater, kind: "sparkle", amount: 0.12, speed: 0.15, freq: 80 },
+        { rects: [{ x1: 16, y1: 40, x2: 90, y2: 46.5 }], test: isBlueWater, kind: "sparkle", amount: 0.12, speed: 0.15, freq: 80 },
       ]} />
       {/* the asphalt between the stalls: vehicles found there are cut out and drive along it */}
-      <RoadTraffic src={scene.image} tex={tex} road={{ x1: 18.5, y1: 51.6, x2: 83, y2: 65.5 }} vehicles={SHANGHAI_TRAFFIC} />
+      <Traffic src={scene.image} tex={tex} night={night} road={{ x1: 18.5, y1: 51.6, x2: 83, y2: 65.5 }} erase={SHANGHAI_TRAFFIC} lanes={[
+        { y: 56.6, dir: "l", kinds: [...CARS, "bus"], count: 3, dur: 11 },
+        { y: 60.6, dir: "r", kinds: CARS, count: 3, dur: 10 },
+        { y: 64.2, dir: "r", kinds: TWO_WHEELERS, count: 3, dur: 13 },
+      ]} />
       {[[6, 64], [10, 66], [15, 63], [92, 69], [96, 71]].map(([x, y], k) => (
         <span key={"st" + k} className="peluche-p peluche-steam" style={at(x!, y!, { animationDelay: `${-k * 1.3}s`, animationDuration: `${5 + (k % 3)}s` })} />
       ))}
@@ -169,9 +185,13 @@ function WaterFx({ scene, tex, night }: { scene: (typeof scenes)[number]; tex: s
   if (scene.id === "beijing") return (
     <ImageSpace>
       <PixelMotion src={scene.image} tex={tex} layers={[
-        { rects: [{ x1: 0, y1: 0, x2: 22, y2: 40 }, { x1: 72, y1: 4, x2: 100, y2: 42 }], test: (r, g, b) => g > r && g > b + 20 && g > 90, grow: 1, kind: "sway", amount: 0.35, speed: 0.12, freq: 30 },
+        // only the bright yellow-green willow leaves (the hills by the Great Wall are darker and stay still)
+        { rects: [{ x1: 0, y1: 0, x2: 23, y2: 42 }, { x1: 80, y1: 8, x2: 100, y2: 42 }], test: (r, g, b) => g > 140 && g > r + 12 && g > b + 55, erode: 1, kind: "sway", amount: 0.35, speed: 0.12, freq: 30 },
       ]} />
-      <RoadTraffic src={scene.image} tex={tex} road={{ x1: 29, y1: 41.5, x2: 76.5, y2: 53 }} vehicles={BEIJING_TRAFFIC} />
+      <Traffic src={scene.image} tex={tex} night={night} road={{ x1: 29, y1: 41.5, x2: 76.5, y2: 53 }} erase={BEIJING_TRAFFIC} lanes={[
+        { y: 48.4, dir: "l", kinds: [...CARS, "bus"], count: 2, dur: 9 },
+        { y: 52.2, dir: "r", kinds: [...TWO_WHEELERS, "rickshaw", "rickshaw"], count: 3, dur: 12 },
+      ]} />
       {[[3, 60], [6, 63], [94, 57], [97, 60]].map(([x, y], k) => (
         <span key={"st" + k} className="peluche-p peluche-steam" style={at(x!, y!, { animationDelay: `${-k * 1.3}s`, animationDuration: `${5 + (k % 3)}s` })} />
       ))}
@@ -181,8 +201,9 @@ function WaterFx({ scene, tex, night }: { scene: (typeof scenes)[number]; tex: s
   if (scene.id === "sf") return (
     <ImageSpace>
       <PixelMotion src={scene.image} tex={tex} layers={[
-        { rects: [{ x1: 10, y1: 16, x2: 100, y2: 30 }], test: isBlueWater, kind: "sparkle", amount: 0.1, speed: 0.15, freq: 80 },
-        { rects: [{ x1: 0, y1: 52, x2: 26, y2: 100 }, { x1: 84, y1: 34, x2: 100, y2: 100 }], test: (r, g, b) => g > r && g > b + 20 && g > 90, grow: 1, kind: "sway", amount: 0.3, speed: 0.15, freq: 28 },
+        { rects: [{ x1: 10, y1: 16, x2: 100, y2: 27 }], test: isBlueWater, kind: "sparkle", amount: 0.1, speed: 0.15, freq: 80 },
+        // palm fronds only: darker, deeper green than the sunny lawn around them
+        { rects: [{ x1: 0, y1: 52, x2: 26, y2: 100 }, { x1: 84, y1: 34, x2: 100, y2: 100 }], test: (r, g, b) => g > r + 25 && g > b + 35 && 0.3 * r + 0.59 * g + 0.11 * b < 125, erode: 1, kind: "sway", amount: 0.3, speed: 0.15, freq: 28 },
       ]} />
       <Riders rides={[
         { pts: SF_LANE_NEAR, dur: 13, delay: 0 },
@@ -246,6 +267,7 @@ function WaterFx({ scene, tex, night }: { scene: (typeof scenes)[number]; tex: s
       <div className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: 0.25 + 0.75 * night }}><Billboards src={scene.image} rects={SHIBUYA_BILLBOARDS} /></div>
     </ImageSpace>
   );
+  if (scene.fx) return <SceneFx scene={scene} tex={tex} night={night} />;
   const blue = scene.id === "yacht";
   return (<>
     {zs.flatMap((z, i) => Array.from({ length: blue ? 14 : 8 }, (_, k) => {
@@ -258,7 +280,7 @@ function WaterFx({ scene, tex, night }: { scene: (typeof scenes)[number]; tex: s
 
 const UI_ES: Record<string, string> = {
   about: "acerca de",
-  "Welcome to the peluche playground! I made this as a love letter to the person who means the world to me, and to the little family we've built together.": "¡Bienvenidos al patio de los peluches! Hice esto como una carta de amor para la persona que lo es todo para mí, y para la pequeña familia que hemos formado juntos.",
+  "Welcome to the peluche playground! I made this as a love letter to the person who means the world to me, the little family we've built together, and all of the beautiful places we've traveled to.": "¡Bienvenidos al patio de los peluches! Hice esto como una carta de amor para la persona que lo es todo para mí, la pequeña familia que hemos formado juntos y todos los lugares hermosos que hemos visitado.",
   "You can check out my other projects": "Puedes ver mis otros proyectos",
   here: "aquí",
 };
@@ -269,6 +291,11 @@ const JUAREZ_PATRONS: [number, number][] = [[4, 72], [9, 70], [6, 80], [91, 78],
 export function PeluchePlayground() {
   const [sceneIdx, setSceneIdx] = useState(0);
   const scene = scenes[sceneIdx]!;
+  const [prevId, setPrevId] = useState<string | null>(null);
+  // "New" places keep their name blurred until it's clicked
+  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
+  useEffect(() => { try { setRevealed(new Set(JSON.parse(localStorage.getItem("peluche-revealed") ?? "[]"))); } catch { /* storage blocked */ } }, []);
+  const reveal = (id: string) => setRevealed((r) => { const n = new Set(r).add(id); try { localStorage.setItem("peluche-revealed", JSON.stringify([...n])); } catch { /* storage blocked */ } return n; });
   const [pos, setPos] = useState<P[]>(() => homes(scenes[0]!));
   // what's under each spot of the current picture (ground / water / tree / sky), read from the image itself
   const [terrain, setTerrain] = useState<{ id: string; map: TerrainMap } | null>(null);
@@ -301,7 +328,7 @@ export function PeluchePlayground() {
   const mutedRef = useRef(muted);
   const setMute = (id: PlushId, on: boolean) => setMuted((m) => { const n = new Set(m); if (on) n.add(id); else n.delete(id); mutedRef.current = n; return n; });
   // time of day (visitor's clock, or forced day/night). These scenes are already night or indoors.
-  const { light: clock, mode: timeMode, setMode: setTimeMode, auto } = useSceneLight();
+  const { light: clock, mode: timeMode, setMode: setTimeMode, now: clockNow } = useSceneLight(scene.tz);
   const light = NO_DAYLIGHT.has(scene.id) ? { night: 0, warm: 0 } : clock;
   // each scene's other-time picture fades in with the clock (night version for day scenes, day for night ones)
   const altAmount = (sc: Scene) => (sc.alt?.night ? clock.night : sc.alt?.day ? 1 - clock.night : 0);
@@ -312,13 +339,17 @@ export function PeluchePlayground() {
   const toggleMusic = async () => {
     if (music.current?.playing) { music.current.stop(); setDancing(false); return; }
     music.current ??= new HouseMusic();
-    const lead = await music.current.start();
+    const lead = await music.current.start(scene.music ?? "house");
     setTimeout(() => {
       setDancing(true);
       plushies.forEach((p, k) => setTimeout(() => speak(p.id, danceLines[p.id] ?? danceLines.default, 5000, true), k * 250));
     }, lead * 1000);
   };
   useEffect(() => () => music.current?.stop(), []);
+  // each place has its own party track: switch styles when travelling mid-party
+  const genre = scene.music ?? "house";
+  useEffect(() => { if (music.current?.playing && music.current.genre !== genre) void music.current.start(genre); }, [genre]);
+  const moves = danceOf(genre);
   // hide / show every plushie's speech bubble at once
   const allMuted = muted.size >= plushies.length;
   const setAllMuted = (on: boolean) => { const n = new Set<PlushId>(on ? plushies.map((p) => p.id) : []); mutedRef.current = n; setMuted(n); };
@@ -337,6 +368,13 @@ export function PeluchePlayground() {
     addLog(id, text);
   }, [addLog]);
   useEffect(() => { plushies.forEach((p) => addLog(p.id, p.greeting)); }, [addLog]);
+  // ?place=<id> opens a place directly (handy for sharing one spot)
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("place");
+    const i = id ? scenes.findIndex((x) => x.id === id) : -1;
+    changeScene(i >= 0 ? i : 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // title shows on activity over the stage, then fades out (like a video player overlay)
   const [titleOn, setTitleOn] = useState(true);
   const titleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -425,6 +463,12 @@ export function PeluchePlayground() {
     const t = setInterval(() => {
       setPos((ps) => ps.map((p, j) => {
         if (drag.current?.i === j) return p; // being held: don't wander out from under the pointer
+        if (p.mode === "water" && scene.floatPath) {
+          // drift along the floatie loop, one point per tick
+          const path = scene.floatPath, k = ((p.k ?? nearest(path, p.x, p.y)) + 1) % path.length;
+          const [x, y] = path[k]!;
+          return { ...p, x, y, k, flip: x < p.x, wetUntil: Date.now() + 9000 };
+        }
         if (p.mode === "water" && scene.swim) {
           const z = zoneAt(scene, p.x, p.y);
           if (!z) return p;
@@ -456,13 +500,20 @@ export function PeluchePlayground() {
 
   const changeScene = (i: number) => {
     const s = scenes[i]!;
+    if (s.id !== scene.id) setPrevId(scene.id);
     setSceneIdx(i);
     setPos(homes(s).map((p, j) => ({ ...p, hearts: isFavorite(s, plushies[j]!.id) ? Date.now() : 0 })));
+    // everyone says their line for this place (favorites' own lines first) and keeps saying it while you're here
     const out: Record<string, Say> = {};
+    const lines: Record<string, string> = {};
     for (const p of plushies) {
-      const line = s.favoriteLine[p.id];
-      if (line && isFavorite(s, p.id)) { out[p.id] = { text: line, at: Date.now(), until: Date.now() + 7000 }; addLog(p.id, line); }
+      const fav = isFavorite(s, p.id) ? s.favoriteLine[p.id] : undefined;
+      const line = fav ?? placeLines[s.id]?.[p.id];
+      if (!line) continue;
+      lines[p.id] = line; addLog(p.id, line);
+      if (fav) out[p.id] = { text: line, at: Date.now(), until: Date.now() + 7000 };
     }
+    setBase(Object.fromEntries(plushies.map((p) => [p.id, lines[p.id] ?? p.greeting])));
     sayRef.current = out;
     setSay(out);
     wake();
@@ -471,11 +522,14 @@ export function PeluchePlayground() {
   const drop = (i: number, x: number, y: number, wasTub = false) => {
     const id = plushies[i]!.id;
     const z = zoneAt(scene, x, y);
-    if (wasTub && z?.kind !== "tub") speak(id, reactionLines.cold[id] ?? reactionLines.cold.default, 5000, true);
+    if (wasTub && z?.kind !== "tub" && !scene.car) speak(id, reactionLines.cold[id] ?? reactionLines.cold.default, 5000, true);
     if (!z) { land(i, x, y); return; }
     if (z.kind === "water") {
-      patch(i, { mode: "water", wetUntil: Date.now() + 9000, splash: Date.now() });
+      if (scene.floatPath) { const k = nearest(scene.floatPath, x, y); const [fx, fy] = scene.floatPath[k]!; patch(i, { mode: "water", x: fx, y: fy, k, wetUntil: Date.now() + 9000, splash: Date.now() }); }
+      else patch(i, { mode: "water", wetUntil: Date.now() + 9000, splash: Date.now() });
       if (!wasTub) speak(id, reactionLines.splash[id] ?? reactionLines.splash.default, 5000, true);
+    } else if (z.kind === "tub" && scene.car) {
+      { const back = plushies.filter((q) => q.id !== "penguin" && q.id !== "tiger-piggy").findIndex((q) => q.id === id); patch(i, { mode: "tub", ...seatOf(scene.car, id, Math.max(0, back)) }); }
     } else if (z.kind === "tub") {
       patch(i, { mode: "tub", splash: Date.now(), wetUntil: Date.now() + 9000 });
       speak(id, reactionLines.soak[id] ?? reactionLines.soak.default, 5000, true);
@@ -543,29 +597,15 @@ export function PeluchePlayground() {
   return (
     <main className="min-h-screen bg-background pb-8">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 pt-3">
-        <nav aria-label="Places" className="flex min-w-0 flex-wrap gap-1">
-          {scenes.map((sc, i) => (
-            <button
-              key={sc.id}
-              type="button"
-              title={t(sc.label)}
-              aria-label={t(sc.label)}
-              aria-pressed={i === sceneIdx}
-              onClick={() => changeScene(i)}
-              className={`size-8 shrink-0 overflow-hidden border-2 sm:size-9 ${i === sceneIdx ? "border-primary ring-2 ring-primary" : "border-foreground opacity-70 hover:opacity-100"}`}
-            >
-              <img src={sc.image} alt="" draggable={false} className="pixelated size-full object-cover" />
-            </button>
-          ))}
-        </nav>
+        <StageSelect current={scene} onPick={changeScene} t={t} lang={lang} revealed={revealed} />
         <div className="relative ml-auto flex shrink-0 items-center gap-2 font-mono text-[11px] lowercase">
           <button type="button" aria-expanded={aboutOpen} onClick={() => setAboutOpen((o) => !o)} className={aboutOpen ? "font-bold text-foreground underline underline-offset-4" : "text-muted-foreground hover:text-foreground"}>{t("about")}</button>
           <span aria-hidden className="text-muted-foreground">☷</span>
           {aboutOpen && (
             <div role="dialog" aria-label="About" className="absolute right-0 top-6 z-50 w-[clamp(11rem,26vw,16rem)] peluche-rainbow bg-background p-[clamp(0.5rem,1.2vw,0.9rem)] normal-case text-[clamp(9px,1.1vw,12px)] leading-snug">
               <button type="button" aria-label="Close" onClick={() => setAboutOpen(false)} className="absolute right-2 top-1 text-muted-foreground hover:text-foreground">×</button>
-              <p className="pr-3">{t("Welcome to the peluche playground! I made this as a love letter to the person who means the world to me, and to the little family we've built together.")}</p>
-              <p className="mt-2">{t("You can check out my other projects")} <a href="https://traviszane.com" target="_blank" rel="noreferrer" className="underline underline-offset-4">{t("here")} ↗</a>. — Travis ♥</p>
+              <p className="pr-3">{t("Welcome to the peluche playground! I made this as a love letter to the person who means the world to me, the little family we've built together, and all of the beautiful places we've traveled to.")}</p>
+              <p className="mt-2">{t("You can check out my other projects")} <a href="https://traviszane.com/" target="_blank" rel="noreferrer" className="underline underline-offset-4">{t("here")} ↗</a>. — Travis ♥</p>
             </div>
           )}
         </div>
@@ -583,8 +623,8 @@ export function PeluchePlayground() {
         </div>
       </div>
 
-      <div ref={stage} data-night={light.night > 0.5 || undefined} style={{ ["--beat" as string]: `${BEAT}s` }} onPointerMove={wake} onPointerDown={wake} className="group @container relative mx-auto mt-2 aspect-[4/3] w-full sm:aspect-[16/10] max-w-6xl touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
-        {scenes.map((sc) => (
+      <div ref={stage} data-night={light.night > 0.5 || undefined} style={{ ["--beat" as string]: `${60 / bpmOf(genre)}s` }} onPointerMove={wake} onPointerDown={wake} className="group @container relative mx-auto mt-2 aspect-[4/3] w-full sm:aspect-[16/10] max-w-6xl touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
+        {scenes.filter((sc) => sc.id === scene.id || sc.id === prevId).map((sc) => (
           <img key={sc.id} src={sc.image} alt={sc.id === scene.id ? sc.label : ""} aria-hidden={sc.id !== scene.id} className="pixelated absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out" style={{ opacity: sc.id === scene.id ? 1 : 0 }} draggable={false} />
         ))}
         {scenes.map((sc) => {
@@ -597,8 +637,8 @@ export function PeluchePlayground() {
           ) : null;
         })}
         <div aria-hidden key={scene.id} className="peluche-ambient peluche-fadein pointer-events-none absolute inset-0 overflow-hidden">
-          <WaterFx scene={scene} tex={shownPic} night={clock.night} />
-          {scene.ambient.map((kind) => kind === "candles" ? JUAREZ_LAMPS.map(([x, y], k) => (
+          <WaterFx scene={scene} tex={shownPic} night={clock.night} swingsBusy={scene.zones.filter((z) => z.kind === "swing").map((z) => z.kind === "swing" && pos.some((q) => q.mode === "swing" && Math.abs(q.x - z.seat.x) < 0.5))} />
+          {(clock.night > 0.5 && scene.ambientNight ? scene.ambientNight : scene.ambient).map((kind) => kind === "candles" ? (scene.candles ?? JUAREZ_LAMPS).map(([x, y], k) => (
               <span key={kind + k} className="peluche-candle" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-k * 0.37}s` }} />
             )) : kind === "patrons" ? JUAREZ_PATRONS.map(([x, y], k) => (
               <span key={kind + k} className="peluche-soot" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-k * 0.6}s` }}><i /><i /><b>{k % 3 === 0 ? "🍸" : k % 3 === 1 ? "🍹" : "🥃"}</b></span>
@@ -608,6 +648,7 @@ export function PeluchePlayground() {
               <span key={kind + k} className={`peluche-p peluche-${kind}`} style={{ left: `${(k * 37 + 11) % 100}%`, top: kind === "grass" ? `${80 + ((k * 13) % 18)}%` : kind === "pixels" ? `${4 + ((k * 17) % 40)}%` : kind === "steam" || kind === "sparkle" ? `${55 + ((k * 23) % 40)}%` : undefined, animationDelay: `${-((k * 1.7) % 9)}s`, animationDuration: `${(kind === "grass" ? 2.4 : kind === "pixels" ? 1.6 : 7) + (k % 4) * (kind === "pixels" ? 0.4 : 1.3)}s` }} />
             )))}
         </div>
+        {scene.car && <><RoadTripScroll road={scene.car.road} signs={scene.car.signs} night={light.night} /><RoadTripCar car={scene.car} night={light.night} /></>}
         <div aria-hidden key={"light-" + scene.id} className="pointer-events-none absolute inset-0 overflow-hidden">
           <GoldenHour light={light} />
           {dancing && <div className="peluche-disco absolute inset-0" />}
@@ -617,14 +658,21 @@ export function PeluchePlayground() {
           {(() => {
             const btn = "flex items-center gap-1 border-2 border-foreground bg-card/90 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-card-foreground shadow-[2px_2px_0_0_var(--foreground)] hover:bg-muted";
             const es = lang === "es";
-            const timeLabel = timeMode === "day" ? (es ? "Día" : "Day") : timeMode === "night" ? (es ? "Noche" : "Night") : (es ? "Hora real" : "Live time");
-            const TimeIcon = timeMode === "day" ? Sun : timeMode === "night" ? Moon : SunMoon;
+            const timeLabel = timeMode === "day" ? (es ? "Día" : "Day") : timeMode === "night" ? (es ? "Noche" : "Night") : timeMode === "local" ? (es ? "Hora local" : "Local Time") : (es ? "Mi hora" : "My Time");
+            const TimeIcon = timeMode === "day" ? Sun : timeMode === "night" ? Moon : timeMode === "local" ? Globe : Clock;
+            const ready = clockNow.getTime() > 0;
+            const placeName = t(scene.label).split(",").pop()!.trim();
+            const timeTip = !ready ? "" : timeMode === "auto" ? (es ? `Sigue tu reloj (${clockText(clockNow, undefined, lang)})` : `Follows your clock (${clockText(clockNow, undefined, lang)})`)
+              : timeMode === "local" ? (es ? `Hora en ${placeName}: ${clockText(clockNow, scene.tz, lang)}` : `Time in ${placeName}: ${clockText(clockNow, scene.tz, lang)}`)
+              : timeMode === "day" ? (es ? "Siempre de día" : "Always daytime") : (es ? "Siempre de noche" : "Always nighttime");
             return (<>
-              <button type="button" onClick={() => setTimeMode(NEXT_TIME[timeMode])} className={btn}
-                aria-label={es ? `Hora del día: ${timeLabel}` : `Time of day: ${timeLabel}`}
-                title={timeMode === "auto" ? (es ? `Sigue tu reloj (${auto.night > 0.5 ? "noche" : "día"})` : `Follows your clock (${auto.night > 0.5 ? "night" : "day"} now)`) : undefined}>
-                <TimeIcon aria-hidden className="size-3.5" /><span className="hidden sm:inline">{timeLabel}</span>
-              </button>
+              <span className="group/time relative">
+                <button type="button" onClick={() => setTimeMode(NEXT_TIME[timeMode])} className={btn}
+                  aria-label={es ? `Hora: ${timeLabel}. ${timeTip}` : `Time: ${timeLabel}. ${timeTip}`}>
+                  <TimeIcon aria-hidden className="size-3.5" /><span className="hidden sm:inline">{timeLabel}</span>
+                </button>
+                {timeTip && <span role="tooltip" className="pointer-events-none absolute right-0 top-full mt-1 hidden w-max max-w-[60vw] border-2 border-foreground bg-card px-2 py-1 font-mono text-[10px] normal-case tracking-normal text-card-foreground shadow-[2px_2px_0_0_var(--foreground)] group-hover/time:block group-focus-within/time:block">{timeTip}</span>}
+              </span>
               <button type="button" onClick={toggleMusic} aria-pressed={dancing} className={`${btn} ${dancing ? "bg-primary text-primary-foreground hover:bg-primary" : ""}`}
                 aria-label={dancing ? (es ? "Parar la fiesta" : "Stop the party") : (es ? "Empezar la fiesta" : "Start the party")}>
                 <Music aria-hidden className={`size-3.5 ${dancing ? "peluche-dance peluche-dance-1" : ""}`} /><span className="hidden sm:inline">{dancing ? (es ? "Parar" : "Stop party") : (es ? "Fiesta" : "Party")}</span>
@@ -637,14 +685,17 @@ export function PeluchePlayground() {
             </>);
           })()}
         </div>
-        <h1 className={`pointer-events-none absolute transition-opacity duration-700 ${titleOn ? "opacity-100" : "opacity-0"} left-2 top-2 z-[400] font-mono text-[9px] uppercase tracking-[0.2em] sm:left-3 sm:top-3 sm:text-xs sm:tracking-[0.3em] text-card-foreground`}>
-          <span className="peluche-rainbow bg-card px-2 py-1">{lang === "es" ? "Patio de Peluches" : "Peluche Playground"}<span className="text-muted-foreground"> · {t(scene.label)}</span></span>
+        <h1 className={`pointer-events-none absolute transition-opacity duration-700 ${titleOn || (scene.section === "new" && !revealed.has(scene.id)) ? "opacity-100" : "opacity-0"} left-2 top-2 z-[400] font-mono text-[9px] uppercase tracking-[0.2em] sm:left-3 sm:top-3 sm:text-xs sm:tracking-[0.3em] text-card-foreground`}>
+          <span className="peluche-rainbow bg-card px-2 py-1">{lang === "es" ? "Patio de Peluches" : "Peluche Playground"}<span className="text-muted-foreground"> · </span>{scene.section === "new" && !revealed.has(scene.id)
+            ? <button type="button" onClick={() => reveal(scene.id)} className="peluche-reveal pointer-events-auto text-muted-foreground" title={lang === "es" ? "Toca para revelar" : "Click to reveal"} aria-label={lang === "es" ? "Revelar el nombre del lugar" : "Reveal the place name"}><span aria-hidden>{t(scene.label)}</span></button>
+            : <span className="text-muted-foreground">{t(scene.label)} <span className="normal-case tracking-normal">{flagOf(scene)}</span></span>}</span>
         </h1>
         {plushies.map((p, i) => {
           const at = pos[i]!;
           const s = say[p.id];
           const line = t(s && s.until > now ? s.text : base[p.id] ?? "");
           const wet = at.wetUntil > now;
+          const inCar = !!scene.car && at.mode === "tub";
           const sunk = at.mode === "tub" ? "inset(0 0 38% 0)" : at.mode === "water" ? "inset(0 0 22% 0)" : undefined;
           const moving = at.mode === "drag" ? "none" : at.mode === "fall" ? "top 0.6s cubic-bezier(0.5, 0, 1, 1)" : at.mode === "slide" ? "left 1.1s ease-in, top 1.1s ease-in" : at.mode === "tunnel" ? "left 1.5s ease-in, top 1.5s ease-in, opacity 0.15s" : "left 2.4s ease-in-out, top 2.4s ease-in-out";
           return (
@@ -700,23 +751,31 @@ export function PeluchePlayground() {
                   {[0, 1, 2].map((k) => <span key={k} className="peluche-heart" style={{ left: `${(k - 1) * 18}px`, animationDelay: `${k * 0.35}s` }} />)}
                 </span>
               )}
-              <span className={`relative block ${at.mode === "swing" ? "peluche-swing" : ""}`} style={{ transform: at.mode === "tub" || at.mode === "water" ? "translateY(22%)" : undefined }}>
+              <span className={`relative block ${at.mode === "swing" ? "peluche-swing" : ""}`} style={{ transform: at.mode === "tub" || at.mode === "water" ? "translateY(22%)" : undefined,
+                ...(at.mode === "swing" ? { ["--swing-len" as string]: `${((at.y - 59.1) / 100) * box.h}px`, animationDelay: swingDelay() } : {}) }}>
                 <img
                   src={p.sprite}
                   alt=""
                   draggable={false}
-                  className={`pixelated block w-auto max-w-none shrink-0 drop-shadow-[0_4px_0_rgba(0,0,0,0.18)] ${at.mode === "drag" ? "peluche-wiggle" : dancing && (at.mode === "idle" || at.mode === "rest" || at.mode === "perch" || at.mode === "water" || at.mode === "tub") ? `peluche-dance peluche-dance-${DANCE_MOVE[p.id] ?? (i % 4) + 1}` : "peluche-bob"}`}
-                  style={{ height: `${8.5 * (p.scale ?? 1)}cqw`, scale: at.flip ? "-1 1" : undefined, clipPath: sunk, animationDelay: dancing ? "0s" : `${i * 0.23}s`, filter: [wet ? "saturate(1.15) brightness(0.92)" : "", light.night > 0.05 ? `brightness(${1 - light.night * 0.15}) saturate(${1 - light.night * 0.1})` : ""].join(" ").trim() || undefined }}
+                  className={`pixelated block w-auto max-w-none shrink-0 drop-shadow-[0_4px_0_rgba(0,0,0,0.18)] ${at.mode === "drag" ? "peluche-wiggle" : dancing && (at.mode === "idle" || at.mode === "rest" || at.mode === "perch" || at.mode === "water" || at.mode === "tub") ? `peluche-dance peluche-dance-${moves[(i + (DANCE_MOVE[p.id] ?? 0)) % moves.length]}` : "peluche-bob"}`}
+                  style={{ height: `${8.5 * (inCar ? CAR_SCALE * Math.min(p.scale ?? 1, 1.2) : p.scale ?? 1)}cqw`, scale: at.flip ? "-1 1" : undefined, clipPath: sunk, animationDelay: dancing ? "0s" : `${i * 0.23}s`, filter: [wet ? "saturate(1.15) brightness(0.92)" : "", light.night > 0.05 ? `brightness(${1 - light.night * 0.15}) saturate(${1 - light.night * 0.1})` : ""].join(" ").trim() || undefined }}
                 />
                 {wet && at.mode !== "tub" && (
                   <span aria-hidden className="pointer-events-none absolute inset-0">
                     {[18, 42, 66, 84].map((l, k) => <span key={l} className="peluche-drip" style={{ left: `${l}%`, animationDelay: `${k * 0.3}s` }} />)}
                   </span>
                 )}
-                {at.mode === "tub" && (
+                {at.mode === "tub" && !scene.car && (
                   <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0">
                     {[25, 55, 80].map((l, k) => <span key={l} className="peluche-steam" style={{ left: `${l}%`, animationDelay: `${k * 0.6}s` }} />)}
                   </span>
+                )}
+                {at.mode === "water" && scene.floatPath && (
+                  <svg aria-hidden viewBox="0 0 60 16" className="peluche-floatie pointer-events-none absolute left-1/2 w-[135%] -translate-x-1/2" style={{ bottom: "12%" }}>
+                    <ellipse cx="30" cy="8" rx="28" ry="7" fill={FLOATIE[i % FLOATIE.length]} stroke="#3a2a2a" strokeWidth="1.2" />
+                    <ellipse cx="30" cy="6" rx="16" ry="3" fill="rgba(0,0,0,0.25)" />
+                    {[8, 22, 38, 52].map((x) => <rect key={x} x={x} y="3" width="4" height="10" fill="#fff" opacity="0.85" />)}
+                  </svg>
                 )}
                 {scene.drinks && at.mode !== "drag" && <span aria-hidden className="pointer-events-none absolute bottom-[25%] right-[-10%] text-[max(10px,2.2cqw)] leading-none peluche-sip">🍸</span>}
                 {at.mode === "perch" && box.w > 0 && (() => {

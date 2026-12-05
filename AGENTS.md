@@ -3,6 +3,12 @@
 - Peluche places, interaction zones (% coords) and favorites live in src/lib/peluche-scenes.ts. Why: one place to add or tune scenes.
 - Spanish mode translates all lines at once via AI (translatePlushLines) and caches client-side. Why: avoids hand-maintaining a second copy of every line.
 - Plushie greetings and hover lines live in src/lib/peluche.ts. Why: the owner edits what they say there.
+- What each plushie says at each place: favorites use `favoriteLine` in peluche-scenes.ts (with hearts); everyone else uses src/lib/peluche-place-lines.ts. The line stays up while you're at that place. Why: every plushie should react to where they are.
 - AI replies use @google/genai (Gemini) server-side in src/lib/ai.server.ts, called from src/lib/peluche.server.ts. Set GEMINI_API_KEY in .env. Why: keeps the key off the client.
 - Peluche water/mist/aurora motion moves the scene JPG's own pixels with one small WebGL canvas per scene (PixelMotion in src/components/peluche-gl.tsx, masks picked by colour tests). Why: overlays drawn on top looked fake.
 - Other Peluche accents (billboard glow, snow, petals…) stay CSS-only (transform/opacity) via Scene.ambient + .peluche-* classes in src/styles.css. Why: keeps the playground light on memory.
+- Newer Peluche places use `place()` in src/lib/peluche-scenes.ts with pictures found by name (scene-<id>.jpg, scene-<id>-night.jpg, thumbs/<id>.jpg) and motion described as data in `fx` (rendered by src/components/peluche-scene-fx.tsx). Why: adding a place is one data entry, no new component code.
+- Stage-select order and sections (New / Travel Log / Home / ???) live in SECTIONS in peluche-scenes.ts, each in the exact order the owner gave; a place not listed there is hidden. Why: the owner picks the order.
+- Every place label is "Spot, City" (real names only), with its country flag from COUNTRY in peluche-scenes.ts. Why: one naming style across cities and spots inside them.
+- Each place's party track is a `music` genre; the audio is one seamless instrumental loop per genre in src/assets/peluche/music/<genre>.m4a (made with Gemini's Create music, cut on the beat), played by src/lib/peluche-music.ts, which also holds each loop's measured BPM for the dance timing. Why: synthesized loops didn't sound like the real genres.
+- Little characters that walk or sip in a place (sugar skeletons, xolos, axolotls) are `fx.critters` in peluche-scenes.ts, with sprites in src/assets/peluche/critters (magenta-keyed PNGs). Why: adding one is a data entry, no new component code.

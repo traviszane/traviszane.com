@@ -157,15 +157,30 @@ export function Riders({ rides }: { rides: { pts: Pt[]; dur: number; delay: numb
   );
 }
 
-/** Real traffic made from the picture. Each vehicle is given as a box (in % of the picture): inside it, the
- * road (grey asphalt / white paint connected to the box edge) is cut away so only the vehicle moves, and the
- * box is repainted with road mirrored from just beside it (keeps the lane lines). Vehicles drive along their
- * lane inside `road` and vanish at its ends (e.g. behind food stalls). */
+// ---- traffic ----------------------------------------------------------------
+// Vehicle sprites (side view, all drawn facing right) — flipped for lanes that drive left.
+const VEHICLE_FILES = import.meta.glob("../assets/peluche/vehicles/*.png", { eager: true, import: "default" }) as Record<string, string>;
+const VEHICLE_SIZE: Record<string, [number, number]> = {
+  taxi: [136, 52], "car-red": [116, 48], "car-white": [97, 48], minivan: [128, 53], bus: [175, 61], sedan: [136, 47],
+  "bus-double": [167, 75], van: [128, 65], "scooter-red": [72, 71], "scooter-blue": [72, 71], "scooter-delivery": [77, 71],
+  "bike-green": [71, 68], "bike-yellow": [71, 68], rickshaw: [94, 71], motorcycle: [86, 71], "bike-pink": [72, 68],
+};
+export type VehicleKind = keyof typeof VEHICLE_SIZE;
+const vehicleSrc = (k: string) => Object.entries(VEHICLE_FILES).find(([f]) => f.endsWith(`/${k}.png`))?.[1] ?? "";
+export const CARS: VehicleKind[] = ["taxi", "car-red", "car-white", "minivan", "sedan", "van"];
+export const TWO_WHEELERS: VehicleKind[] = ["scooter-red", "scooter-blue", "scooter-delivery", "bike-green", "bike-yellow", "motorcycle", "bike-pink"];
+
 type Box = { x1: number; y1: number; x2: number; y2: number };
-export function RoadTraffic({ src, tex, road, vehicles }: { src: string; tex?: string; road: Box; vehicles: { box: Box; dir: "l" | "r"; dur: number }[] }) {
+/** A lane: vehicles' wheels sit on `y` (% of the picture) and all drive the same way. */
+export type Lane = { y: number; dir: "l" | "r"; kinds: VehicleKind[]; count: number; dur: number };
+
+/** Traffic on a road. `erase` boxes (vehicles painted into the picture) are painted over with the
+ * nearest clear road on the same row first; then sprite vehicles drive along each lane and vanish at the
+ * road's left/right ends (e.g. behind food stalls). `scale` = a taxi's width in % of the picture. */
+export function Traffic({ src, tex, road, erase = [], lanes, scale = 8, night = 0 }: { src: string; tex?: string; road: Box; erase?: Box[]; lanes: Lane[]; scale?: number; night?: number }) {
   const bg = useRef<HTMLCanvasElement>(null);
-  const [cars, setCars] = useState<{ url: string; x: number; y: number; w: number; h: number; dir: "l" | "r"; dur: number; delay: number }[]>([]);
   useEffect(() => {
+    if (!erase.length) return;
     let live = true;
     const img = new Image();
     img.src = src;
@@ -180,61 +195,21 @@ export function RoadTraffic({ src, tex, road, vehicles }: { src: string; tex?: s
       c.width = bw; c.height = bh;
       const g = c.getContext("2d", { willReadFrequently: true })!;
       g.drawImage(img, bx, by, bw, bh, 0, 0, bw, bh);
-      const px = g.getImageData(0, 0, bw, bh).data; // original: decides what is road / vehicle
+      const px = g.getImageData(0, 0, bw, bh).data; // original: decides what is road
       g.drawImage(shown, bx, by, bw, bh, 0, 0, bw, bh);
       const tx = g.getImageData(0, 0, bw, bh).data; // picture on screen: what gets copied
       const roadLike = (k: number) => {
         const r = px[k * 4]!, gg = px[k * 4 + 1]!, b = px[k * 4 + 2]!;
         return Math.max(r, gg, b) - Math.min(r, gg, b) < 30 && (r + gg + b) / 3 > 70;
       };
-      const boxes = vehicles.map((v) => {
-        const x1 = Math.max(0, X(v.box.x1) - bx), y1 = Math.max(0, Y(v.box.y1) - by);
-        return { x1, y1, x2: Math.min(bw - 1, X(v.box.x2) - bx), y2: Math.min(bh - 1, Y(v.box.y2) - by) };
-      });
+      const boxes = erase.map((b) => ({ x1: Math.max(0, X(b.x1) - bx), y1: Math.max(0, Y(b.y1) - by), x2: Math.min(bw - 1, X(b.x2) - bx), y2: Math.min(bh - 1, Y(b.y2) - by) }));
       const out = g.createImageData(bw, bh);
       out.data.set(tx);
-      const sprites: typeof cars = [];
-      boxes.forEach((b, vi) => {
-        const v = vehicles[vi]!;
-        const w = b.x2 - b.x1 + 1, h = b.y2 - b.y1 + 1;
-        // flood the road in from the box edge; whatever it can't reach is the vehicle
-        const bgm = new Uint8Array(w * h);
-        const st: number[] = [];
-        const push = (x: number, y: number) => {
-          const q = y * w + x;
-          if (bgm[q] || !roadLike((b.y1 + y) * bw + b.x1 + x)) return;
-          bgm[q] = 1; st.push(q);
-        };
-        for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
-        for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
-        while (st.length) {
-          const q = st.pop()!, x = q % w, y = (q - x) / w;
-          if (x > 0) push(x - 1, y); if (x < w - 1) push(x + 1, y); if (y > 0) push(x, y - 1); if (y < h - 1) push(x, y + 1);
-        }
-        const sc = document.createElement("canvas");
-        sc.width = w; sc.height = h;
-        const sg = sc.getContext("2d")!;
-        const sd = sg.createImageData(w, h);
-        for (let y = 0; y < h; y++)
-          for (let x = 0; x < w; x++) {
-            if (bgm[y * w + x]) continue;
-            const k = (b.y1 + y) * bw + b.x1 + x;
-            sd.data.set(tx.subarray(k * 4, k * 4 + 4), (y * w + x) * 4);
-          }
-        sg.putImageData(sd, 0, 0);
-        const wp = (w / bw) * 100, at = (b.x1 / bw) * 100;
-        const from = v.dir === "r" ? -wp : 100, to = v.dir === "r" ? 100 : -wp;
-        sprites.push({ url: sc.toDataURL(), x: at, y: (b.y1 / bh) * 100, w: wp, h: (h / bh) * 100, dir: v.dir, dur: v.dur,
-          delay: Math.min(1, Math.max(0, (at - from) / (to - from))) * v.dur });
-      });
-      // repaint every box (plus a small margin for antialiased edges/shadows) with the nearest clear road
-      // on the same row; road rows are uniform (asphalt, or a lane line), so this reads as empty road
       const P = 3;
       const hole = (x: number, y: number) => boxes.some((b) => x >= b.x1 - P && x <= b.x2 + P && y >= b.y1 - 1 && y <= b.y2 + 1);
       for (let y = 0; y < bh; y++)
         for (let x = 0; x < bw; x++) {
           if (!hole(x, y)) continue;
-          // prefer plain asphalt (not bright lane paint / kerb) so no pale streaks appear
           const ok = (q: number, strict: boolean) => roadLike(q) && (!strict || (px[q * 4]! + px[q * 4 + 1]! + px[q * 4 + 2]!) / 3 < 175);
           let sx = -1;
           for (const strict of [true, false]) {
@@ -248,20 +223,112 @@ export function RoadTraffic({ src, tex, road, vehicles }: { src: string; tex?: s
         }
       const cv = bg.current;
       if (cv) { cv.width = bw; cv.height = bh; cv.getContext("2d")!.putImageData(out, 0, 0); }
-      setCars(sprites);
     }).catch(() => {});
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src, tex]);
+  const rw = road.x2 - road.x1, rh = road.y2 - road.y1;
+  // deterministic "random" so the layout is the same every visit
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) % 1000) / 1000;
+  const cars = lanes.flatMap((ln, li) =>
+    Array.from({ length: ln.count }, (_, k) => {
+      const kind = ln.kinds[Math.floor(rnd() * ln.kinds.length)]!;
+      const [nw, nh] = VEHICLE_SIZE[kind]!;
+      const wPic = (nw / 136) * scale; // width in % of the picture
+      const hPic = wPic * (nh / nw) * 1.6; // pictures are 16:10, so % of height is 1.6× % of width
+      const w = (wPic / rw) * 100, h = (hPic / rh) * 100;
+      const dur = ln.dur * (0.85 + rnd() * 0.3);
+      return { key: `${li}-${k}`, kind, w, h, top: ((ln.y - road.y1) / rh) * 100 - h, dir: ln.dir, dur, delay: ((k + rnd() * 0.5) / ln.count) * dur };
+    }),
+  );
   return (
-    <div aria-hidden className="absolute overflow-hidden" style={{ left: `${road.x1}%`, top: `${road.y1}%`, width: `${road.x2 - road.x1}%`, height: `${road.y2 - road.y1}%` }}>
-      <canvas ref={bg} className="pixelated absolute inset-0 size-full" />
-      {cars.map((c, k) => (
-        <span key={k} className="peluche-car pixelated"
-          style={{ top: `${c.y}%`, width: `${c.w}%`, height: `${c.h}%`, backgroundImage: `url(${c.url})`, backgroundSize: "100% 100%",
+    <div aria-hidden className="absolute" style={{ left: `${road.x1}%`, top: `${road.y1}%`, width: `${rw}%`, height: `${rh}%`, clipPath: "inset(-300% 0 -30% 0)" }}>
+      {erase.length > 0 && <canvas ref={bg} className="pixelated absolute inset-0 size-full" />}
+      {cars.map((c) => (
+        <span key={c.key} className="peluche-car"
+          style={{ top: `${c.top}%`, width: `${c.w}%`, height: `${c.h}%`,
             ["--from" as string]: c.dir === "r" ? `${-c.w}%` : "100%", ["--to" as string]: c.dir === "r" ? "100%" : `${-c.w}%`,
-            animationName: "peluche-drive-v", animationDuration: `${c.dur}s`, animationDelay: `${-c.delay}s` }} />
+            animationName: "peluche-drive-v", animationDuration: `${c.dur}s`, animationDelay: `${-c.delay}s` }}>
+          <span className="pixelated absolute inset-0" style={{ backgroundImage: `url(${vehicleSrc(c.kind)})`, backgroundSize: "100% 100%", transform: c.dir === "l" ? "scaleX(-1)" : undefined,
+            filter: night > 0.3 ? `brightness(${1 - night * 0.3})` : undefined }} />
+          {night > 0.5 && <span className="peluche-headlight" style={c.dir === "r" ? { right: "-35%" } : { left: "-35%", transform: "scaleX(-1)" }} />}
+        </span>
       ))}
     </div>
+  );
+}
+
+// ---- swings ----------------------------------------------------------------
+/** Shared clock so every swing (and the plushie riding it) is at the same point of its arc. */
+export const SWING_PERIOD = 2.4;
+export const swingDelay = () => `${-((performance.now() / 1000) % SWING_PERIOD)}s`;
+
+export type SwingSpec = { pivot: [number, number]; chains: [number, number]; seatY: number; seat: string; seatDark: string };
+/** Real swings: the swings painted into the picture are painted over (each row filled from just beside them),
+ * then each swing is drawn as two chains and a seat hanging from the top bar and swings on its pivot.
+ * `busy[i]` = a plushie is riding swing i (big arc); empty swings just sway. All in % of the picture. */
+export function Swings({ src, swings, busy }: { src: string; swings: SwingSpec[]; busy: boolean[] }) {
+  const cv = useRef<HTMLCanvasElement>(null);
+  const area = {
+    x1: Math.min(...swings.map((s) => s.chains[0])) - 1.5, x2: Math.max(...swings.map((s) => s.chains[1])) + 1.5,
+    y1: Math.min(...swings.map((s) => s.pivot[1])) + 0.6, y2: Math.max(...swings.map((s) => s.seatY)) + 1.6,
+  };
+  useEffect(() => {
+    let live = true;
+    const img = new Image();
+    img.src = src;
+    img.decode().then(() => {
+      if (!live || !cv.current) return;
+      const IW = img.naturalWidth, IH = img.naturalHeight;
+      const X = (p: number) => Math.round((p / 100) * IW), Y = (p: number) => Math.round((p / 100) * IH);
+      const bx = X(area.x1), by = Y(area.y1), bw = X(area.x2) - bx, bh = Y(area.y2) - by;
+      const c = cv.current;
+      c.width = bw; c.height = bh;
+      const g = c.getContext("2d", { willReadFrequently: true })!;
+      g.drawImage(img, bx, by, bw, bh, 0, 0, bw, bh);
+      const d = g.getImageData(0, 0, bw, bh);
+      // tight holes: a thin strip down each chain, and a small box around each seat
+      const rects = swings.flatMap((s) => [
+        { x1: s.chains[0] - 0.6, x2: s.chains[0] + 0.6, y1: s.pivot[1] + 0.6, y2: s.seatY },
+        { x1: s.chains[1] - 0.6, x2: s.chains[1] + 0.6, y1: s.pivot[1] + 0.6, y2: s.seatY },
+        { x1: s.chains[0] - 0.8, x2: s.chains[1] + 0.9, y1: s.seatY - 1.6, y2: s.seatY + 1.4 },
+      ]).map((r) => ({ x1: X(r.x1) - bx, x2: X(r.x2) - bx, y1: Y(r.y1) - by, y2: Y(r.y2) - by }));
+      const inHole = (x: number, y: number) => rects.some((r) => x >= r.x1 && x <= r.x2 && y >= r.y1 && y <= r.y2);
+      const copy = new Uint8ClampedArray(d.data);
+      for (let y = 0; y < bh; y++)
+        for (let x = 0; x < bw; x++) {
+          if (!inHole(x, y)) continue;
+          // nearest clean pixel on the same row (grass / sand right beside the chain or seat)
+          let sx = -1;
+          for (let k = 1; k < bw && sx < 0; k++) {
+            if (x - k >= 0 && !inHole(x - k, y)) sx = x - k;
+            else if (x + k < bw && !inHole(x + k, y)) sx = x + k;
+          }
+          if (sx < 0) continue;
+          const q = (y * bw + sx) * 4;
+          d.data.set(copy.subarray(q, q + 4), (y * bw + x) * 4);
+        }
+      g.putImageData(d, 0, 0);
+    }).catch(() => {});
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src]);
+  const delay = swingDelay();
+  return (
+    <>
+      <canvas ref={cv} aria-hidden className="pixelated absolute" style={{ left: `${area.x1}%`, top: `${area.y1}%`, width: `${area.x2 - area.x1}%`, height: `${area.y2 - area.y1}%` }} />
+      {swings.map((s, i) => {
+        const len = s.seatY - s.pivot[1]; // % of picture height
+        return (
+          <span key={i} aria-hidden className={busy[i] ? "peluche-swingset" : "peluche-swingset peluche-swingset-idle"}
+            style={{ left: `${s.chains[0]}%`, top: `${s.pivot[1]}%`, width: `${s.chains[1] - s.chains[0]}%`, height: `${len}%`, animationDelay: delay, animationDuration: `${SWING_PERIOD}s` }}>
+            <i className="peluche-chain" style={{ left: 0 }} />
+            <i className="peluche-chain" style={{ right: 0 }} />
+            <b className="peluche-seat" style={{ background: s.seat, borderColor: s.seatDark }} />
+          </span>
+        );
+      })}
+    </>
   );
 }
