@@ -5,6 +5,10 @@ import { SceneBackdrop } from "@/components/SceneBackdrop";
 import { CharacterSprite } from "@/components/CharacterSprite";
 import { ChangeCharacterMenu } from "@/components/ChangeCharacterMenu";
 import { characters, characterList, clientUrl, type CharacterId } from "@/lib/characters";
+import { ProtectedImage } from "@/components/ProtectedImage";
+import { prints } from "@/data/prints";
+
+const PREVIEW = ["tokyo-dance", "throne", "the-after", "meditation"];
 
 
 
@@ -297,6 +301,24 @@ function CharacterPage() {
             })}
           </ol>
         </section>
+
+        {id === "creator" && (
+          <section className="mt-16">
+            <Link to="/prints" className="group block">
+              <div className="flex items-end justify-between gap-6 border-b border-border pb-3">
+                <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted-foreground transition-colors group-hover:text-primary">
+                  Selected photography available as prints →
+                </span>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {prints.filter((p) => PREVIEW.includes(p.id)).map((p) => (
+                  <ProtectedImage key={p.id} src={p.image} alt={`${p.title}, ${p.location}`}
+                    className="aspect-[4/5] overflow-hidden bg-muted/40 transition-opacity group-hover:opacity-90 [&_img]:object-cover" />
+                ))}
+              </div>
+            </Link>
+          </section>
+        )}
 
         <section className="mt-20 rounded-md border border-border bg-card/60 p-8 backdrop-blur-sm">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">

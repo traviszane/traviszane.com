@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CharacterRouteImport } from './routes/$character'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as NewsletterRouteImport } from './routes/newsletter'
 import { Route as PelucheRouteImport } from './routes/peluche'
+import { Route as PrintsRouteImport } from './routes/prints'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as CharacterQuestRouteImport } from './routes/$character_.$quest'
 
@@ -31,9 +33,19 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NewsletterRoute = NewsletterRouteImport.update({
+  id: '/newsletter',
+  path: '/newsletter',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PelucheRoute = PelucheRouteImport.update({
   id: '/peluche',
   path: '/peluche',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrintsRoute = PrintsRouteImport.update({
+  id: '/prints',
+  path: '/prints',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -51,7 +63,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$character': typeof CharacterRoute
   '/about': typeof AboutRoute
+  '/newsletter': typeof NewsletterRoute
   '/peluche': typeof PelucheRoute
+  '/prints': typeof PrintsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$character/$quest': typeof CharacterQuestRoute
 }
@@ -59,7 +73,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$character': typeof CharacterRoute
   '/about': typeof AboutRoute
+  '/newsletter': typeof NewsletterRoute
   '/peluche': typeof PelucheRoute
+  '/prints': typeof PrintsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$character/$quest': typeof CharacterQuestRoute
 }
@@ -68,7 +84,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$character': typeof CharacterRoute
   '/about': typeof AboutRoute
+  '/newsletter': typeof NewsletterRoute
   '/peluche': typeof PelucheRoute
+  '/prints': typeof PrintsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$character_/$quest': typeof CharacterQuestRoute
 }
@@ -78,7 +96,9 @@ export interface FileRouteTypes {
     | '/'
     | '/$character'
     | '/about'
+    | '/newsletter'
     | '/peluche'
+    | '/prints'
     | '/sitemap.xml'
     | '/$character/$quest'
   fileRoutesByTo: FileRoutesByTo
@@ -86,7 +106,9 @@ export interface FileRouteTypes {
     | '/'
     | '/$character'
     | '/about'
+    | '/newsletter'
     | '/peluche'
+    | '/prints'
     | '/sitemap.xml'
     | '/$character/$quest'
   id:
@@ -94,7 +116,9 @@ export interface FileRouteTypes {
     | '/'
     | '/$character'
     | '/about'
+    | '/newsletter'
     | '/peluche'
+    | '/prints'
     | '/sitemap.xml'
     | '/$character_/$quest'
   fileRoutesById: FileRoutesById
@@ -103,7 +127,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CharacterRoute: typeof CharacterRoute
   AboutRoute: typeof AboutRoute
+  NewsletterRoute: typeof NewsletterRoute
   PelucheRoute: typeof PelucheRoute
+  PrintsRoute: typeof PrintsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   CharacterQuestRoute: typeof CharacterQuestRoute
 }
@@ -131,11 +157,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/newsletter': {
+      id: '/newsletter'
+      path: '/newsletter'
+      fullPath: '/newsletter'
+      preLoaderRoute: typeof NewsletterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/peluche': {
       id: '/peluche'
       path: '/peluche'
       fullPath: '/peluche'
       preLoaderRoute: typeof PelucheRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prints': {
+      id: '/prints'
+      path: '/prints'
+      fullPath: '/prints'
+      preLoaderRoute: typeof PrintsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -159,7 +199,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CharacterRoute: CharacterRoute,
   AboutRoute: AboutRoute,
+  NewsletterRoute: NewsletterRoute,
   PelucheRoute: PelucheRoute,
+  PrintsRoute: PrintsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   CharacterQuestRoute: CharacterQuestRoute,
 }

@@ -75,11 +75,11 @@ export const placeLines: Record<string, Partial<Record<PlushId, string>>> = {
     capychu: "The Foro Lindbergh has dancing on weekends! ...Wait. I pity the fool!",
   },
   playground: {
-    "tiger-piggy": "Davis has more bikes than people. I own most of them.",
+    "tiger-piggy": "The bike path by Sycamore Park crosses right over the highway on its own bridge. I ride it like a parade.",
     penguin: "UC Davis is the biggest UC campus. More than 5,000 acres of GREEN.",
     capybara: "Davis built a tunnel under the road just for toads. A town that respects small creatures.",
     "big-penpen": "Picnic Day is the biggest student-run event in the country! Bring snacks to share!",
-    capychu: "The Davis farmers market! Peaches! ...Ahem. I pity the fool!",
+    capychu: "Sycamore trees with spotty camouflage bark! ...Ahem. I pity the fool!",
   },
   mazamitla: {
     "tiger-piggy": "They call Mazamitla the Switzerland of Mexico. I have a Swiss bank account. Coincidence? No.",
@@ -276,6 +276,10 @@ export const placeLines: Record<string, Partial<Record<PlushId, string>>> = {
     seal: "A Barcelona architect, Domingo Triay, built it into the hill so it'd blend with the land. So gentle.",
     "big-penpen": "Carneros means 'rams' in Spanish! Sheep used to graze here. Woolly hugs!",
     capychu: "Fountains and sculptures everywhere! ...Ahem. I pity the fool!",
+  },
+  willowglen: {
+    penguin: "Willow Glen was its own little town until it joined San Jose in 1936. Lots of green trees. I approve.",
+    capychu: "A full mahjong set has 144 tiles! ...Ahem. I pity the fool!",
   },
   culdesac: {
     "tiger-piggy": "The U.S. Bicycling Hall of Fame is right here in Davis. My portrait goes up any day now.",

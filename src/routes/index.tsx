@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PeluchePlayground } from "@/components/PeluchePlayground";
 import { getHost } from "@/lib/host.functions";
 import { useState } from "react";
@@ -88,12 +88,18 @@ function PortfolioHome() {
           <div className="flex flex-wrap gap-6">
             <span><span className="text-foreground">↹</span> Tab to cycle</span>
             <span><span className="text-foreground">↵</span> Enter to select</span>
+            <span className="text-primary anim-flicker">Hover to focus</span>
           </div>
-          <span className="text-primary anim-flicker">Hover to focus</span>
+          <nav className="flex gap-6">
+            <Link to="/newsletter" className="hover:text-foreground transition-colors">Newsletter</Link>
+            <Link to="/prints" className="hover:text-foreground transition-colors">Prints</Link>
+          </nav>
           <span>© 2026 Travis Zane</span>
         </footer>
-        <footer className="relative z-20 mt-3 flex shrink-0 items-center justify-center border-t border-border bg-background/70 pt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground backdrop-blur-sm md:hidden">
-          © 2026 Travis Zane
+        <footer className="relative z-20 mt-3 flex shrink-0 items-center justify-center border-t border-border bg-background/70 pt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground backdrop-blur-sm md:hidden gap-5">
+          <Link to="/newsletter" className="hover:text-foreground transition-colors">Newsletter</Link>
+          <Link to="/prints" className="hover:text-foreground transition-colors">Prints</Link>
+          <span>© 2026 Travis Zane</span>
         </footer>
       </main>
     </div>

@@ -278,14 +278,14 @@ export const scenes: Scene[] = [
     },
   },
   {
-    id: "playground", section: "home", tz: "America/Los_Angeles", music: "jazz", alt: { night: playgroundNight }, terrain: { trees: [{ x1: 0, y1: 0, x2: 14, y2: 100 }, { x1: 0, y1: 0, x2: 100, y2: 14 }, { x1: 86, y1: 0, x2: 100, y2: 100 }, { x1: 0, y1: 84, x2: 100, y2: 100 }], leafMax: 120, leaves: ["green"] }, ambient: ["sunbeam", "grass"], label: "Playground, Davis", image: playground,
+    id: "playground", section: "home", tz: "America/Los_Angeles", music: "jazz", alt: { night: playgroundNight }, terrain: { trees: [{ x1: 0, y1: 0, x2: 14, y2: 100 }, { x1: 0, y1: 0, x2: 100, y2: 14 }, { x1: 86, y1: 0, x2: 100, y2: 100 }, { x1: 0, y1: 84, x2: 100, y2: 100 }], leafMax: 120, leaves: ["green"] }, ambient: ["sunbeam", "grass"], label: "Sycamore Park, Davis", image: playground,
     walk: { x1: 30, y1: 55, x2: 75, y2: 92 },
     zones: [
-      { kind: "slide", rect: { x1: 8, y1: 10, x2: 24, y2: 55 }, from: { x: 18, y: 22 }, to: { x: 14, y: 54 }, tunnel: true },
-      { kind: "swing", rect: { x1: 8, y1: 58, x2: 17, y2: 80 }, seat: { x: 13.3, y: 74.9 } },
-      { kind: "swing", rect: { x1: 17, y1: 58, x2: 26, y2: 80 }, seat: { x: 20.95, y: 74.9 } },
-      { kind: "slide", rect: { x1: 45, y1: 5, x2: 56, y2: 45 }, from: { x: 50, y: 14 }, to: { x: 50, y: 46 } },
-      { kind: "slide", rect: { x1: 76, y1: 15, x2: 94, y2: 47 }, from: { x: 80, y: 24 }, to: { x: 89, y: 47 } },
+      { kind: "slide", rect: { x1: 8, y1: 8, x2: 24, y2: 52 }, from: { x: 19, y: 15 }, to: { x: 14.5, y: 50 }, tunnel: true },
+      { kind: "swing", rect: { x1: 8, y1: 58, x2: 17, y2: 80 }, seat: { x: 13.18, y: 74.6 } },
+      { kind: "swing", rect: { x1: 17, y1: 58, x2: 26, y2: 80 }, seat: { x: 20.78, y: 74.6 } },
+      { kind: "slide", rect: { x1: 45, y1: 5, x2: 56, y2: 44 }, from: { x: 50.5, y: 13 }, to: { x: 50.5, y: 44 } },
+      { kind: "slide", rect: { x1: 76, y1: 14, x2: 94, y2: 45 }, from: { x: 80, y: 22 }, to: { x: 90, y: 44 } },
     ],
     favorites: ["miffy", "seal", "crab-piggy"],
     favoriteLine: {
@@ -695,6 +695,20 @@ scenes.push(
       "big-penpen": "The best time of the year is Christmas! Big Christmas hugs for everyone!",
     },
   }),
+  // Ah-Mah's family room: a mid-century house drawn from a text description only (no family photos uploaded, no address)
+  place("willowglen", "Ah-Mah's House, Willow Glen, San Jose", "log", "America/Los_Angeles", "guzheng", {
+    ambient: ["sunbeam"], terrain: {},
+    walk: r(8, 74, 92, 94), zones: [],
+    favorites: ["seal", "big-penpen", "tiger-piggy", "crab-piggy", "miffy", "capybara"],
+    favoriteLine: {
+      seal: "This is where Mijael met Travis's grandma, Ah-Mah! I cried a little. Happy tears.",
+      "big-penpen": "Ah-Mah is the peluches' best friend in the whole world. We miss her and love her so much. Biggest hug for Ah-Mah!",
+      "tiger-piggy": "Ah-Mah is a mahjong LEGEND. I let her win. ...Every single game.",
+      "crab-piggy": "We also went to Adrienne's wedding this trip! I cried, I danced, I wore my best claws, darling.",
+      miffy: "Click click click go the tiles! Ah-Mah, deal me in! Wiiiiiii!!",
+      capybara: "Ah-Mah always saves us a seat at the table. We miss you, Ah-Mah. Love you lots.",
+    },
+  }),
   place("caroadtrip", "Highway 1, Big Sur", "log", "America/Los_Angeles", "yacht", {
     ambient: [], terrain: { leaves: ["pine"] },
     walk: r(72, 76, 96, 94), zones: [{ kind: "tub", rect: r(34, 20, 51, 70) }],
@@ -892,6 +906,7 @@ const COUNTRY: Record<string, string> = {
   elpaso: "US",
   samalayuca: "MX",
   tahoe: "US",
+  willowglen: "US",
   oaxaca: "MX",
   guanajuato: "MX",
   artesa: "US",
@@ -920,7 +935,7 @@ export const flagOf = (s: Scene) => (COUNTRY[s.id] ?? "").split(" ").filter(Bool
 // Stage-select order: New, Travel Log, Home, then ??? — each in the owner's order. Places without a picture yet are left out.
 export const SECTIONS: { id: Section; label: string; ids: string[] }[] = [
   { id: "new", label: "New", ids: ["shibuya", "shanghai", "china", "beijing"] },
-  { id: "log", label: "Travel Log", ids: ["mazamitla", "guadalajara", "malinalco", "buenosaires", "iguazu", "rio", "saopaulo", "honolulu", "kona", "queretaro", "seoul", "okinawa", "osaka", "kyoto", "takayama", "onsen", "kamakura", "ikebukuro", "bahidora", "bogota", "tayrona", "minca", "medellin", "tequisquiapan", "healdsburg", "russianriver", "elpaso", "samalayuca", "tahoe", "oaxaca", "guanajuato", "artesa", "culdesac", "caroadtrip", "puebla", "valle", "tepoztlan", "zipolite"] },
+  { id: "log", label: "Travel Log", ids: ["mazamitla", "guadalajara", "malinalco", "buenosaires", "iguazu", "rio", "saopaulo", "honolulu", "kona", "queretaro", "seoul", "okinawa", "osaka", "kyoto", "takayama", "onsen", "kamakura", "ikebukuro", "bahidora", "bogota", "tayrona", "minca", "medellin", "tequisquiapan", "healdsburg", "russianriver", "elpaso", "samalayuca", "willowglen", "tahoe", "oaxaca", "guanajuato", "artesa", "caroadtrip", "culdesac", "puebla", "valle", "tepoztlan", "zipolite"] },
   { id: "home", label: "Home", ids: ["sf", "cdmx", "reforma", "lagunilla", "playground", "juarez"] },
   { id: "dream", label: "???", ids: ["rome", "hcmc", "yacht", "sweden", "berlin"] },
 ];

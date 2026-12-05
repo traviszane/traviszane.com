@@ -153,8 +153,8 @@ function WaterFx({ scene, tex, night, altNight = night, swingsBusy = [] }: { sce
   if (scene.id === "playground") return (
     <ImageSpace>
       <Swings src={scene.image} nightSrc={scene.alt?.night} night={altNight} busy={swingsBusy} swings={[
-        { pivot: [13.3, 59.1], chains: [11.6, 15.0], seatY: 75.2, seat: "#d8423a", seatDark: "#7a1f1a" },
-        { pivot: [20.95, 59.1], chains: [19.2, 22.7], seatY: 75.2, seat: "#3f7fd6", seatDark: "#1d3f78" },
+        { pivot: [13.18, 59.8], chains: [11.46, 14.9], seatY: 74.9, seat: "#d8423a", seatDark: "#7a1f1a" },
+        { pivot: [20.78, 59.8], chains: [19.06, 22.5], seatY: 74.9, seat: "#2f6fd6", seatDark: "#1d3f78" },
       ]} />
       <Bunnies paths={[
         { pts: [[30, 60], [44, 64], [54, 57], [40, 54]], dur: 15 },

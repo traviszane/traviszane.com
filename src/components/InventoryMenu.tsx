@@ -1,16 +1,20 @@
-import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
 const linkCls =
-  "block px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors whitespace-nowrap";
+  "group/item block px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors whitespace-nowrap";
 
+// Each live site with a short line saying what it is, so visitors know what they're opening.
 const external = [
-  { label: "Eyes on AI", href: "https://eyesonai.traviszane.com" },
-  { label: "Kit (Marketing OS)", href: "https://kit.traviszane.com" },
-  { label: "Zine Room", href: "https://zineroom.traviszane.com" },
-  { label: "OCDJ", href: "https://ocdj.traviszane.com" },
-  { label: "Peluche Park", href: "https://peluche.traviszane.com" },
+  { label: "Eyes on AI", note: "Daily AI sentiment tracker", href: "https://eyesonai.traviszane.com" },
+  { label: "Kit (Marketing OS)", note: "Open-source marketing system builder", href: "https://kit.traviszane.com" },
+  { label: "Zine Room", note: "Global multilingual zine library", href: "https://zineroom.traviszane.com" },
+  { label: "OCDJ", note: "Open-source DJ library organizer", href: "https://ocdj.traviszane.com" },
+  { label: "Peluche Park", note: "Interactive plushie travel playground", href: "https://peluche.traviszane.com" },
 ];
+
+/** Top-level link styled like the Inventory button. */
+export const navItemCls =
+  "font-mono text-[9px] tracking-[0.12em] sm:text-[11px] sm:tracking-[0.18em] uppercase text-muted-foreground hover:text-foreground data-[status=active]:text-foreground transition-colors";
 
 // Opens on hover (desktop) and on tap/click (phones, where hover and focus don't fire reliably).
 export function InventoryMenu({ align = "left" }: { align?: "left" | "right" }) {
@@ -50,9 +54,9 @@ export function InventoryMenu({ align = "left" }: { align?: "left" | "right" }) 
           role="menu"
           className="rounded-md border border-border bg-card/95 backdrop-blur-sm py-1 shadow-lg"
         >
-          <Link to="/about" role="menuitem" className={linkCls} onClick={() => setOpen(false)}>
-            About
-          </Link>
+          <p className="px-4 pt-1.5 pb-2 mb-1 border-b border-border font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground/70 whitespace-nowrap">
+            Live builds &amp; shipped domains
+          </p>
           {external.map((e) => (
             <a
               key={e.href}
@@ -64,6 +68,9 @@ export function InventoryMenu({ align = "left" }: { align?: "left" | "right" }) 
               onClick={() => setOpen(false)}
             >
               {e.label} ↗
+              <span className="block pt-0.5 font-sans text-[11px] normal-case tracking-normal text-muted-foreground/70 group-hover/item:text-primary/80">
+                {e.note}
+              </span>
             </a>
           ))}
         </div>

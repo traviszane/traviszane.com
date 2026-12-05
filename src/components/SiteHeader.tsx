@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ThemeToggle } from "./ThemeToggle";
 import { SocialLinks } from "./SocialLinks";
-import { InventoryMenu } from "./InventoryMenu";
+import { InventoryMenu, navItemCls } from "./InventoryMenu";
 
 export function SiteHeader() {
   return (
@@ -19,10 +19,12 @@ export function SiteHeader() {
         <SocialLinks />
         <span aria-hidden className="h-4 w-px bg-border" />
         <InventoryMenu />
+        <Link to="/about" className={navItemCls}>About</Link>
       </nav>
 
-      <div className="flex flex-1 justify-center sm:hidden">
+      <div className="flex flex-1 items-center justify-center gap-4 sm:hidden">
         <InventoryMenu />
+        <Link to="/about" className={navItemCls}>About</Link>
       </div>
 
       <div className="flex shrink-0 items-center">
