@@ -152,7 +152,7 @@ function WaterFx({ scene, tex, night, swingsBusy = [] }: { scene: (typeof scenes
   // Davis: three little bunnies hop around on the grass.
   if (scene.id === "playground") return (
     <ImageSpace>
-      <Swings src={tex} busy={swingsBusy} swings={[
+      <Swings src={scene.image} nightSrc={scene.alt?.night} night={night} busy={swingsBusy} swings={[
         { pivot: [13.3, 59.1], chains: [11.6, 15.0], seatY: 75.2, seat: "#d8423a", seatDark: "#7a1f1a" },
         { pivot: [20.95, 59.1], chains: [19.2, 22.7], seatY: 75.2, seat: "#3f7fd6", seatDark: "#1d3f78" },
       ]} />
@@ -643,7 +643,10 @@ export function PeluchePlayground() {
             )) : kind === "patrons" ? JUAREZ_PATRONS.map(([x, y], k) => (
               <span key={kind + k} className="peluche-soot" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-k * 0.6}s` }}><i /><i /><b>{k % 3 === 0 ? "🍸" : k % 3 === 1 ? "🍹" : "🥃"}</b></span>
             )) : kind === "aurora" || kind === "glow" || kind === "neon" || kind === "mist" || kind === "sunbeam"
-            ? <span key={kind} className={`peluche-${kind} absolute inset-0`} />
+            ? kind === "sunbeam"
+              // daylight only: fades out with the sun
+              ? <span key={kind} className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: 1 - clock.night }}><span className="peluche-sunbeam absolute inset-0" /></span>
+              : <span key={kind} className={`peluche-${kind} absolute inset-0`} />
             : Array.from({ length: kind === "grass" ? 16 : 12 }, (_, k) => (
               <span key={kind + k} className={`peluche-p peluche-${kind}`} style={{ left: `${(k * 37 + 11) % 100}%`, top: kind === "grass" ? `${80 + ((k * 13) % 18)}%` : kind === "pixels" ? `${4 + ((k * 17) % 40)}%` : kind === "steam" || kind === "sparkle" ? `${55 + ((k * 23) % 40)}%` : undefined, animationDelay: `${-((k * 1.7) % 9)}s`, animationDuration: `${(kind === "grass" ? 2.4 : kind === "pixels" ? 1.6 : 7) + (k % 4) * (kind === "pixels" ? 0.4 : 1.3)}s` }} />
             )))}
@@ -685,10 +688,10 @@ export function PeluchePlayground() {
             </>);
           })()}
         </div>
-        <h1 className={`pointer-events-none absolute transition-opacity duration-700 ${titleOn || (scene.section === "new" && !revealed.has(scene.id)) ? "opacity-100" : "opacity-0"} left-2 top-2 z-[400] font-mono text-[9px] uppercase tracking-[0.2em] sm:left-3 sm:top-3 sm:text-xs sm:tracking-[0.3em] text-card-foreground`}>
-          <span className="peluche-rainbow bg-card px-2 py-1">{lang === "es" ? "Parque de Peluches" : "Peluche Park"}<span className="text-muted-foreground"> · </span>{scene.section === "new" && !revealed.has(scene.id)
-            ? <button type="button" onClick={() => reveal(scene.id)} className="peluche-reveal pointer-events-auto text-muted-foreground" title={lang === "es" ? "Toca para revelar" : "Click to reveal"} aria-label={lang === "es" ? "Revelar el nombre del lugar" : "Reveal the place name"}><span aria-hidden>{t(scene.label)}</span></button>
-            : <span className="text-muted-foreground">{t(scene.label)} <span className="normal-case tracking-normal">{flagOf(scene)}</span></span>}</span>
+        <h1 className={`pointer-events-none absolute transition-opacity duration-700 ${titleOn || (scene.section === "new" && !revealed.has(scene.id)) ? "opacity-100" : "opacity-0"} left-2 top-2 z-[400] font-mono text-[9px] uppercase tracking-[0.2em] sm:left-3 sm:top-3 sm:text-xs sm:tracking-[0.3em] text-white`}>
+          <span className="peluche-rainbow bg-neutral-950/85 px-2 py-1"><span className="peluche-rainbow-text">{lang === "es" ? "Parque de Peluches" : "Peluche Park"}</span><span className="text-white/50"> · </span>{scene.section === "new" && !revealed.has(scene.id)
+            ? <button type="button" onClick={() => reveal(scene.id)} className="peluche-reveal pointer-events-auto text-white" title={lang === "es" ? "Toca para revelar" : "Click to reveal"} aria-label={lang === "es" ? "Revelar el nombre del lugar" : "Reveal the place name"}><span aria-hidden>{t(scene.label)}</span></button>
+            : <span className="text-white">{t(scene.label)} <span className="normal-case tracking-normal">{flagOf(scene)}</span></span>}</span>
         </h1>
         {plushies.map((p, i) => {
           const at = pos[i]!;

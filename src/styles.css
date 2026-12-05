@@ -373,6 +373,10 @@
 .peluche-glint { position: absolute; width: 0.45cqw; height: 0.45cqw; background: #fff; rotate: 45deg; box-shadow: 0 0 0.5cqw #fff; animation: peluche-twinkle 2.6s ease-in-out infinite; }
 
 /* Thin rainbow outline */
+/* "Peluche Park": soft pastel rainbow letters that drift slowly */
+.peluche-rainbow-text { background: linear-gradient(90deg, #ff9aa2, #ffc48a, #fff07a, #9be8a8, #8fd3ff, #b9a6ff, #ffa6dc, #ff9aa2); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: peluche-rainbow-drift 10s linear infinite; }
+@keyframes peluche-rainbow-drift { to { background-position: 200% 0; } }
+@media (prefers-reduced-motion: reduce) { .peluche-rainbow-text { animation: none; } }
 .peluche-rainbow { border: 1.5px solid; border-image: linear-gradient(90deg, #ff6b6b, #ffb347, #ffe66d, #6bdc8b, #5ec8ff, #a78bfa, #ff7ac6) 1; }
 
 /* Billboards: halo in the screen's own colour + a light sweep across the glass */
@@ -425,6 +429,8 @@
 /* Night: birds, bunnies and bikes go to bed. */
 .peluche-critter { transition: opacity 1.2s; }
 [data-night] .peluche-critter { opacity: 0 !important; }
+/* grass blades take the night colour instead of glowing daytime green */
+[data-night] .peluche-grass { background: #24503a; }
 
 /* Dance party: every move lasts 1 or 2 beats (--beat is set from the music's BPM). */
 .peluche-dance { animation-duration: var(--beat); animation-timing-function: ease-in-out; animation-iteration-count: infinite; transform-origin: 50% 100%; }

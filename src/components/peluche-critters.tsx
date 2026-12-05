@@ -259,21 +259,10 @@ export function Traffic({ src, tex, road, erase = [], lanes, scale = 8, night = 
   );
 }
 
-// ---- swings ----------------------------------------------------------------
-/** Shared clock so every swing (and the plushie riding it) is at the same point of its arc. */
-export const SWING_PERIOD = 2.4;
-export const swingDelay = () => `${-((performance.now() / 1000) % SWING_PERIOD)}s`;
-
-export type SwingSpec = { pivot: [number, number]; chains: [number, number]; seatY: number; seat: string; seatDark: string };
-/** Real swings: the swings painted into the picture are painted over (each row filled from just beside them),
- * then each swing is drawn as two chains and a seat hanging from the top bar and swings on its pivot.
- * `busy[i]` = a plushie is riding swing i (big arc); empty swings just sway. All in % of the picture. */
-export function Swings({ src, swings, busy }: { src: string; swings: SwingSpec[]; busy: boolean[] }) {
+type Area = { x1: number; x2: number; y1: number; y2: number };
+/** One picture's copy of the swing area with the painted swings filled in from the pixels right beside them. */
+function SwingPatch({ src, area, swings, style }: { src: string; area: Area; swings: SwingSpec[]; style: React.CSSProperties }) {
   const cv = useRef<HTMLCanvasElement>(null);
-  const area = {
-    x1: Math.min(...swings.map((s) => s.chains[0])) - 1.5, x2: Math.max(...swings.map((s) => s.chains[1])) + 1.5,
-    y1: Math.min(...swings.map((s) => s.pivot[1])) + 0.6, y2: Math.max(...swings.map((s) => s.seatY)) + 1.6,
-  };
   useEffect(() => {
     let live = true;
     const img = new Image();
@@ -314,10 +303,31 @@ export function Swings({ src, swings, busy }: { src: string; swings: SwingSpec[]
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src]);
+  return <canvas ref={cv} aria-hidden className="pixelated absolute transition-opacity duration-1000 ease-out" style={style} />;
+}
+
+// ---- swings ----------------------------------------------------------------
+/** Shared clock so every swing (and the plushie riding it) is at the same point of its arc. */
+export const SWING_PERIOD = 2.4;
+export const swingDelay = () => `${-((performance.now() / 1000) % SWING_PERIOD)}s`;
+
+export type SwingSpec = { pivot: [number, number]; chains: [number, number]; seatY: number; seat: string; seatDark: string };
+/** Real swings: the swings painted into the picture are painted over (each row filled from just beside them),
+ * then each swing is drawn as two chains and a seat hanging from the top bar and swings on its pivot.
+ * `busy[i]` = a plushie is riding swing i (big arc); empty swings just sway. All in % of the picture. */
+export function Swings({ src, nightSrc, night = 0, swings, busy }: { src: string; nightSrc?: string; night?: number; swings: SwingSpec[]; busy: boolean[] }) {
+  const area = {
+    x1: Math.min(...swings.map((s) => s.chains[0])) - 1.5, x2: Math.max(...swings.map((s) => s.chains[1])) + 1.5,
+    y1: Math.min(...swings.map((s) => s.pivot[1])) + 0.6, y2: Math.max(...swings.map((s) => s.seatY)) + 1.6,
+  };
+  // The patch is cut from both pictures and faded like the scene's own day/night pictures, so it always
+  // matches what is behind it (at dusk the scene is a blend of the two).
+  const box = { left: `${area.x1}%`, top: `${area.y1}%`, width: `${area.x2 - area.x1}%`, height: `${area.y2 - area.y1}%` };
   const delay = swingDelay();
   return (
     <>
-      <canvas ref={cv} aria-hidden className="pixelated absolute" style={{ left: `${area.x1}%`, top: `${area.y1}%`, width: `${area.x2 - area.x1}%`, height: `${area.y2 - area.y1}%` }} />
+      <SwingPatch src={src} area={area} swings={swings} style={box} />
+      {nightSrc && <SwingPatch src={nightSrc} area={area} swings={swings} style={{ ...box, opacity: night }} />}
       {swings.map((s, i) => {
         const len = s.seatY - s.pivot[1]; // % of picture height
         return (
