@@ -74,7 +74,10 @@ export function SceneFx({ scene, tex, night }: { scene: Scene; tex: string; nigh
         </div>
       ))}
       {fx.birds && fx.birds.length > 2 && (
-        <Birds routes={[0, 1, 2].map((k) => ({ perches: fx.birds!.filter((_, j) => (j + k) % 3 !== 0), hop: 5.5 + k, delay: k * 2 }))} />
+        // birds go to sleep at night
+        <div className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: 1 - night }}>
+          <Birds routes={[0, 1, 2].map((k) => ({ perches: fx.birds!.filter((_, j) => (j + k) % 3 !== 0), hop: 5.5 + k, delay: k * 2 }))} />
+        </div>
       )}
     </ImageSpace>
   );

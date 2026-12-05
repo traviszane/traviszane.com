@@ -623,16 +623,16 @@ scenes.push(
       seal: "It's so quiet out here. Just us and the dunes.",
     },
   }),
-  place("tahoe", "Lakeshore, South Lake Tahoe", "log", "America/Los_Angeles", "yacht", {
-    ambient: [], terrain: { sky: 12, leaves: ["pine"], trees: [r(0, 0, 10, 100), r(88, 0, 100, 55)] },
-    walk: r(14, 66, 86, 90), zones: [{ kind: "water", rect: r(5, 24, 88, 56) }], swim: true,
-    fx: { layers: [clouds(8), { rects: [r(0, 18, 92, 62)], test: "teal", kind: "sparkle", amount: 0.12, speed: 0.12, freq: 70 },
-      { rects: [r(0, 18, 92, 62)], test: "blue", kind: "ripple", amount: 0.2, speed: 0.1, freq: 50 }] },
+  place("tahoe", "Fallen Leaf Lake, South Lake Tahoe", "log", "America/Los_Angeles", "yacht", {
+    ambient: [], terrain: { sky: 10, leaves: ["pine"], trees: [r(0, 56, 9, 100), r(90, 40, 100, 80)] },
+    walk: r(28, 78, 84, 93), zones: [{ kind: "water", rect: r(4, 46, 44, 76) }], swim: true,
+    fx: { layers: [clouds(12), { rects: [r(0, 38, 72, 88)], test: "teal", kind: "sparkle", amount: 0.12, speed: 0.12, freq: 70 },
+      { rects: [r(0, 38, 72, 88)], test: "blue", kind: "ripple", amount: 0.2, speed: 0.1, freq: 50 }] },
     favorites: ["penguin", "seal", "capybara"],
     favoriteLine: {
       penguin: "Water so clear I can count every fish!",
-      seal: "Snowy mountains and a blue lake. Postcard perfect.",
-      capybara: "Lake Tahoe: very cold water. I'll be in the hot tub.",
+      seal: "Mount Tallac and a quiet blue lake. Postcard perfect.",
+      capybara: "Mountain lake: very cold water. I'll be in the hot tub.",
     },
   }),
   place("oaxaca", "Santo Domingo, Oaxaca", "log", MX, "mariachi", {
@@ -678,6 +678,21 @@ scenes.push(
       miffy: "Fountain stairs! Water slides all the way down! Wiiiiiii!!",
       "tiger-piggy": "A castle hidden inside a hill. Obviously my summer palace.",
       penguin: "A GREEN roof! The greenest winery in Napa. I'm moving in.",
+    },
+  }),
+  place("culdesac", "The Cul-de-sac, Davis", "log", "America/Los_Angeles", "jazz", {
+    ambient: [], terrain: { sky: 10, leaves: ["autumn"] },
+    walk: r(20, 74, 80, 94), zones: [],
+    // birds hop between the autumn trees by day (they sleep at night, when the Christmas lights come on)
+    fx: { layers: [clouds(8)], birds: [[12, 22], [22, 16], [29, 14], [71, 12], [80, 18], [88, 30]] },
+    favorites: ["capybara", "crab-piggy", "penguin", "miffy", "seal", "big-penpen"],
+    favoriteLine: {
+      capybara: "Aaron sleeps till 4pm here. Finally, somebody who understands me.",
+      "crab-piggy": "Nolan and Nan already opened the wine. Pour me a glass, darling.",
+      penguin: "Nolan's inside watching TV. I'll join him if there's a show about fish.",
+      miffy: "Nan's sorting through her clothes again! Can I try on the sparkly ones?",
+      seal: "Mijael's first real Christmas! His own stocking and all the presents under the tree. My heart!",
+      "big-penpen": "The best time of the year is Christmas! Big Christmas hugs for everyone!",
     },
   }),
   place("caroadtrip", "Highway 1, Big Sur", "log", "America/Los_Angeles", "yacht", {
@@ -880,6 +895,7 @@ const COUNTRY: Record<string, string> = {
   oaxaca: "MX",
   guanajuato: "MX",
   artesa: "US",
+  culdesac: "US",
   caroadtrip: "US",
   puebla: "MX",
   valle: "MX",
@@ -904,7 +920,7 @@ export const flagOf = (s: Scene) => (COUNTRY[s.id] ?? "").split(" ").filter(Bool
 // Stage-select order: New, Travel Log, Home, then ??? — each in the owner's order. Places without a picture yet are left out.
 export const SECTIONS: { id: Section; label: string; ids: string[] }[] = [
   { id: "new", label: "New", ids: ["shibuya", "shanghai", "china", "beijing"] },
-  { id: "log", label: "Travel Log", ids: ["mazamitla", "guadalajara", "malinalco", "buenosaires", "iguazu", "rio", "saopaulo", "honolulu", "kona", "queretaro", "seoul", "okinawa", "osaka", "kyoto", "takayama", "onsen", "kamakura", "ikebukuro", "bahidora", "bogota", "tayrona", "minca", "medellin", "tequisquiapan", "healdsburg", "russianriver", "elpaso", "samalayuca", "tahoe", "oaxaca", "guanajuato", "artesa", "caroadtrip", "puebla", "valle", "tepoztlan", "zipolite"] },
+  { id: "log", label: "Travel Log", ids: ["mazamitla", "guadalajara", "malinalco", "buenosaires", "iguazu", "rio", "saopaulo", "honolulu", "kona", "queretaro", "seoul", "okinawa", "osaka", "kyoto", "takayama", "onsen", "kamakura", "ikebukuro", "bahidora", "bogota", "tayrona", "minca", "medellin", "tequisquiapan", "healdsburg", "russianriver", "elpaso", "samalayuca", "tahoe", "oaxaca", "guanajuato", "artesa", "culdesac", "caroadtrip", "puebla", "valle", "tepoztlan", "zipolite"] },
   { id: "home", label: "Home", ids: ["sf", "cdmx", "reforma", "lagunilla", "playground", "juarez"] },
   { id: "dream", label: "???", ids: ["rome", "hcmc", "yacht", "sweden", "berlin"] },
 ];

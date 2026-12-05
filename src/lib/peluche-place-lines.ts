@@ -250,11 +250,11 @@ export const placeLines: Record<string, Partial<Record<PlushId, string>>> = {
     capychu: "Sandboarding! Wheee... oops: I pity the fool!",
   },
   tahoe: {
-    "tiger-piggy": "Lake Tahoe is over 500 meters deep. I've touched the bottom. Twice.",
-    "crab-piggy": "Mark Twain called Tahoe 'the fairest picture the whole earth affords'. He hadn't met me.",
-    miffy: "Sledding down the snowy hill! Wiiiiiii!!",
-    "big-penpen": "The water's so clear you can see 20 meters down! Look, a fish! Hi fish!",
-    capychu: "Emerald Bay! ...Wait. I pity the fool!",
+    "tiger-piggy": "Fallen Leaf Lake is over 100 meters deep. A glacier dug it just for me.",
+    "crab-piggy": "Little cabins from the 1930s, tucked in the pines. Vintage, like my charm.",
+    miffy: "Glen Alpine Falls is right up the trail! Natural water slide! Wiiiiiii!!",
+    "big-penpen": "This lake's creek flows into Lake Tahoe, and salmon swim up it every fall! Hi salmon!",
+    capychu: "Mount Tallac is right there! ...Wait. I pity the fool!",
   },
   oaxaca: {
     "tiger-piggy": "Oaxaca has seven famous moles. I invented all of them. You're welcome.",
@@ -276,6 +276,10 @@ export const placeLines: Record<string, Partial<Record<PlushId, string>>> = {
     seal: "A Barcelona architect, Domingo Triay, built it into the hill so it'd blend with the land. So gentle.",
     "big-penpen": "Carneros means 'rams' in Spanish! Sheep used to graze here. Woolly hugs!",
     capychu: "Fountains and sculptures everywhere! ...Ahem. I pity the fool!",
+  },
+  culdesac: {
+    "tiger-piggy": "The U.S. Bicycling Hall of Fame is right here in Davis. My portrait goes up any day now.",
+    capychu: "Davis is the Bicycle Capital of America! ...Wait. I pity the fool!",
   },
   caroadtrip: {
     "crab-piggy": "Bixby Bridge was built in 1932. It's been waiting 90 years for my photo.",
