@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SceneBackdrop } from "@/components/SceneBackdrop";
 import { ChangeCharacterMenu } from "@/components/ChangeCharacterMenu";
 import { QuestEmbed, type Embed } from "@/components/QuestEmbed";
+import { ReceiptArtifacts } from "@/components/ReceiptArtifacts";
 import { characters, clientUrl, type CharacterId } from "@/lib/characters";
 
 
@@ -309,11 +310,27 @@ function QuestPage() {
               </section>
             )}
 
-            {d.metrics && d.metrics.length > 0 && (
+            {((d.metrics?.length ?? 0) > 0 || d.outcomeText || (d.outcomeItems?.length ?? 0) > 0) && (
               <section className="mt-12 anim-fade-up">
                 <h2 className="font-mono text-[10px] uppercase tracking-[0.28em]" style={{ color }}>
                   ◆ The Outcome
                 </h2>
+                {d.outcomeText && (
+                  <p className="mt-3 text-base md:text-lg text-foreground/90 leading-relaxed max-w-2xl">
+                    {renderLinked(d.outcomeText)}
+                  </p>
+                )}
+                {d.outcomeItems && d.outcomeItems.length > 0 && (
+                  <ul className="mt-4 space-y-2 max-w-2xl">
+                    {d.outcomeItems.map((w) => (
+                      <li key={w} className="flex gap-3 text-sm md:text-base text-foreground/85 leading-relaxed">
+                        <span aria-hidden style={{ color }}>▸</span>
+                        <span>{renderLinked(w)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {d.metrics && d.metrics.length > 0 && (
                 <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {d.metrics.map((m) => (
                     <div
@@ -329,6 +346,16 @@ function QuestPage() {
                     </div>
                   ))}
                 </div>
+                )}
+              </section>
+            )}
+
+            {d.artifacts && d.artifacts.length > 0 && (
+              <section className="mt-12 anim-fade-up">
+                <h2 className="font-mono text-[10px] uppercase tracking-[0.28em]" style={{ color }}>
+                  ◆ Receipts
+                </h2>
+                <ReceiptArtifacts items={d.artifacts} color={color} />
               </section>
             )}
 

@@ -5,6 +5,7 @@ import { SceneBackdrop } from "@/components/SceneBackdrop";
 import { CharacterSprite } from "@/components/CharacterSprite";
 import { ChangeCharacterMenu } from "@/components/ChangeCharacterMenu";
 import { characters, characterList, clientUrl, type CharacterId } from "@/lib/characters";
+import { ReceiptIcon } from "@/components/ReceiptArtifacts";
 import { ProtectedImage } from "@/components/ProtectedImage";
 import { prints } from "@/data/prints";
 
@@ -148,8 +149,11 @@ function CharacterPage() {
                       boxShadow: `inset 0 0 0 1px color-mix(in oklab, ${color} 10%, transparent)`,
                     }}
                   >
-                    <div className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground leading-tight">
-                      {s.label}
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground leading-tight">
+                        {s.label}
+                      </div>
+                      {s.icon && <ReceiptIcon id={s.icon} color={color} />}
                     </div>
                     <div
                       className="mt-1 font-display italic text-3xl tabular-nums leading-none"

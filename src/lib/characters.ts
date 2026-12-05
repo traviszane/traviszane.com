@@ -118,6 +118,7 @@ import pelucheIguazu from "@/assets/quests/peluche-park/iguazu.jpg";
 // Marketing OS Kit
 import kitHome from "@/assets/quests/marketing-os-kit/kit-home.jpg";
 import type { Embed } from "@/components/QuestEmbed";
+import type { ReceiptArtifact, ReceiptIconId } from "@/components/ReceiptArtifacts";
 
 export type CharacterId = "writer" | "marketer" | "creator";
 
@@ -148,6 +149,12 @@ export interface QuestDetails {
   approach?: string;
   workItems?: string[];
   metrics?: { label: string; value: string }[];
+  /** Paragraph under "The Outcome" (with or without metrics). */
+  outcomeText?: string;
+  /** Bullet list under "The Outcome". */
+  outcomeItems?: string[];
+  /** Code-drawn receipt cards (press clipping, script slate, awards, museum label, essay). */
+  artifacts?: ReceiptArtifact[];
   embeds?: Embed[];
   gallery?: GalleryItem[];
   /** Free-form image cards rendered at their natural aspect ratio (e.g. portrait analytics screenshots). */
@@ -192,6 +199,8 @@ export interface Stat {
 export interface XPStat {
   label: string;
   value: string;
+  /** small badge drawn on the hero receipt card */
+  icon?: ReceiptIconId;
 }
 
 export interface Character {
@@ -246,10 +255,10 @@ export const characters: Record<CharacterId, Character> = {
     painterlyVideoDark: spriteWriterVideoDark,
     colorVar: "--writer",
     xp: [
-      { label: "Words drafted", value: "700K+" },
-      { label: "Manuscripts drafted", value: "4" },
-      { label: "Print run funded", value: "3,000" },
-      { label: "Grants & honors", value: "3" },
+      { label: "Sold-out print run", value: "3,000", icon: "print-run" },
+      { label: "Amazon category rank", value: "#1", icon: "rank" },
+      { label: "Grants & honors", value: "3", icon: "laurel" },
+      { label: "Publishing streak", value: "2 yrs", icon: "streak" },
     ],
     skills: [
       { label: "Voice", tier: "S-TIER" },
@@ -267,10 +276,10 @@ export const characters: Record<CharacterId, Character> = {
         slug: "revolukin-magazine",
         title: "Revolukin: Independent Print Magazine & Anthology",
         meta: "Quest I — Publication",
-        description: "$20K raised. 3,000 copies. 7,000+ contributors. Print isn't dead!",
+        description: "$20K raised on Kickstarter. 3,000-copy print run sold out. 184 pages. 7,000+ community contributors.",
         tags: ["Print", "Editorial", "Community"],
         goal: "Create an independent print magazine at a time when everyone said print was dead, celebrating revolutionary kin: kind people doing cool things that make the world a better place.",
-        outcome: "$20K raised on Kickstarter. 3,000 copies printed. 184 pages. 7,000+ community contributors.",
+        outcome: "$20K raised on Kickstarter. 3,000-copy print run sold out. 184 pages. 7,000+ community contributors.",
         details: {
           role: "Founder & Editor-in-Chief",
           timeframe: "2019",
@@ -282,12 +291,13 @@ export const characters: Record<CharacterId, Character> = {
             "Founded and edited Revolukin Magazine",
             "$20,000 Kickstarter campaign conceived and executed",
             "184-page Issue 1 designed, edited, and published",
-            "3,000 print copies produced and distributed",
+            "3,000-copy print run produced, distributed, and sold out",
             "7,000+ community contributors amassed",
           ],
+          outcomeText: "$20K raised on Kickstarter. 3,000-copy print run sold out. 184 pages. 7,000+ community contributors.",
           metrics: [
             { label: "Raised", value: "$20K" },
-            { label: "Copies", value: "3,000" },
+            { label: "Copies sold out", value: "3,000" },
             { label: "Pages", value: "184" },
             { label: "Contributors", value: "7,000+" },
           ],
@@ -413,13 +423,97 @@ export const characters: Record<CharacterId, Character> = {
         ],
       },
       {
+        slug: "science-editorial-scriptwriting",
+        title: "Quanta Magazine & UNLEASHED: Science Editorial & Documentary Scriptwriting",
+        meta: "Quest IV — Journalism",
+        description: "Translating complex scientific research and lived social issues into accessible editorial stories and documentary film.",
+        tags: ["Scriptwriting", "Science Journalism", "Editorial"],
+        goal: "Bridge rigorous subject matter and narrative structure—making theoretical science intelligible to general readers and shaping real-world stories for documentary film.",
+        outcome: "Produced editorial stories on math, physics, and computer science as a Fellow at Quanta Magazine (Simons Foundation), and wrote the narrative script for UNLEASHED's documentary debut on Refinery29.",
+        details: {
+          role: "Multimedia Fellow · Narrative Scriptwriter",
+          situation:
+            "Technical research and real-world social issues often fail to reach general audiences for opposite reasons: theoretical science gets locked behind academic jargon, while advocacy storytelling can slip into abstraction when it lacks a grounded human arc. Across two New York editorial roles—at the Simons Foundation's Quanta Magazine and the documentary storytelling nonprofit UNLEASHED—the challenge was turning dense, high-stakes subject matter into disciplined narrative prose and scripts.",
+          approach:
+            "Treat clarity as a structural discipline rather than a simplification. At Quanta, that meant collaborating directly with researchers, editors, and art directors to find the central conceptual tension inside a math, physics, or computer science paper before drafting a single line. At UNLEASHED, it meant anchoring documentary scripting in lived human detail, letting firsthand testimony carry the emotional weight without heavy-handed exposition.",
+          workItems: [
+            "Science journalism at Quanta Magazine: translating new breakthroughs in math, physics, and computer science for general readers",
+            "Editorial and art collaboration with researchers, editors, and art directors so every story held both scientific rigor and narrative clarity",
+            "Documentary scriptwriting: wrote the narrative script for UNLEASHED's documentary debut on Refinery29",
+          ],
+          outcomeText:
+            "Delivered published science journalism for one of the flagship publications in mathematical and physical sciences, and scripted a documentary release that debuted nationally on Refinery29—demonstrating range across technical reporting and narrative filmmaking.",
+          artifacts: [
+            {
+              kind: "press",
+              eyebrow: "Quanta Magazine · Simons Foundation",
+              title: "Multimedia Fellow — Science Editorial",
+              summary: "Translated new research in mathematics, physics, and computer science into clear, narrative stories for general readers.",
+              tags: ["Math", "Physics", "CS"],
+            },
+            {
+              kind: "slate",
+              header: "Script // Documentary",
+              title: "UNLEASHED — Refinery29 Premiere",
+              role: "Role: Narrative Scriptwriter",
+              beats: ["Research", "Interview Arc", "Voiceover Script"],
+            },
+          ],
+        },
+      },
+      {
+        slug: "cultural-criticism-research",
+        title: "Cultural Criticism, Research & Literary Honors",
+        meta: "Quest V — Essays",
+        description: "Essays on queer theory, identity, and belonging alongside research-driven writing recognized through University of California grants and institutional exhibitions.",
+        tags: ["Cultural Criticism", "Queer Theory", "Research Writing"],
+        goal: "Examine identity, belonging, and cultural psychology through long-form essays and research that connect lived experience with critical theory.",
+        outcome: "Awarded the UCEAP Paul Duttenhaver Scholarship for writing and research abroad, the UCSB Dean's Award for public service and writing, and a full URCA Research Grant for a cultural psychology thesis—with written work also selected for exhibition at the Japanese American National Museum.",
+        details: {
+          role: "Essayist & Researcher",
+          situation:
+            "Questions of identity, bicultural memory, and queer belonging are often split into two disconnected tracks: peer-reviewed academic research that rarely leaves university journals, or personal essays that lack structural rigor. Across university research labs, international field study, and independent criticism, the goal was to build a body of writing that held both analytical depth and literary voice.",
+          approach:
+            "Pair empirical inquiry with personal and critical essay writing. Whether synthesizing cognitive and cultural psychology literature or unpacking queer theory, each piece was built around a clear thesis, precise language, and lived cultural texture—allowing academic concepts to function as tools for understanding everyday human relationships.",
+          workItems: [
+            "Cultural and queer criticism, including essays on Eve Kosofsky Sedgwick, allyship, and identity",
+            "Empirical thesis and literature synthesis in UCSB's cultural psychology lab, plus a literature review on STEM education",
+            "Exhibition writing exploring culture, technology, and mental health",
+          ],
+          outcomeItems: [
+            "UCEAP Paul Duttenhaver Scholarship, for writing and research abroad",
+            "UCSB Dean's Award, for public service and writing",
+            "Full URCA Research Grant, for an undergraduate thesis in cultural psychology",
+            "Exhibition selection at the Japanese American National Museum in Los Angeles",
+          ],
+          artifacts: [
+            { kind: "award", institution: "University of California (UCEAP)", title: "Paul Duttenhaver Scholarship", citation: "Awarded for writing & research abroad" },
+            { kind: "award", institution: "UC Santa Barbara", title: "Dean's Award", citation: "Excellence in public service & writing" },
+            { kind: "award", institution: "UC Santa Barbara", title: "URCA Research Grant", citation: "Distinguished undergraduate thesis in cultural psychology" },
+            {
+              kind: "placard",
+              eyebrow: "Exhibition Selection // Los Angeles",
+              title: "Japanese American National Museum",
+              note: "Selected original writing and documentary photography exploring culture, technology, and mental health.",
+            },
+            {
+              kind: "essay",
+              eyebrow: "Featured Essay · Cultural Criticism",
+              title: "Eve Kosofsky Sedgwick & Queer Theory",
+              dek: "Reading Sedgwick's ideas alongside allyship and identity, and what they ask of everyday relationships.",
+              // href: "https://…",  // add the essay's link here to make the card clickable
+            },
+          ],
+        },
+      },
+      {
         slug: "trilogy-in-progress",
-        title: "Autofiction Trilogy: 700,000 Words Across Three Manuscripts",
-        meta: "Quest IV — Long Form",
-        description: "700,000+ words and counting.",
+        title: "Autofiction Trilogy: Three Interlocking Novels",
+        meta: "Quest VI — Long Form",
+        description: "Three novels drawn from real life, drafted in full and now being revised together as one connected arc.",
         tags: ["Autofiction", "Long-Form", "Literary"],
         goal: "Write three full-length novels—narratives tied together—drawing from real life experiences.",
-        outcome: "Over 700,000 words drafted across three manuscripts. Currently in editing and revision.",
+        outcome: "All three manuscripts are fully drafted and moving through editing and revision as a single arc, each book shaped to stand alone and to lead into the next.",
         details: {
           role: "Author",
           timeframe: "Ongoing",
@@ -438,24 +532,6 @@ export const characters: Record<CharacterId, Character> = {
             { label: "Words drafted", value: "700K+" },
           ],
         },
-      },
-      {
-        slug: "science-editorial-scriptwriting",
-        title: "Quanta Magazine & UNLEASHED: Science Editorial & Documentary Scriptwriting",
-        meta: "Quest V — Journalism",
-        description: "Translating complex scientific research and lived social issues into accessible editorial stories and documentary film.",
-        tags: ["Scriptwriting", "Science Journalism", "Editorial"],
-        goal: "Bridge rigorous subject matter and narrative structure—making theoretical science intelligible to general readers and shaping real-world stories for documentary film.",
-        outcome: "Produced editorial stories on math, physics, and computer science as a Fellow at Quanta Magazine (Simons Foundation), and wrote the narrative script for UNLEASHED's documentary debut on Refinery29.",
-      },
-      {
-        slug: "cultural-criticism-research",
-        title: "Cultural Criticism, Research & Literary Honors",
-        meta: "Quest VI — Essays",
-        description: "Essays on queer theory, identity, and belonging alongside research-driven writing recognized through University of California grants and institutional exhibitions.",
-        tags: ["Cultural Criticism", "Queer Theory", "Research Writing"],
-        goal: "Examine identity, belonging, and cultural psychology through long-form essays and research that connect lived experience with critical theory.",
-        outcome: "Awarded the UCEAP Paul Duttenhaver Scholarship for writing and research abroad, the UCSB Dean's Award for public service and writing, and a full URCA Research Grant for an undergraduate thesis in cultural psychology—with written work also selected for exhibition at the Japanese American National Museum in Los Angeles.",
       },
     ],
   },
@@ -1238,49 +1314,9 @@ export const characters: Record<CharacterId, Character> = {
         ],
       },
       {
-        slug: "youtube",
-        title: "Experimental Video Essays & Short Films",
-        meta: "Quest VI — Film",
-        description: "Documentary shorts, personal films, and branded content.",
-        tags: ["Documentary", "Short Film", "Art"],
-        goal: "Develop a distinct visual voice through film and video: documentary-style, narrative-driven, intimate. Treat the camera as a tool for emotional honesty, not just documentation.",
-        outcome: "A body of work spanning documentary series, personal memoir, and shorts on uncertainty.",
-        details: {
-          role: "Director & Editor",
-          timeframe: "2016 – Present",
-          situation:
-            "Develop a distinct visual voice through film and video: documentary-style, narrative-driven, intimate. Treat the camera as a tool for emotional honesty, not just documentation.",
-          approach:
-            "A body of work built around the belief that the most interesting films are about ordinary people in specific places at particular moments, and that the job of the filmmaker is to show up, pay attention, and get out of the way.",
-          sections: [
-            {
-              heading: "Isla Vista & UCSB Series",
-              body: "A four-part documentary series exploring the UC Santa Barbara and Isla Vista experience, built from footage shot in 2017. An attempt to preserve what makes a community of young people navigating their lives genuinely special: the magic of a place we once called home, continuing to teach and embolden us long after we've left.",
-            },
-            {
-              heading: "96 Years: A Film for My Grandmother",
-              body: "A visual memoir for Jeanette Zane's 96th birthday, built around an interview conducted in 2016. A film about joy, loss, memory, and what it means to have lived a full life, including footage from Hawaii, California, New England, and Oahu spanning 2016–2019.",
-            },
-            {
-              heading: "Shorts on Uncertainty: \"Joy\" + \"Floating\"",
-              body: "Two short films made in the first year after moving from California to New York City. An attempt to capture the multifaceted nature of joy amid uncertainty, celebrating the people, places, and moments that give us a reason to keep going.",
-            },
-          ],
-          embeds: [
-            yt("https://youtu.be/4gN4ovbrhnQ"),
-            yt("https://youtu.be/PI_P_-Q0UfA"),
-            yt("https://youtu.be/YxJvjbgW_58"),
-            yt("https://www.youtube.com/watch?v=RuuiooyNCcs"),
-          ],
-        },
-        ctas: [
-          { label: "View the Channel", href: "https://youtube.com/@traviszane" },
-        ],
-      },
-      {
         slug: "photography",
-        title: "Exhibition at the Japanese American National Museum",
-        meta: "Quest VII — Photography",
+        title: "Editorial Exhibition at the Japanese American National Museum",
+        meta: "Quest VI — Photography",
         description: "Documentary photography and writing selected for exhibition in Los Angeles.",
         tags: ["Editorial", "Documentary", "Art"],
         goal: "Document life experience through photography, capturing the textures of culture, environment, technology, and mental health that are quintessential to the 'American experience.'",
@@ -1321,6 +1357,46 @@ export const characters: Record<CharacterId, Character> = {
             { src: photo18, alt: "Photography portfolio" },
           ],
         },
+      },
+      {
+        slug: "youtube",
+        title: "Experimental Video Essays & Short Films",
+        meta: "Quest VII — Film",
+        description: "Documentary shorts, personal films, and branded content.",
+        tags: ["Documentary", "Short Film", "Art"],
+        goal: "Develop a distinct visual voice through film and video: documentary-style, narrative-driven, intimate. Treat the camera as a tool for emotional honesty, not just documentation.",
+        outcome: "A body of work spanning documentary series, personal memoir, and shorts on uncertainty.",
+        details: {
+          role: "Director & Editor",
+          timeframe: "2016 – Present",
+          situation:
+            "Develop a distinct visual voice through film and video: documentary-style, narrative-driven, intimate. Treat the camera as a tool for emotional honesty, not just documentation.",
+          approach:
+            "A body of work built around the belief that the most interesting films are about ordinary people in specific places at particular moments, and that the job of the filmmaker is to show up, pay attention, and get out of the way.",
+          sections: [
+            {
+              heading: "Isla Vista & UCSB Series",
+              body: "A four-part documentary series exploring the UC Santa Barbara and Isla Vista experience, built from footage shot in 2017. An attempt to preserve what makes a community of young people navigating their lives genuinely special: the magic of a place we once called home, continuing to teach and embolden us long after we've left.",
+            },
+            {
+              heading: "96 Years: A Film for My Grandmother",
+              body: "A visual memoir for Jeanette Zane's 96th birthday, built around an interview conducted in 2016. A film about joy, loss, memory, and what it means to have lived a full life, including footage from Hawaii, California, New England, and Oahu spanning 2016–2019.",
+            },
+            {
+              heading: "Shorts on Uncertainty: \"Joy\" + \"Floating\"",
+              body: "Two short films made in the first year after moving from California to New York City. An attempt to capture the multifaceted nature of joy amid uncertainty, celebrating the people, places, and moments that give us a reason to keep going.",
+            },
+          ],
+          embeds: [
+            yt("https://youtu.be/4gN4ovbrhnQ"),
+            yt("https://youtu.be/PI_P_-Q0UfA"),
+            yt("https://youtu.be/YxJvjbgW_58"),
+            yt("https://www.youtube.com/watch?v=RuuiooyNCcs"),
+          ],
+        },
+        ctas: [
+          { label: "View the Channel", href: "https://youtube.com/@traviszane" },
+        ],
       },
       {
         slug: "branded-content",
