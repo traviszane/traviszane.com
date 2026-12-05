@@ -221,6 +221,13 @@ export const placeLines: Record<string, Partial<Record<PlushId, string>>> = {
     "big-penpen": "There are opal mines nearby! Shiny rocks for everyone!",
     capychu: "Wine and cheese route! Yum... oops: I pity the fool!",
   },
+  healdsburg: {
+    "tiger-piggy": "Three wine valleys meet right at Healdsburg: Russian River, Dry Creek and Alexander. All three report to me.",
+    penguin: "Matrix has a pond AND a bocce court! I'm rolling the green ball.",
+    miffy: "Mazzocco grows Zinfandel grapes! Can I squish them with my feet? Wiiiiiii!!",
+    "big-penpen": "Pezzi King is run by one family, the Wilsons. Big family, big hugs!",
+    capychu: "Dry Creek Zinfandel! ...Wait, no. I pity the fool!",
+  },
   russianriver: {
     "tiger-piggy": "The Colonel Armstrong redwood is over 1,400 years old. We went to school together.",
     "crab-piggy": "Johnson's Beach has rented river floats since 1918. I've been floating fabulously ever since.",
@@ -262,6 +269,13 @@ export const placeLines: Record<string, Partial<Record<PlushId, string>>> = {
     seal: "The Pípila statue watches over the city from the hill. Like a big brother.",
     "big-penpen": "Every October, the Cervantino festival fills the streets with music! Hug the whole festival!",
     capychu: "The Mummy Museum! Spooky... I mean: I pity the fool!",
+  },
+  artesa: {
+    "crab-piggy": "Artesa means 'handcrafted' in Catalan. Like me. Handcrafted, one of a kind.",
+    capybara: "The whole winery is hidden under a grass roof. Finally, a building that naps like me.",
+    seal: "A Barcelona architect, Domingo Triay, built it into the hill so it'd blend with the land. So gentle.",
+    "big-penpen": "Carneros means 'rams' in Spanish! Sheep used to graze here. Woolly hugs!",
+    capychu: "Fountains and sculptures everywhere! ...Ahem. I pity the fool!",
   },
   caroadtrip: {
     "crab-piggy": "Bixby Bridge was built in 1932. It's been waiting 90 years for my photo.",

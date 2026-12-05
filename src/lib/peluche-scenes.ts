@@ -572,6 +572,17 @@ scenes.push(
       seal: "A pink church and rows of grapevines. So peaceful.",
     },
   }),
+  place("healdsburg", "Wine Country, Healdsburg", "log", "America/Los_Angeles", "jazz", {
+    ambient: [], terrain: { sky: 12, leaves: ["green"] },
+    walk: r(28, 62, 72, 92), zones: [],
+    fx: { layers: [clouds(12), { rects: [r(0, 58, 11, 70)], test: "blue", kind: "ripple", amount: 0.3, speed: 0.2, freq: 60 }] },
+    favorites: ["crab-piggy", "seal", "capybara"],
+    favoriteLine: {
+      "crab-piggy": "Three wineries in one day? Darling, that's called a warm-up.",
+      seal: "Wisteria on the patio, a pond, a glass of Pinot. Healdsburg feels like a hug.",
+      capybara: "Wine tasting is just sitting in the sun with snacks. I've trained my whole life for this.",
+    },
+  }),
   place("russianriver", "Russian River, Guerneville", "log", "America/Los_Angeles", "yacht", {
     ambient: [], terrain: { leaves: ["pine"], trees: [r(0, 0, 100, 30)] },
     walk: r(15, 72, 85, 92), zones: [{ kind: "water", rect: r(0, 38, 100, 66) }], swim: true,
@@ -652,6 +663,21 @@ scenes.push(
       miffy: "Crayon houses! Every color in the box lives here.",
       "tiger-piggy": "GTO! And we stopped in San Miguel on the way. Tiger approves.",
       penguin: "A rooftop pool and a cold beer. Penguin paradise.",
+    },
+  }),
+  place("artesa", "Artesa Winery, Napa", "log", "America/Los_Angeles", "bossa", {
+    ambient: [], terrain: { sky: 12, leaves: ["green"] },
+    walk: r(34, 66, 70, 90), zones: [],
+    fx: { layers: [
+      clouds(12),
+      { rects: [r(16, 40, 53, 70), r(52, 42, 77, 61)], test: "teal", kind: "ripple", amount: 0.3, speed: 0.2, freq: 60 },
+      { rects: [r(55, 16, 100, 26)], test: "blue", kind: "ripple", amount: 0.2, speed: 0.1, freq: 40 },
+    ] },
+    favorites: ["miffy", "tiger-piggy", "penguin"],
+    favoriteLine: {
+      miffy: "Fountain stairs! Water slides all the way down! Wiiiiiii!!",
+      "tiger-piggy": "A castle hidden inside a hill. Obviously my summer palace.",
+      penguin: "A GREEN roof! The greenest winery in Napa. I'm moving in.",
     },
   }),
   place("caroadtrip", "Highway 1, Big Sur", "log", "America/Los_Angeles", "yacht", {
@@ -846,12 +872,14 @@ const COUNTRY: Record<string, string> = {
   minca: "CO",
   medellin: "CO",
   tequisquiapan: "MX",
+  healdsburg: "US",
   russianriver: "US",
   elpaso: "US",
   samalayuca: "MX",
   tahoe: "US",
   oaxaca: "MX",
   guanajuato: "MX",
+  artesa: "US",
   caroadtrip: "US",
   puebla: "MX",
   valle: "MX",
@@ -876,7 +904,7 @@ export const flagOf = (s: Scene) => (COUNTRY[s.id] ?? "").split(" ").filter(Bool
 // Stage-select order: New, Travel Log, Home, then ??? — each in the owner's order. Places without a picture yet are left out.
 export const SECTIONS: { id: Section; label: string; ids: string[] }[] = [
   { id: "new", label: "New", ids: ["shibuya", "shanghai", "china", "beijing"] },
-  { id: "log", label: "Travel Log", ids: ["mazamitla", "guadalajara", "malinalco", "buenosaires", "iguazu", "rio", "saopaulo", "honolulu", "kona", "queretaro", "seoul", "okinawa", "osaka", "kyoto", "takayama", "onsen", "kamakura", "ikebukuro", "bahidora", "bogota", "tayrona", "minca", "medellin", "tequisquiapan", "russianriver", "elpaso", "samalayuca", "tahoe", "oaxaca", "guanajuato", "caroadtrip", "puebla", "valle", "tepoztlan", "zipolite"] },
+  { id: "log", label: "Travel Log", ids: ["mazamitla", "guadalajara", "malinalco", "buenosaires", "iguazu", "rio", "saopaulo", "honolulu", "kona", "queretaro", "seoul", "okinawa", "osaka", "kyoto", "takayama", "onsen", "kamakura", "ikebukuro", "bahidora", "bogota", "tayrona", "minca", "medellin", "tequisquiapan", "healdsburg", "russianriver", "elpaso", "samalayuca", "tahoe", "oaxaca", "guanajuato", "artesa", "caroadtrip", "puebla", "valle", "tepoztlan", "zipolite"] },
   { id: "home", label: "Home", ids: ["sf", "cdmx", "reforma", "lagunilla", "playground", "juarez"] },
   { id: "dream", label: "???", ids: ["rome", "hcmc", "yacht", "sweden", "berlin"] },
 ];
