@@ -104,7 +104,7 @@ export const prints: Print[] = [
     descriptionEs: "La vida en las calles periféricas de Tokio, donde los timbres de las bicicletas, los pasos y las motocicletas componen una canción cotidiana.",
   },
   {
-    id: "mah-jong-waterfall", title: "Mah Jong Waterfall", location: "Tokyo, Japan", year: 2025, image: mahJong,
+    id: "mah-jong-waterfall", title: "Mah Jong Waterfall", location: "San Jose, California", year: 2018, image: mahJong,
     aspectRatio: "portrait", ratio: 800 / 1200, availableTiers: UP_TO_MEDIUM, soldOut: false,
     description: "My grandmother's hand, forever associated with the click of resin, followed by a bright laugh that dazzled like a shooting star whenever she drew a winning tile.",
     descriptionEs: "La mano de mi abuela, que siempre asociaré con el chasquido de la resina y una risa que brillaba como una estrella fugaz cada vez que sacaba una ficha ganadora.",

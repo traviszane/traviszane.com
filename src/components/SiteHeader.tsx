@@ -18,13 +18,13 @@ export function SiteHeader() {
       <nav className="absolute left-1/2 -translate-x-1/2 hidden sm:flex items-center gap-4">
         <SocialLinks />
         <span aria-hidden className="h-4 w-px bg-border" />
-        <InventoryMenu />
         <Link to="/about" className={navItemCls}>About</Link>
+        <InventoryMenu />
       </nav>
 
       <div className="flex flex-1 items-center justify-center gap-4 sm:hidden">
-        <InventoryMenu />
         <Link to="/about" className={navItemCls}>About</Link>
+        <InventoryMenu />
       </div>
 
       <div className="flex shrink-0 items-center">

@@ -9,6 +9,7 @@ import { characterList, type CharacterId } from "@/lib/characters";
 import backdropUrl from "@/assets/scene-backdrop.jpg";
 import { pelucheHead } from "@/lib/peluche-head";
 import { NewsletterPopover } from "@/components/NewsletterPopover";
+import { PrintsPreview } from "@/components/PrintsPreview";
 
 export const Route = createFileRoute("/")({
   beforeLoad: async () => {
@@ -22,20 +23,20 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Pick a character—Writer, Marketer, or Creator—and explore the work behind each path of Travis Zane's portfolio.",
+          "Pick a character—Marketer, Creator, or Writer—and explore the work behind each path of Travis Zane's portfolio.",
       },
       { property: "og:title", content: "Choose your character." },
       {
         property: "og:description",
         content:
-          "A portfolio shaped like a character-select screen. Pick the Writer, Marketer, or Creator to explore each body of work.",
+          "A portfolio shaped like a character-select screen. Pick the Marketer, Creator, or Writer to explore each body of work.",
       },
       { property: "og:url", content: "https://traviszane.com/" },
       { name: "twitter:title", content: "Choose your character." },
       {
         name: "twitter:description",
         content:
-          "A portfolio shaped like a character-select screen. Pick the Writer, Marketer, or Creator to explore each body of work.",
+          "A portfolio shaped like a character-select screen. Pick the Marketer, Creator, or Writer to explore each body of work.",
       },
     ],
     links: [
@@ -88,20 +89,20 @@ function PortfolioHome() {
         </section>
 
         <footer className="relative z-20 mt-3 hidden shrink-0 items-center justify-between border-t border-border bg-background/70 pt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground backdrop-blur-sm md:flex">
-          <div className="flex flex-wrap gap-6">
+          <div className="flex flex-wrap items-center gap-4 text-[8px] tracking-[0.15em] text-muted-foreground/70">
             <span><span className="text-foreground">↹</span> Tab to cycle</span>
             <span><span className="text-foreground">↵</span> Enter to select</span>
             <span className="text-primary anim-flicker">Hover to focus</span>
           </div>
           <nav className="flex gap-6">
             <NewsletterPopover className="uppercase hover:text-foreground data-[state=open]:text-foreground transition-colors" />
-            <Link to="/prints" className="hover:text-foreground transition-colors">Prints</Link>
+            <PrintsPreview className="hover:text-foreground data-[state=open]:text-foreground transition-colors" />
           </nav>
           <span>© 2026 Travis Zane</span>
         </footer>
         <footer className="relative z-20 mt-3 flex shrink-0 items-center justify-center border-t border-border bg-background/70 pt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground backdrop-blur-sm md:hidden gap-5">
           <NewsletterPopover className="uppercase hover:text-foreground data-[state=open]:text-foreground transition-colors" />
-          <Link to="/prints" className="hover:text-foreground transition-colors">Prints</Link>
+          <PrintsPreview className="hover:text-foreground data-[state=open]:text-foreground transition-colors" />
           <span>© 2026 Travis Zane</span>
         </footer>
       </main>

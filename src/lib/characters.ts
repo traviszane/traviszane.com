@@ -246,10 +246,10 @@ export const characters: Record<CharacterId, Character> = {
     painterlyVideoDark: spriteWriterVideoDark,
     colorVar: "--writer",
     xp: [
-      { label: "Stories written", value: "20+" },
-      { label: "Awards granted", value: "5" },
-      { label: "Novels drafted", value: "4" },
-      { label: "Publications shipped", value: "3" },
+      { label: "Words drafted", value: "700K+" },
+      { label: "Manuscripts drafted", value: "4" },
+      { label: "Print run funded", value: "3,000" },
+      { label: "Grants & honors", value: "3" },
     ],
     skills: [
       { label: "Voice", tier: "S-TIER" },
@@ -264,9 +264,102 @@ export const characters: Record<CharacterId, Character> = {
     abilities: ["Essay", "Memoir", "Literary Fiction", "Editing", "Newsletter"],
     chapters: [
       {
+        slug: "revolukin-magazine",
+        title: "Revolukin: Independent Print Magazine & Anthology",
+        meta: "Quest I — Publication",
+        description: "$20K raised. 3,000 copies. 7,000+ contributors. Print isn't dead!",
+        tags: ["Print", "Editorial", "Community"],
+        goal: "Create an independent print magazine at a time when everyone said print was dead, celebrating revolutionary kin: kind people doing cool things that make the world a better place.",
+        outcome: "$20K raised on Kickstarter. 3,000 copies printed. 184 pages. 7,000+ community contributors.",
+        details: {
+          role: "Founder & Editor-in-Chief",
+          timeframe: "2019",
+          situation:
+            "Create an independent print magazine at a time when everyone said print was dead, celebrating \"revolutionary kin\" (kind people doing cool things that make the world a better place) through personal essays, editorials, and interviews.",
+          approach:
+            "Launched a Kickstarter campaign in 2019, raised $20,000, and produced a 184-page debut issue exploring the human concept of time. Three sections: Introspection (personal essays), Invention (editorials with creative influencers), Inquiry (interviews with artists, researchers, and activists).",
+          workItems: [
+            "Founded and edited Revolukin Magazine",
+            "$20,000 Kickstarter campaign conceived and executed",
+            "184-page Issue 1 designed, edited, and published",
+            "3,000 print copies produced and distributed",
+            "7,000+ community contributors amassed",
+          ],
+          metrics: [
+            { label: "Raised", value: "$20K" },
+            { label: "Copies", value: "3,000" },
+            { label: "Pages", value: "184" },
+            { label: "Contributors", value: "7,000+" },
+          ],
+          gallery: [
+            { src: rev1, alt: "Revolukin Magazine — cover and spread" },
+            { src: rev2, alt: "Revolukin Magazine — cover and spread" },
+            { src: rev3, alt: "Revolukin Magazine — cover and spread" },
+          ],
+          pressLinks: [
+            {
+              label: "Revolukin Magazine on Kickstarter",
+              url: "https://www.kickstarter.com/projects/traviszane/revolukin-magazine",
+            },
+          ],
+        },
+        ctas: [
+          {
+            label: "Download the Magazine (PDF)",
+            href: "/quest-assets/revolukin-issue-1.pdf",
+          },
+        ],
+      },
+      {
+        slug: "half-thoughts",
+        title: "Half Thoughts: Satirical Poetry & Cultural Commentary",
+        meta: "Quest II — Publication",
+        description: "A book that started as a parody and became something true.",
+        tags: ["Poetry", "Self-Publishing", "Satire"],
+        goal: "Write a book with the goal of making something fun, an experiment in form triggered by a TikTok spiral about what \"good writing\" actually is.",
+        outcome: "Named \"#1 New Release in LGBTQ+ Poetry.\" 5-star ratings across countries.",
+        details: {
+          role: "Author, Designer & Publisher",
+          timeframe: "2024 – 2025",
+          situation:
+            "Write a book with the goal of making something fun, an experiment in form triggered by a TikTok spiral about what \"good writing\" actually is.",
+          approach:
+            "Half Thoughts began as a response to a style of social media poetry that felt too simple, and evolved into a genuine reckoning with that instinct. The book is split into three sections (Sex, Society, Self), each introduced by a prose essay.",
+          workItems: [
+            "Conceived, written, designed, and self-published in under a year",
+            "210 pages of poetry and prose",
+            "Available globally on Amazon in print and Kindle",
+          ],
+          metrics: [
+            { value: "#1 New Release", label: "on Amazon" },
+            { value: "5-Star", label: "Average Rating" },
+            { value: "Global", label: "Availability" },
+          ],
+          testimonials: [
+            "A window into the author's world, and a mirror to your own.",
+            "Genuine, honest, and authentic. Each poem is a beautiful exploration of love, sex, identity, and the struggle of life.",
+            "Full of many \"makes ya think\" bits.",
+          ],
+          gallery: [
+            { src: amazonListing, alt: "Half Thoughts on Amazon — #1 New Release in LGBTQ+ Poetry" },
+            { src: ht1, alt: "Half Thoughts — interior spread" },
+            { src: ht2, alt: "Half Thoughts — interior spread" },
+            { src: ht3, alt: "Half Thoughts — interior spread" },
+            { src: ht4, alt: "Half Thoughts — interior spread" },
+            { src: ht5, alt: "Half Thoughts — interior spread" },
+          ],
+        },
+        ctas: [
+          {
+            label: "View the Book",
+            href: "https://amazon.com/Half-Thoughts-Phrases-Society-Disillusionment/dp/B0DZV9KHSQ",
+          },
+        ],
+      },
+      {
         slug: "sleepover",
-        title: "Sleepover",
-        meta: "Quest I — Newsletter",
+        title: "Sleepover: Essays on Belonging & Modern Culture",
+        meta: "Quest III — Newsletter",
         description: "Meditations on life and culture.",
         tags: ["Essay", "Culture", "Community"],
         goal: "Build a dedicated readership around modern culture and the art of living, connecting with a community of readers and writers.",
@@ -320,101 +413,8 @@ export const characters: Record<CharacterId, Character> = {
         ],
       },
       {
-        slug: "half-thoughts",
-        title: "Half Thoughts",
-        meta: "Quest II — Publication",
-        description: "A book that started as a parody and became something true.",
-        tags: ["Poetry", "Self-Publishing", "Satire"],
-        goal: "Write a book with the goal of making something fun, an experiment in form triggered by a TikTok spiral about what \"good writing\" actually is.",
-        outcome: "Named \"#1 New Release in LGBTQ+ Poetry.\" 5-star ratings across countries.",
-        details: {
-          role: "Author, Designer & Publisher",
-          timeframe: "2024 – 2025",
-          situation:
-            "Write a book with the goal of making something fun, an experiment in form triggered by a TikTok spiral about what \"good writing\" actually is.",
-          approach:
-            "Half Thoughts began as a response to a style of social media poetry that felt too simple, and evolved into a genuine reckoning with that instinct. The book is split into three sections (Sex, Society, Self), each introduced by a prose essay.",
-          workItems: [
-            "Conceived, written, designed, and self-published in under a year",
-            "210 pages of poetry and prose",
-            "Available globally on Amazon in print and Kindle",
-          ],
-          metrics: [
-            { value: "#1 New Release", label: "on Amazon" },
-            { value: "5-Star", label: "Average Rating" },
-            { value: "Global", label: "Availability" },
-          ],
-          testimonials: [
-            "A window into the author's world, and a mirror to your own.",
-            "Genuine, honest, and authentic. Each poem is a beautiful exploration of love, sex, identity, and the struggle of life.",
-            "Full of many \"makes ya think\" bits.",
-          ],
-          gallery: [
-            { src: amazonListing, alt: "Half Thoughts on Amazon — #1 New Release in LGBTQ+ Poetry" },
-            { src: ht1, alt: "Half Thoughts — interior spread" },
-            { src: ht2, alt: "Half Thoughts — interior spread" },
-            { src: ht3, alt: "Half Thoughts — interior spread" },
-            { src: ht4, alt: "Half Thoughts — interior spread" },
-            { src: ht5, alt: "Half Thoughts — interior spread" },
-          ],
-        },
-        ctas: [
-          {
-            label: "View the Book",
-            href: "https://amazon.com/Half-Thoughts-Phrases-Society-Disillusionment/dp/B0DZV9KHSQ",
-          },
-        ],
-      },
-      {
-        slug: "revolukin-magazine",
-        title: "Revolukin Magazine",
-        meta: "Quest III — Publication",
-        description: "$20K raised. 3,000 copies. 7,000+ contributors. Print isn't dead!",
-        tags: ["Print", "Editorial", "Community"],
-        goal: "Create an independent print magazine at a time when everyone said print was dead, celebrating revolutionary kin: kind people doing cool things that make the world a better place.",
-        outcome: "$20K raised on Kickstarter. 3,000 copies printed. 184 pages. 7,000+ community contributors.",
-        details: {
-          role: "Founder & Editor-in-Chief",
-          timeframe: "2019",
-          situation:
-            "Create an independent print magazine at a time when everyone said print was dead, celebrating \"revolutionary kin\" (kind people doing cool things that make the world a better place) through personal essays, editorials, and interviews.",
-          approach:
-            "Launched a Kickstarter campaign in 2019, raised $20,000, and produced a 184-page debut issue exploring the human concept of time. Three sections: Introspection (personal essays), Invention (editorials with creative influencers), Inquiry (interviews with artists, researchers, and activists).",
-          workItems: [
-            "Founded and edited Revolukin Magazine",
-            "$20,000 Kickstarter campaign conceived and executed",
-            "184-page Issue 1 designed, edited, and published",
-            "3,000 print copies produced and distributed",
-            "7,000+ community contributors amassed",
-          ],
-          metrics: [
-            { label: "Raised", value: "$20K" },
-            { label: "Copies", value: "3,000" },
-            { label: "Pages", value: "184" },
-            { label: "Contributors", value: "7,000+" },
-          ],
-          gallery: [
-            { src: rev1, alt: "Revolukin Magazine — cover and spread" },
-            { src: rev2, alt: "Revolukin Magazine — cover and spread" },
-            { src: rev3, alt: "Revolukin Magazine — cover and spread" },
-          ],
-          pressLinks: [
-            {
-              label: "Revolukin Magazine on Kickstarter",
-              url: "https://www.kickstarter.com/projects/traviszane/revolukin-magazine",
-            },
-          ],
-        },
-        ctas: [
-          {
-            label: "Download the Magazine (PDF)",
-            href: "/quest-assets/revolukin-issue-1.pdf",
-          },
-        ],
-      },
-      {
         slug: "trilogy-in-progress",
-        title: "A Trilogy (In Progress)",
+        title: "Autofiction Trilogy: 700,000 Words Across Three Manuscripts",
         meta: "Quest IV — Long Form",
         description: "700,000+ words and counting.",
         tags: ["Autofiction", "Long-Form", "Literary"],
@@ -438,6 +438,24 @@ export const characters: Record<CharacterId, Character> = {
             { label: "Words drafted", value: "700K+" },
           ],
         },
+      },
+      {
+        slug: "science-editorial-scriptwriting",
+        title: "Quanta Magazine & UNLEASHED: Science Editorial & Documentary Scriptwriting",
+        meta: "Quest V — Journalism",
+        description: "Translating complex scientific research and lived social issues into accessible editorial stories and documentary film.",
+        tags: ["Scriptwriting", "Science Journalism", "Editorial"],
+        goal: "Bridge rigorous subject matter and narrative structure—making theoretical science intelligible to general readers and shaping real-world stories for documentary film.",
+        outcome: "Produced editorial stories on math, physics, and computer science as a Fellow at Quanta Magazine (Simons Foundation), and wrote the narrative script for UNLEASHED's documentary debut on Refinery29.",
+      },
+      {
+        slug: "cultural-criticism-research",
+        title: "Cultural Criticism, Research & Literary Honors",
+        meta: "Quest VI — Essays",
+        description: "Essays on queer theory, identity, and belonging alongside research-driven writing recognized through University of California grants and institutional exhibitions.",
+        tags: ["Cultural Criticism", "Queer Theory", "Research Writing"],
+        goal: "Examine identity, belonging, and cultural psychology through long-form essays and research that connect lived experience with critical theory.",
+        outcome: "Awarded the UCEAP Paul Duttenhaver Scholarship for writing and research abroad, the UCSB Dean's Award for public service and writing, and a full URCA Research Grant for an undergraduate thesis in cultural psychology—with written work also selected for exhibition at the Japanese American National Museum in Los Angeles.",
       },
     ],
   },
@@ -606,7 +624,7 @@ export const characters: Record<CharacterId, Character> = {
         description: "Making verifiable AI playable and impossible to ignore.",
         tags: ["GTM", "Campaign", "Content", "Product Marketing"],
         goal: "Make zero-knowledge machine learning legible (and exciting) to developers and mainstream audiences, without alienating either.",
-        outcome: "144,309 unique users, 3.75M+ AI proofs, 1.7M+ launch views, and 30+ enterprise partners.",
+        outcome: "144,309 unique users and 1.7M+ launch views.",
         details: {
           client: "Lagrange",
           role: "Head of Marketing",
@@ -626,9 +644,7 @@ export const characters: Record<CharacterId, Character> = {
           ],
           metrics: [
             { label: "Unique users", value: "144,309" },
-            { label: "AI proofs", value: "3.75M+" },
             { label: "Launch views", value: "1.7M+" },
-            { label: "Partners", value: "30+" },
           ],
           embeds: [
             tw("https://x.com/lagrangedev/status/1899853992714498449"),
@@ -1348,6 +1364,6 @@ export const characters: Record<CharacterId, Character> = {
 
 export const characterList: Character[] = [
   characters.marketer,
-  characters.writer,
   characters.creator,
+  characters.writer,
 ];
