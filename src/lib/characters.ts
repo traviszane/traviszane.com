@@ -1049,7 +1049,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "zine-room",
         title: "A Global, Multilingual Zine Library",
-        meta: "Quest I — Editorial & Multilingual Systems",
+        meta: "Quest I — Creative Code",
         description: "Collecting public-domain and Creative Commons zines from the Internet Archive, generating context notes and 10-language translations, and gating publication behind PR review.",
         tags: ["Editorial Systems", "Multilingual UX", "Automation", "MCP"],
         goal: "Surface independent zines from around the world in a reader's language with historical/scene context—while filtering out institutional noise, respecting licenses, preventing hallucinated backstory, and keeping human approval before publishing.",
@@ -1074,7 +1074,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "ocdj",
         title: "Open-Source DJ Library Organization",
-        meta: "Quest II — Creative Tooling & Audio Workflows",
+        meta: "Quest II — Creative Code",
         description: "Python tooling for Rekordbox audits, offline spectral audio checks, artist origin and vocal language tags, and multi-store crate buy-lists.",
         tags: ["Creative Tooling", "Python", "Audio Analysis", "DJ Workflows"],
         goal: "Keep large DJ libraries clean, verified, and set-ready—catching low-quality or transcoded files, tagging artist origin and vocal language reliably, protecting existing cues/ratings/backups, and turning crate gaps into track sourcing links.",
@@ -1098,9 +1098,9 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "peluche-park",
         title: "Peluche Park",
-        meta: "Quest III — Interactive Gift & Creative Code",
+        meta: "Quest III — Creative Code",
         description: "A pixel-art park where our stuffed animals travel through every place we've been together, built as a gift for my partner's 40th birthday and our second anniversary.",
-        tags: ["Creative Code", "WebGL", "Figma", "AI Characters", "AI Music", "Gift"],
+        tags: ["TypeScript", "React", "TanStack Start", "Cloudflare Workers", "WebGL / GLSL", "Web Audio API", "Gemini API", "Python", "FFmpeg", "Tailwind CSS", "Figma"],
         cardGoal: "Turn our family of stuffed animals into a tiny world we can visit together, for a 40th birthday and a second anniversary.",
         goal: "Make something that only the two of us could have: our stuffed animals, in their own voices, wandering through the places we come from and the places we've been together.",
         outcome: "Live at peluche.traviszane.com: 50 places across our travel log, our homes and a few dream trips, 8 plushies with their own voices and something to say about every place, a dance party with its own music for each place, drag-and-drop play, motion made from the pictures themselves, and a chat that opens with a magic word.",
@@ -1120,6 +1120,7 @@ export const characters: Record<CharacterId, Character> = {
             "Designed 50 places in four sections (New, Travel Log, Home and ???), each labeled \"Spot, City\" with its country flag: the Travel Log runs in the order we went, from Mazamitla, Guadalajara and Malinalco to Iguazú, Kona, Okinawa, Takayama, Tayrona, Samalayuca, Oaxaca and Zipolite; every scene has a day and a night picture, made in Figma and cut out with small custom scripts",
             "Researched every place and wrote what each plushie says there: real facts in their own voices (PenPen finds the trout in Malinalco, Davey respects Querétaro's 12-year aqueduct), with the favorites remembering our trips: 400 lines, one for every plushie in every place",
             "Gave every place its own party track: 23 genres from J-pop and koto to cumbia, norteño, samba, tango and bossa nova, each an instrumental made with AI music, cut on the beat into a seamless loop with its tempo measured so the plushies dance in time, and crossfaded between places so nothing clicks",
+            "Wrote the tooling in Python and TypeScript: a beat-tracking script (onset envelope plus autocorrelation) that measures each track's tempo, cuts a whole number of four-bar phrases and crossfades the seam with FFmpeg; image scripts that cut characters and critters out of magenta-keyed sprites; and a headless-Chrome script (DevTools Protocol) that captures screenshots of the app",
             "Wrote a WebGL shader that animates each picture's own pixels: Rio's surf washing onto the sand, Huangshan's stream and drifting mist, Sweden's aurora folding like curtains, water that sparkles",
             "Made the plushies draggable anywhere: drop them in water and they swim, on a tree or a mountain and they sit half-hidden in the leaves, in the sky and they fall to the ground",
             "Scripted the small life of each place: traffic cut from the painting and driven down the road in Shanghai and Beijing, cyclists on San Francisco's park path, colorful birds hopping tree to tree in Parque México, bunnies in Davis, neon billboards in Shibuya and Seoul, and little critters (sugar skeletons, xolos and axolotls) that wander and sip their way around Mexico",
@@ -1303,7 +1304,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "ayem",
         title: "ayem Community & Studio",
-        meta: "Quest VIII — Experiences",
+        meta: "Quest VIII — Experiential",
         description: "An experiment in queer education, launched online and in-person.",
         tags: ["Community", "Events", "Education"],
         goal: "Create physical and online spaces for the queer community designed for creative expression, connection, and honest conversation around identity and relationships.",
