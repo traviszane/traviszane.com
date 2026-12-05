@@ -1100,7 +1100,7 @@ export const characters: Record<CharacterId, Character> = {
         title: "Peluche Park",
         meta: "Quest III — Creative Code",
         description: "A pixel-art park where our stuffed animals travel through every place we've been together, built as a gift for my partner's 40th birthday and our second anniversary.",
-        tags: ["TypeScript", "React", "TanStack Start", "Cloudflare Workers", "WebGL / GLSL", "Web Audio API", "Gemini API", "Python", "FFmpeg", "Tailwind CSS", "Figma"],
+        tags: ["TypeScript", "Python", "WebGL / GLSL", "Web Audio API"],
         cardGoal: "Turn our family of stuffed animals into a tiny world we can visit together, for a 40th birthday and a second anniversary.",
         goal: "Make something that only the two of us could have: our stuffed animals, in their own voices, wandering through the places we come from and the places we've been together.",
         outcome: "Live at peluche.traviszane.com: 50 places across our travel log, our homes and a few dream trips, 8 plushies with their own voices and something to say about every place, a dance party with its own music for each place, drag-and-drop play, motion made from the pictures themselves, and a chat that opens with a magic word.",
