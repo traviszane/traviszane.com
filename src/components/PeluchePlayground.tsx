@@ -280,7 +280,7 @@ function WaterFx({ scene, tex, night, swingsBusy = [] }: { scene: (typeof scenes
 
 const UI_ES: Record<string, string> = {
   about: "acerca de",
-  "Welcome to the peluche playground! I made this as a love letter to the person who means the world to me, the little family we've built together, and all of the beautiful places we've traveled to.": "¡Bienvenidos al patio de los peluches! Hice esto como una carta de amor para la persona que lo es todo para mí, la pequeña familia que hemos formado juntos y todos los lugares hermosos que hemos visitado.",
+  "Welcome to Peluche Park! I made this as a love letter to the person who means the world to me, the little family we've built together, and all of the beautiful places we've traveled to.": "¡Bienvenidos al Parque de Peluches! Hice esto como una carta de amor para la persona que lo es todo para mí, la pequeña familia que hemos formado juntos y todos los lugares hermosos que hemos visitado.",
   "You can check out my other projects": "Puedes ver mis otros proyectos",
   here: "aquí",
 };
@@ -604,7 +604,7 @@ export function PeluchePlayground() {
           {aboutOpen && (
             <div role="dialog" aria-label="About" className="absolute right-0 top-6 z-50 w-[clamp(11rem,26vw,16rem)] peluche-rainbow bg-background p-[clamp(0.5rem,1.2vw,0.9rem)] normal-case text-[clamp(9px,1.1vw,12px)] leading-snug">
               <button type="button" aria-label="Close" onClick={() => setAboutOpen(false)} className="absolute right-2 top-1 text-muted-foreground hover:text-foreground">×</button>
-              <p className="pr-3">{t("Welcome to the peluche playground! I made this as a love letter to the person who means the world to me, the little family we've built together, and all of the beautiful places we've traveled to.")}</p>
+              <p className="pr-3">{t("Welcome to Peluche Park! I made this as a love letter to the person who means the world to me, the little family we've built together, and all of the beautiful places we've traveled to.")}</p>
               <p className="mt-2">{t("You can check out my other projects")} <a href="https://traviszane.com/" target="_blank" rel="noreferrer" className="underline underline-offset-4">{t("here")} ↗</a>. — Travis ♥</p>
             </div>
           )}
@@ -686,7 +686,7 @@ export function PeluchePlayground() {
           })()}
         </div>
         <h1 className={`pointer-events-none absolute transition-opacity duration-700 ${titleOn || (scene.section === "new" && !revealed.has(scene.id)) ? "opacity-100" : "opacity-0"} left-2 top-2 z-[400] font-mono text-[9px] uppercase tracking-[0.2em] sm:left-3 sm:top-3 sm:text-xs sm:tracking-[0.3em] text-card-foreground`}>
-          <span className="peluche-rainbow bg-card px-2 py-1">{lang === "es" ? "Patio de Peluches" : "Peluche Playground"}<span className="text-muted-foreground"> · </span>{scene.section === "new" && !revealed.has(scene.id)
+          <span className="peluche-rainbow bg-card px-2 py-1">{lang === "es" ? "Parque de Peluches" : "Peluche Park"}<span className="text-muted-foreground"> · </span>{scene.section === "new" && !revealed.has(scene.id)
             ? <button type="button" onClick={() => reveal(scene.id)} className="peluche-reveal pointer-events-auto text-muted-foreground" title={lang === "es" ? "Toca para revelar" : "Click to reveal"} aria-label={lang === "es" ? "Revelar el nombre del lugar" : "Reveal the place name"}><span aria-hidden>{t(scene.label)}</span></button>
             : <span className="text-muted-foreground">{t(scene.label)} <span className="normal-case tracking-normal">{flagOf(scene)}</span></span>}</span>
         </h1>

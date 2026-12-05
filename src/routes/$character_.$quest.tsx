@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useState, useEffect, useMemo, useCallback, type ReactNode } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SceneBackdrop } from "@/components/SceneBackdrop";
@@ -7,8 +7,13 @@ import { QuestEmbed, type Embed } from "@/components/QuestEmbed";
 import { characters, clientUrl, type CharacterId } from "@/lib/characters";
 
 
+// Quests that were renamed: old address → new one, so old links keep working.
+const MOVED: Record<string, string> = { "peluche-playground": "peluche-park" };
+
 export const Route = createFileRoute("/$character_/$quest")({
   beforeLoad: ({ params }) => {
+    const moved = MOVED[params.quest];
+    if (moved) throw redirect({ to: "/$character/$quest", params: { character: params.character, quest: moved }, statusCode: 301 });
     const c = characters[params.character as CharacterId];
     if (!c) throw notFound();
     const ch = c.chapters.find((q) => q.slug === params.quest);

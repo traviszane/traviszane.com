@@ -6,10 +6,10 @@ const linkCls =
 
 const external = [
   { label: "Eyes on AI", href: "https://eyesonai.traviszane.com" },
-  { label: "Marketing OS Kit", href: "https://kit.traviszane.com" },
+  { label: "Kit (Marketing OS)", href: "https://kit.traviszane.com" },
   { label: "Zine Room", href: "https://zineroom.traviszane.com" },
   { label: "OCDJ", href: "https://ocdj.traviszane.com" },
-  { label: "Peluche Playground", href: "https://peluche.traviszane.com" },
+  { label: "Peluche Park", href: "https://peluche.traviszane.com" },
 ];
 
 // Opens on hover (desktop) and on tap/click (phones, where hover and focus don't fire reliably).

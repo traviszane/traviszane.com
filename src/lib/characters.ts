@@ -109,11 +109,12 @@ import dpos5 from "@/assets/quests/deepprove-os/receipt-5.webp.asset.json";
 import ocdjShot from "@/assets/quests/side/receipt-1.webp.asset.json";
 import zineShot from "@/assets/quests/side/receipt-2.webp.asset.json";
 import eyesShot from "@/assets/quests/side/receipt-3.webp.asset.json";
-// Peluche Playground
-import pelucheShanghai from "@/assets/peluche/scene-shanghai.jpg";
-import pelucheSF from "@/assets/peluche/scene-sf.jpg";
-import pelucheCdmx from "@/assets/peluche/scene-cdmx.jpg";
-import pelucheSweden from "@/assets/peluche/scene-sweden.jpg";
+// Peluche Park (screenshots of the live app)
+import pelucheMalinalco from "@/assets/quests/peluche-park/malinalco.jpg";
+import pelucheMenu from "@/assets/quests/peluche-park/menu.jpg";
+import pelucheParty from "@/assets/quests/peluche-park/oaxaca-party.jpg";
+import pelucheKyoto from "@/assets/quests/peluche-park/kyoto-night.jpg";
+import pelucheIguazu from "@/assets/quests/peluche-park/iguazu.jpg";
 // Marketing OS Kit
 import kitHome from "@/assets/quests/marketing-os-kit/kit-home.jpg";
 import type { Embed } from "@/components/QuestEmbed";
@@ -1095,14 +1096,14 @@ export const characters: Record<CharacterId, Character> = {
         ctas: [{ label: "View OCDJ", href: "https://ocdj.traviszane.com/" }],
       },
       {
-        slug: "peluche-playground",
-        title: "Peluche Playground",
+        slug: "peluche-park",
+        title: "Peluche Park",
         meta: "Quest III — Interactive Gift & Creative Code",
-        description: "A pixel-art playground where our stuffed animals travel through the places that matter to us, built as a gift for my partner's 40th birthday and our second anniversary.",
-        tags: ["Creative Code", "WebGL", "Figma", "AI Characters", "Gift"],
+        description: "A pixel-art park where our stuffed animals travel through every place we've been together, built as a gift for my partner's 40th birthday and our second anniversary.",
+        tags: ["Creative Code", "WebGL", "Figma", "AI Characters", "AI Music", "Gift"],
         cardGoal: "Turn our family of stuffed animals into a tiny world we can visit together, for a 40th birthday and a second anniversary.",
         goal: "Make something that only the two of us could have: our stuffed animals, in their own voices, wandering through the places we come from and the places we've been together.",
-        outcome: "Live at peluche.traviszane.com: 14 places, 8 plushies with their own voices, drag-and-drop play, motion made from the pictures themselves, and a chat that opens with a magic word.",
+        outcome: "Live at peluche.traviszane.com: 50 places across our travel log, our homes and a few dream trips, 8 plushies with their own voices and something to say about every place, a dance party with its own music for each place, drag-and-drop play, motion made from the pictures themselves, and a chat that opens with a magic word.",
         details: {
           role: "Designer, Writer & Engineer",
           timeframe: "2026",
@@ -1116,24 +1117,28 @@ export const characters: Record<CharacterId, Character> = {
             "Wrote a voice guide for each of the 8 plushies (personality, greeting, hover lines, and reactions to water, hot tubs, slides, swings, tunnels, and the cold) and fed the same guide to the AI so chat replies stay in character",
             "Built a chat where visitors ask the plushies anything and every plushie answers in its own voice through Gemini, kept behind a magic word checked by the server so only the people I share it with can use it",
             "Added a Spanish mode with Mexican slang (and Colombian slang for Tiger Piggy) translated by AI and cached on the server",
-            "Designed 14 places in order of our story, from Shanghai and Beijing to Huangshan, Shibuya, Kyoto, Hirayu, Seoul, Rio, Northern Sweden, the Bahamas, San Francisco, Parque México, Davis, and Ciudad Juárez, generating new scenes and characters in Figma and cutting them out with small custom scripts",
+            "Designed 50 places in four sections (New, Travel Log, Home and ???), each labeled \"Spot, City\" with its country flag: the Travel Log runs in the order we went, from Mazamitla, Guadalajara and Malinalco to Iguazú, Kona, Okinawa, Takayama, Tayrona, Samalayuca, Oaxaca and Zipolite; every scene has a day and a night picture, made in Figma and cut out with small custom scripts",
+            "Researched every place and wrote what each plushie says there: real facts in their own voices (PenPen finds the trout in Malinalco, Davey respects Querétaro's 12-year aqueduct), with the favorites remembering our trips: 400 lines, one for every plushie in every place",
+            "Gave every place its own party track: 23 genres from J-pop and koto to cumbia, norteño, samba, tango and bossa nova, each an instrumental made with AI music, cut on the beat into a seamless loop with its tempo measured so the plushies dance in time, and crossfaded between places so nothing clicks",
             "Wrote a WebGL shader that animates each picture's own pixels: Rio's surf washing onto the sand, Huangshan's stream and drifting mist, Sweden's aurora folding like curtains, water that sparkles",
             "Made the plushies draggable anywhere: drop them in water and they swim, on a tree or a mountain and they sit half-hidden in the leaves, in the sky and they fall to the ground",
-            "Scripted the small life of each place: traffic cut from the painting and driven down the road in Shanghai and Beijing, cyclists on San Francisco's park path, colorful birds hopping tree to tree in Parque México, bunnies in Davis, neon billboards in Shibuya and Seoul",
+            "Scripted the small life of each place: traffic cut from the painting and driven down the road in Shanghai and Beijing, cyclists on San Francisco's park path, colorful birds hopping tree to tree in Parque México, bunnies in Davis, neon billboards in Shibuya and Seoul, and little critters (sugar skeletons, xolos and axolotls) that wander and sip their way around Mexico",
           ],
           metrics: [
-            { label: "Places that change with the time of day", value: "14" },
+            { label: "Places that change with the time of day", value: "50" },
             { label: "Plushies, each with a voice guide", value: "8" },
+            { label: "Party tracks, one seamless loop per genre", value: "23" },
             { label: "Interactive modules (live chat, drag and drop, party mode)", value: "3" },
           ],
           gallery: [
-            { src: pelucheShanghai, alt: "Peluche Playground: the Shanghai scene" },
-            { src: pelucheSF, alt: "Peluche Playground: the San Francisco scene" },
-            { src: pelucheCdmx, alt: "Peluche Playground: Parque México in Mexico City" },
-            { src: pelucheSweden, alt: "Peluche Playground: Northern Sweden under the aurora" },
+            { src: pelucheMalinalco, alt: "Peluche Park: the plushies at a villa in Malinalco, each sharing a fact about the town" },
+            { src: pelucheMenu, alt: "Peluche Park: the stage select with 50 places in New, Travel Log, Home and ??? sections, each with its flag" },
+            { src: pelucheParty, alt: "Peluche Park: a night dance party in Oaxaca, with a sugar skeleton joining in" },
+            { src: pelucheKyoto, alt: "Peluche Park: cherry blossoms along the river in Kyoto at night" },
+            { src: pelucheIguazu, alt: "Peluche Park: the plushies on the boardwalk at Iguazú Falls" },
           ],
         },
-        ctas: [{ label: "Visit the Peluche Playground", href: "https://peluche.traviszane.com/" }],
+        ctas: [{ label: "Visit Peluche Park", href: "https://peluche.traviszane.com/" }],
       },
       {
         slug: "instagram",
