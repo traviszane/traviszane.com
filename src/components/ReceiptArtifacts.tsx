@@ -172,7 +172,7 @@ export function ReceiptArtifacts({ items, color }: { items: ReceiptArtifact[]; c
 }
 
 // Small RPG-style badges for the hero receipt cards on a character page.
-export type ReceiptIconId = "print-run" | "rank" | "laurel" | "streak";
+export type ReceiptIconId = "print-run" | "rank" | "laurel" | "manuscript";
 
 export function ReceiptIcon({ id, color }: { id: ReceiptIconId; color: string }) {
   const paths: Record<ReceiptIconId, ReactNode> = {
@@ -190,10 +190,11 @@ export function ReceiptIcon({ id, color }: { id: ReceiptIconId; color: string })
       <path d="M5.2 11.5c1.6.2 2.6 1.2 2.8 2.6M4.8 8.2c1.4.5 2.2 1.5 2.2 2.8M6.5 15.4c1.5-.2 2.6.5 3.1 1.8M18.8 11.5c-1.6.2-2.6 1.2-2.8 2.6M19.2 8.2c-1.4.5-2.2 1.5-2.2 2.8M17.5 15.4c-1.5-.2-2.6.5-3.1 1.8" />
       <path d="M10 20.5h4" />
     </>),
-    // a flame for an unbroken streak
-    streak: (<>
-      <path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.4 2.8-5 3.4-8.4 2.2 1.3 3 3.2 2.8 5 1-.5 1.8-1.6 2-3 1.9 1.6 3.8 3.8 3.8 6.4 0 3.2-2.4 5.6-6 5.6Z" />
-      <path d="M12 21c-1.4 0-2.4-1-2.4-2.3 0-1.4 1.2-2.1 2-3.6 1.4 1 2.8 2.2 2.8 3.6 0 1.3-1 2.3-2.4 2.3Z" />
+    // a stack of manuscript pages with a pen
+    manuscript: (<>
+      <path d="M5 6.5h9.5v14H5z" /><path d="M7.5 4h9.5v3" />
+      <path d="M7.5 10.5h4.5M7.5 13.5h4.5M7.5 16.5h2.5" />
+      <path d="m19.5 8.5-4.5 9-1 3 2.3-2.2 4.5-9z" />
     </>),
   };
   return (

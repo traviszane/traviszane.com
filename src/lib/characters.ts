@@ -258,7 +258,7 @@ export const characters: Record<CharacterId, Character> = {
       { label: "Sold-out print run", value: "3,000", icon: "print-run" },
       { label: "Amazon category rank", value: "#1", icon: "rank" },
       { label: "Grants & honors", value: "3", icon: "laurel" },
-      { label: "Publishing streak", value: "2 yrs", icon: "streak" },
+      { label: "Manuscripts drafted", value: "5", icon: "manuscript" },
     ],
     skills: [
       { label: "Voice", tier: "S-TIER" },
@@ -476,7 +476,7 @@ export const characters: Record<CharacterId, Character> = {
           approach:
             "Pair empirical inquiry with personal and critical essay writing. Whether synthesizing cognitive and cultural psychology literature or unpacking queer theory, each piece was built around a clear thesis, precise language, and lived cultural texture—allowing academic concepts to function as tools for understanding everyday human relationships.",
           workItems: [
-            "Cultural and queer criticism, including essays on Eve Kosofsky Sedgwick, allyship, and identity",
+            "Recurring contributor to The Daily Nexus, UCSB's student newspaper",
             "Empirical thesis and literature synthesis in UCSB's cultural psychology lab, plus a literature review on STEM education",
             "Exhibition writing exploring culture, technology, and mental health",
           ],
@@ -497,11 +497,11 @@ export const characters: Record<CharacterId, Character> = {
               note: "Selected original writing and documentary photography exploring culture, technology, and mental health.",
             },
             {
-              kind: "essay",
-              eyebrow: "Featured Essay · Cultural Criticism",
-              title: "Eve Kosofsky Sedgwick & Queer Theory",
-              dek: "Reading Sedgwick's ideas alongside allyship and identity, and what they ask of everyday relationships.",
-              // href: "https://…",  // add the essay's link here to make the card clickable
+              kind: "press",
+              eyebrow: "The Daily Nexus · UC Santa Barbara",
+              title: "Recurring Contributor",
+              summary: "Wrote regularly for UCSB's independent student newspaper.",
+              tags: ["Student press", "Santa Barbara"],
             },
           ],
         },
