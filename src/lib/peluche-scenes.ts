@@ -132,7 +132,7 @@ export const scenes: Scene[] = [
     },
   },
   {
-    id: "beijing", section: "new", tz: "Asia/Shanghai", music: "guzheng", alt: { night: beijingNight }, label: "Tiananmen, Beijing", image: beijing, ambient: [],
+    id: "beijing", section: "new", tz: "Asia/Shanghai", music: "beijing", alt: { night: beijingNight }, label: "Tiananmen, Beijing", image: beijing, ambient: [],
     terrain: { sky: 22, leaves: ["green"], trees: [{ x1: 0, y1: 0, x2: 22, y2: 40 }, { x1: 72, y1: 4, x2: 100, y2: 42 }, { x1: 25, y1: 28, x2: 76, y2: 40 }] },
     walk: { x1: 28, y1: 62, x2: 72, y2: 94 },
     zones: [],
@@ -143,7 +143,7 @@ export const scenes: Scene[] = [
     },
   },
   {
-    id: "china", section: "new", tz: "Asia/Shanghai", music: "guzheng", alt: { night: chinaNight }, terrain: { sky: 50, waterBelow: 45, trees: [{ x1: 0, y1: 0, x2: 100, y2: 100 }], leafMax: 125 }, ambient: ["leaves"], label: "Yellow Mountains, Huangshan", image: china,
+    id: "china", section: "new", tz: "Asia/Shanghai", music: "china", alt: { night: chinaNight }, terrain: { sky: 50, waterBelow: 45, trees: [{ x1: 0, y1: 0, x2: 100, y2: 100 }], leafMax: 125 }, ambient: ["leaves"], label: "Yellow Mountains, Huangshan", image: china,
     walk: { x1: 38, y1: 48, x2: 82, y2: 82 },
     zones: [{ kind: "water", rect: { x1: 6, y1: 52, x2: 30, y2: 98 } }],
     favorites: ["miffy", "penguin"],
@@ -179,7 +179,7 @@ export const scenes: Scene[] = [
     },
   },
   {
-    id: "onsen", section: "log", tz: "Asia/Tokyo", music: "koto", alt: { night: onsenNight }, terrain: { trees: [{ x1: 0, y1: 0, x2: 100, y2: 18 }, { x1: 0, y1: 0, x2: 10, y2: 100 }, { x1: 91, y1: 0, x2: 100, y2: 100 }] }, ambient: ["steam", "maple"], label: "Hirayu Onsen, Takayama", image: onsen,
+    id: "onsen", section: "log", tz: "Asia/Tokyo", music: "onsen", alt: { night: onsenNight }, terrain: { trees: [{ x1: 0, y1: 0, x2: 100, y2: 18 }, { x1: 0, y1: 0, x2: 10, y2: 100 }, { x1: 91, y1: 0, x2: 100, y2: 100 }] }, ambient: ["steam", "maple"], label: "Hirayu Onsen, Takayama", image: onsen,
     walk: { x1: 25, y1: 28, x2: 75, y2: 40 },
     zones: [
       { kind: "tub", rect: { x1: 28, y1: 44, x2: 72, y2: 90 } },
@@ -324,7 +324,7 @@ const r = (x1: number, y1: number, x2: number, y2: number): Rect => ({ x1, y1, x
 const clouds = (to: number, x1 = 0, x2 = 100): FxLayer => ({ rects: [r(x1, 0, x2, to)], test: "white", grow: 1, kind: "flow", dir: [1, 0], amount: 2.5, speed: 0.015 });
 
 scenes.push(
-  place("mazamitla", "Main Square, Mazamitla", "log", MX, "mariachi", {
+  place("mazamitla", "Main Square, Mazamitla", "log", MX, "mazamitla", {
     ambient: ["sunbeam"], ambientNight: ["rain"], terrain: { sky: 12, leaves: ["pine"], trees: [r(0, 0, 100, 24)] },
     walk: r(18, 62, 82, 90), zones: [],
     fx: { layers: [clouds(14), { rects: [r(0, 10, 100, 26)], test: "mist", grow: 2, kind: "flow", dir: [1, 0.03], amount: 2.5, speed: 0.04 }] },
@@ -405,7 +405,7 @@ scenes.push(
       "crab-piggy": "Diamond Head is pretty, but have you seen MY head?",
     },
   }),
-  place("kona", "Kailua Bay, Kona", "log", "Pacific/Honolulu", "hawaiian", {
+  place("kona", "Kailua Bay, Kona", "log", "Pacific/Honolulu", "kona", {
     ambient: [], terrain: { sky: 12, leaves: ["green"] },
     walk: r(28, 72, 92, 94), zones: [{ kind: "water", rect: r(0, 26, 22, 60) }], swim: true,
     fx: { layers: [clouds(14), 
@@ -419,7 +419,7 @@ scenes.push(
       penguin: "Black rocks, blue water and maybe a fish or two?",
     },
   }),
-  place("queretaro", "Aqueduct, Querétaro", "log", MX, "mariachi", {
+  place("queretaro", "Aqueduct, Querétaro", "log", MX, "queretaro", {
     ambient: ["jacaranda"], terrain: { sky: 14 },
     walk: r(22, 74, 74, 94), zones: [{ kind: "water", rect: r(57, 82, 68, 92) }],
     fx: { layers: [clouds(14), { rects: [r(56, 80, 69, 93)], test: "blue", kind: "ripple", amount: 0.3, speed: 0.2, freq: 60 }] },
@@ -445,7 +445,7 @@ scenes.push(
       capychu: "Sugarcane as far as I can see! I pity the fool who doesn't like sweets!",
     },
   }),
-  place("osaka", "Dōtonbori, Osaka", "log", "Asia/Tokyo", "jpop", {
+  place("osaka", "Dōtonbori, Osaka", "log", "Asia/Tokyo", "osaka", {
     ambient: ["sunbeam"], ambientNight: ["rain"], terrain: {},
     walk: r(16, 64, 84, 84), zones: [{ kind: "water", rect: r(36, 46, 88, 62) }], swim: true,
     fx: { steam: [[38, 66], [61, 70], [66, 70]], layers: [
@@ -458,7 +458,7 @@ scenes.push(
       "tiger-piggy": "Osaka neon looks better with me in front of it.",
     },
   }),
-  place("takayama", "Old Town, Takayama", "log", "Asia/Tokyo", "koto", {
+  place("takayama", "Old Town, Takayama", "log", "Asia/Tokyo", "takayama", {
     ambient: ["maple"], terrain: { sky: 8, leaves: ["autumn"] },
     walk: r(14, 70, 70, 94), zones: [{ kind: "water", rect: r(52, 46, 74, 62) }],
     fx: { layers: [{ rects: [r(48, 38, 80, 70)], test: "river", kind: "flow", dir: [0.6, 1], amount: 1, speed: 0.1 }] },
@@ -469,7 +469,7 @@ scenes.push(
       "big-penpen": "Red leaves and a red bridge! Group photo!",
     },
   }),
-  place("kamakura", "Kamakurakōkō-mae Crossing, Kamakura", "log", "Asia/Tokyo", "jpop", {
+  place("kamakura", "Kamakurakōkō-mae Crossing, Kamakura", "log", "Asia/Tokyo", "kamakura", {
     ambient: [], terrain: { sky: 6 },
     walk: r(22, 64, 74, 94), zones: [{ kind: "water", rect: r(0, 14, 100, 33) }], swim: true,
     fx: { layers: [clouds(7), { rects: [r(0, 12, 100, 36)], test: "ocean", kind: "sparkle", amount: 0.12, speed: 0.15, freq: 80 }],
@@ -481,7 +481,7 @@ scenes.push(
       penguin: "Ocean right there! Basketball? No. Fish? Yes.",
     },
   }),
-  place("ikebukuro", "Ikebukuro, Tokyo", "log", "Asia/Tokyo", "jpop", {
+  place("ikebukuro", "Ikebukuro, Tokyo", "log", "Asia/Tokyo", "ikebukuro", {
     ambient: ["petals"], terrain: { leaves: ["blossom"] },
     walk: r(30, 64, 90, 90), zones: [],
     fx: { steam: [[10, 30], [16, 40], [34, 12]] },
@@ -492,7 +492,7 @@ scenes.push(
       "tiger-piggy": "New outfit from GU. Fashion is my passion.",
     },
   }),
-  place("bahidora", "Bahidora, Las Estacas", "log", MX, "house", {
+  place("bahidora", "Bahidora, Las Estacas", "log", MX, "bahidora", {
     ambient: [], terrain: { leaves: ["green"] },
     walk: r(14, 84, 92, 95), swim: true,
     zones: [{ kind: "water", rect: r(26, 12, 80, 30) }, { kind: "water", rect: r(10, 30, 32, 80) }, { kind: "water", rect: r(32, 66, 66, 82) }, { kind: "water", rect: r(66, 30, 84, 66) }],
@@ -509,7 +509,7 @@ scenes.push(
       "crab-piggy": "Floaties! Push me around the DJ island, please. Slowly.",
     },
   }),
-  place("bogota", "La Candelaria, Bogotá", "log", "America/Bogota", "reggaeton", {
+  place("bogota", "La Candelaria, Bogotá", "log", "America/Bogota", "bogota", {
     ambient: [], terrain: { sky: 12, leaves: ["green"] },
     walk: r(18, 74, 60, 95), zones: [{ kind: "water", rect: r(60, 82, 69, 90) }],
     fx: { layers: [{ rects: [r(0, 0, 100, 32)], test: "mist", grow: 2, kind: "flow", dir: [1, 0.02], amount: 2.5, speed: 0.03 }] },
@@ -520,7 +520,7 @@ scenes.push(
       seal: "So many colors on every wall. It's like a hug for your eyes.",
     },
   }),
-  place("tayrona", "Tayrona Park, Santa Marta", "log", "America/Bogota", "cumbia", {
+  place("tayrona", "Tayrona Park, Santa Marta", "log", "America/Bogota", "tayrona", {
     ambient: [], terrain: { leaves: ["green"] },
     walk: r(16, 64, 74, 90), zones: [{ kind: "water", rect: r(0, 10, 44, 58) }, { kind: "tub", rect: r(62, 36, 72, 46) }], swim: true,
     fx: { layers: [
@@ -535,7 +535,7 @@ scenes.push(
       penguin: "Warm Caribbean water. Warm Caribbean fish!",
     },
   }),
-  place("minca", "Sintropía, Minca", "log", "America/Bogota", "cumbia", {
+  place("minca", "Sintropía, Minca", "log", "America/Bogota", "minca", {
     ambient: [], terrain: { leaves: ["green"] },
     walk: r(10, 64, 90, 92), zones: [{ kind: "water", rect: r(57, 51, 72, 60) }],
     fx: { layers: [
@@ -561,7 +561,7 @@ scenes.push(
       penguin: "Colombian coffee! With a fish pastry?",
     },
   }),
-  place("tequisquiapan", "Main Square, Tequisquiapan", "log", MX, "mariachi", {
+  place("tequisquiapan", "Main Square, Tequisquiapan", "log", MX, "tequisquiapan", {
     ambient: [], terrain: { sky: 8, leaves: ["green"] },
     walk: r(24, 64, 80, 92), zones: [],
     fx: { layers: [{ rects: [r(20, 28, 72, 56)], test: "leaves", erode: 1, kind: "sway", amount: 0.25, speed: 0.12, freq: 26 }] },
@@ -572,7 +572,7 @@ scenes.push(
       seal: "A pink church and rows of grapevines. So peaceful.",
     },
   }),
-  place("healdsburg", "Wine Country, Healdsburg", "log", "America/Los_Angeles", "jazz", {
+  place("healdsburg", "Wine Country, Healdsburg", "log", "America/Los_Angeles", "healdsburg", {
     ambient: [], terrain: { sky: 12, leaves: ["green"] },
     walk: r(28, 62, 72, 92), zones: [],
     fx: { layers: [clouds(12), { rects: [r(0, 58, 11, 70)], test: "blue", kind: "ripple", amount: 0.3, speed: 0.2, freq: 60 }] },
@@ -594,7 +594,7 @@ scenes.push(
       "big-penpen": "The tallest trees in the world! Almost as tall as my hugs.",
     },
   }),
-  place("elpaso", "Downtown, El Paso", "log", "America/Denver", "norteno", {
+  place("elpaso", "Downtown, El Paso", "log", "America/Denver", "elpaso", {
     ambient: [], terrain: { sky: 12 },
     walk: r(16, 72, 84, 92), zones: [],
     fx: { layers: [clouds(12)], traffic: { road: r(0, 50, 100, 61), erase: [r(58.5, 48.5, 66.5, 57)], lanes: [
@@ -608,7 +608,7 @@ scenes.push(
       capychu: "Desert town! I pity the fool without sunscreen!",
     },
   }),
-  place("samalayuca", "Samalayuca Dunes, Ciudad Juárez", "log", "America/Ciudad_Juarez", "norteno", {
+  place("samalayuca", "Samalayuca Dunes, Ciudad Juárez", "log", "America/Ciudad_Juarez", "samalayuca", {
     ambient: ["sunbeam"], terrain: { sky: 12 },
     walk: r(12, 60, 88, 92), zones: [
       { kind: "slide", rect: r(14, 16, 34, 42), from: { x: 25, y: 22 }, to: { x: 37, y: 60 } },
@@ -623,7 +623,7 @@ scenes.push(
       seal: "It's so quiet out here. Just us and the dunes.",
     },
   }),
-  place("tahoe", "Fallen Leaf Lake, South Lake Tahoe", "log", "America/Los_Angeles", "yacht", {
+  place("tahoe", "Fallen Leaf Lake, South Lake Tahoe", "log", "America/Los_Angeles", "tahoe", {
     ambient: [], terrain: { sky: 10, leaves: ["pine"], trees: [r(0, 56, 9, 100), r(90, 40, 100, 80)] },
     walk: r(28, 78, 84, 93), zones: [{ kind: "water", rect: r(4, 46, 44, 76) }], swim: true,
     fx: { layers: [clouds(12), { rects: [r(0, 38, 72, 88)], test: "teal", kind: "sparkle", amount: 0.12, speed: 0.12, freq: 70 },
@@ -635,7 +635,7 @@ scenes.push(
       capybara: "Mountain lake: very cold water. I'll be in the hot tub.",
     },
   }),
-  place("oaxaca", "Santo Domingo, Oaxaca", "log", MX, "mariachi", {
+  place("oaxaca", "Santo Domingo, Oaxaca", "log", MX, "oaxaca", {
     ambient: ["sunbeam"], ambientNight: ["candles"], terrain: {}, candles: [[34, 46.5], [35.5, 47], [45.5, 54], [46.5, 55], [52.5, 57], [61, 53], [69.5, 40], [74.5, 40], [72, 54], [76, 54], [78.5, 52.5], [12.8, 93.5], [13.8, 94.5], [8.5, 97.5], [84.8, 88], [88.6, 90.5], [93, 96.5]],
     walk: r(20, 62, 82, 90), zones: [],
     // little sugar-skull skeletons strolling around the plaza
@@ -651,7 +651,7 @@ scenes.push(
       seal: "The marigolds light the way home. So beautiful.",
     },
   }),
-  place("guanajuato", "Callejones, Guanajuato", "log", MX, "mariachi", {
+  place("guanajuato", "Callejones, Guanajuato", "log", MX, "guanajuato", {
     ambient: [], terrain: { leaves: ["green"] },
     walk: r(8, 70, 92, 94), zones: [{ kind: "water", rect: r(73, 40, 83, 46) }], swim: true,
     fx: { layers: [
@@ -665,7 +665,7 @@ scenes.push(
       penguin: "A rooftop pool and a cold beer. Penguin paradise.",
     },
   }),
-  place("artesa", "Artesa Winery, Napa", "log", "America/Los_Angeles", "bossa", {
+  place("artesa", "Artesa Winery, Napa", "log", "America/Los_Angeles", "artesa", {
     ambient: [], terrain: { sky: 12, leaves: ["green"] },
     walk: r(34, 66, 70, 90), zones: [],
     fx: { layers: [
@@ -680,7 +680,7 @@ scenes.push(
       penguin: "A GREEN roof! The greenest winery in Napa. I'm moving in.",
     },
   }),
-  place("culdesac", "The Cul-de-sac, Davis", "log", "America/Los_Angeles", "jazz", {
+  place("culdesac", "The Cul-de-sac, Davis", "log", "America/Los_Angeles", "culdesac", {
     ambient: [], terrain: { sky: 10, leaves: ["autumn"] },
     walk: r(20, 74, 80, 94), zones: [],
     // birds hop between the autumn trees by day (they sleep at night, when the Christmas lights come on)
@@ -696,7 +696,7 @@ scenes.push(
     },
   }),
   // Ah-Mah's family room: a mid-century house drawn from a text description only (no family photos uploaded, no address)
-  place("willowglen", "Ah-Mah's House, Willow Glen, San Jose", "log", "America/Los_Angeles", "guzheng", {
+  place("willowglen", "Ah-Mah's House, Willow Glen, San Jose", "log", "America/Los_Angeles", "willowglen", {
     ambient: ["sunbeam"], terrain: {},
     walk: r(8, 74, 92, 94), zones: [],
     favorites: ["seal", "big-penpen", "tiger-piggy", "crab-piggy", "miffy", "capybara"],
@@ -709,7 +709,7 @@ scenes.push(
       capybara: "Ah-Mah always saves us a seat at the table. We miss you, Ah-Mah. Love you lots.",
     },
   }),
-  place("caroadtrip", "Highway 1, Big Sur", "log", "America/Los_Angeles", "yacht", {
+  place("caroadtrip", "Highway 1, Big Sur", "log", "America/Los_Angeles", "caroadtrip", {
     ambient: [], terrain: { leaves: ["pine"] },
     walk: r(72, 76, 96, 94), zones: [{ kind: "tub", rect: r(34, 20, 51, 70) }],
     car: { x: 42.3, top: 22, w: 13, road: [32.5, 67.5], signs: [{ x: 78, y: 30 }, { x: 81, y: 52 }, { x: 78, y: 74 }] },
@@ -724,7 +724,7 @@ scenes.push(
       miffy: "Are we there yet? ...How about now?",
     },
   }),
-  place("puebla", "Cathedral, Puebla", "log", MX, "mariachi", {
+  place("puebla", "Cathedral, Puebla", "log", MX, "puebla", {
     ambient: [], terrain: { sky: 10 },
     walk: r(10, 72, 90, 94), zones: [{ kind: "tub", rect: r(84, 39, 97, 46) }],
     fx: { layers: [clouds(10)], steam: [[27, 12], [88, 40], [94, 41]] },
@@ -735,7 +735,7 @@ scenes.push(
       seal: "Blue and white Talavera tiles everywhere. So pretty!",
     },
   }),
-  place("valle", "Lakeside, Valle de Bravo", "log", MX, "cumbia", {
+  place("valle", "Lakeside, Valle de Bravo", "log", MX, "valle", {
     ambient: ["sunbeam"], terrain: { sky: 8, leaves: ["green"] },
     walk: r(28, 66, 90, 92), zones: [{ kind: "tub", rect: r(12, 50, 27, 60) }],
     fx: { layers: [clouds(10), { rects: [r(28, 14, 100, 40)], test: "blue", kind: "ripple", amount: 0.22, speed: 0.1, freq: 50 }], steam: [[17, 52], [22, 53]] },
@@ -746,7 +746,7 @@ scenes.push(
       "big-penpen": "Doggies!! Who wants a big hug? Everyone? Okay!",
     },
   }),
-  place("malinalco", "Villa, Malinalco", "log", MX, "tropical", {
+  place("malinalco", "Villa, Malinalco", "log", MX, "malinalco", {
     ambient: [], terrain: { sky: 10, leaves: ["green"] },
     walk: r(28, 72, 86, 92), zones: [{ kind: "tub", rect: r(13, 60, 26, 70) }],
     fx: { layers: [clouds(10), { rects: [r(0, 36, 22, 62), r(62, 30, 76, 56)], test: "leaves", erode: 1, kind: "sway", amount: 0.25, speed: 0.12, freq: 26 }], steam: [[18, 61], [23, 62]] },
@@ -757,7 +757,7 @@ scenes.push(
       "tiger-piggy": "A trip with everyone! Next stop: everywhere! ...Or maybe just here.",
     },
   }),
-  place("tepoztlan", "Main Square, Tepoztlán", "log", MX, "cumbia", {
+  place("tepoztlan", "Main Square, Tepoztlán", "log", MX, "tepoztlan", {
     ambient: [], terrain: { sky: 12, leaves: ["green"] },
     walk: r(20, 74, 80, 94), zones: [{ kind: "water", rect: r(81, 59, 98, 66) }], swim: true,
     fx: { layers: [clouds(18),
@@ -823,7 +823,7 @@ scenes.push(
       "big-penpen": "This wall used to keep people apart. Now it's covered in art, so I'm hugging it.",
     },
   }),
-  place("reforma", "Paseo de la Reforma, Mexico City", "home", MX, "cumbia", {
+  place("reforma", "Paseo de la Reforma, Mexico City", "home", MX, "reforma", {
     ambient: [], terrain: { sky: 12, leaves: ["green"] },
     walk: r(6, 79, 94, 94), zones: [],
     fx: {
@@ -840,7 +840,7 @@ scenes.push(
       penguin: "Bike ride first, then tacos. That's the deal.",
     },
   }),
-  place("lagunilla", "La Lagunilla, Mexico City", "home", MX, "cumbia", {
+  place("lagunilla", "La Lagunilla, Mexico City", "home", MX, "lagunilla", {
     ambient: [], terrain: {},
     walk: r(30, 62, 74, 94), zones: [],
     // little xolos selling beer and micheladas at the stalls

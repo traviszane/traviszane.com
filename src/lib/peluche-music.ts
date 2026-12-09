@@ -1,10 +1,15 @@
-// Party music: one short instrumental loop per style (src/assets/peluche/music/<genre>.m4a, made with an AI
-// music tool, cut on the beat so it loops seamlessly). Every place picks a style (see Scene.music).
+// Party music: one short instrumental loop per track (src/assets/peluche/music/<track>.m4a, made with an AI
+// music tool, cut on the beat so it loops seamlessly). Every place has its own track (see Scene.music): no two places share one.
 // Loops load only when the party starts and play gaplessly through Web Audio.
 export type Genre =
   | "house" | "jpop" | "koto" | "kpop" | "funk" | "bossa" | "samba" | "tango" | "mariachi" | "cumbia"
   | "reggaeton" | "hawaiian" | "jazz" | "techno" | "italo" | "guzheng" | "nordic" | "yacht" | "calypso"
-  | "tropical" | "norteno" | "vpop" | "ryukyu";
+  | "tropical" | "norteno" | "vpop" | "ryukyu"
+  // places that used to share a style each have their own loop, named after the place
+  | "beijing" | "china" | "willowglen" | "onsen" | "takayama" | "osaka" | "kamakura" | "ikebukuro"
+  | "bahidora" | "tayrona" | "minca" | "valle" | "tepoztlan" | "reforma" | "lagunilla" | "healdsburg"
+  | "culdesac" | "elpaso" | "samalayuca" | "mazamitla" | "queretaro" | "tequisquiapan" | "oaxaca" | "guanajuato"
+  | "puebla" | "kona" | "bogota" | "tahoe" | "caroadtrip" | "artesa" | "malinalco";
 
 const FILES = import.meta.glob("../assets/peluche/music/*.m4a", { eager: true, import: "default" }) as Record<string, string>;
 const fileOf = (g: Genre) => FILES[`../assets/peluche/music/${g}.m4a`] ?? FILES["../assets/peluche/music/house.m4a"];
@@ -35,6 +40,37 @@ const STYLES: Record<Genre, { bpm: number; dance: number[] }> = {
   norteno: { bpm: 125, dance: [1, 4, 1] },
   vpop: { bpm: 119.76, dance: [1, 3, 4] },
   ryukyu: { bpm: 101.78, dance: [2, 1, 2] },
+  beijing: { bpm: 107.72, dance: [1, 3, 2] },
+  china: { bpm: 94.79, dance: [2, 2, 3] },
+  willowglen: { bpm: 110.7, dance: [2, 3, 1] },
+  onsen: { bpm: 81.8, dance: [2, 3, 2] },
+  takayama: { bpm: 117.76, dance: [1, 4, 1] },
+  osaka: { bpm: 114.72, dance: [3, 1, 4] },
+  kamakura: { bpm: 138.73, dance: [1, 4, 3] },
+  ikebukuro: { bpm: 144.58, dance: [4, 1, 4, 1] },
+  bahidora: { bpm: 119.76, dance: [1, 3, 4] },
+  tayrona: { bpm: 109.79, dance: [3, 1, 2] },
+  minca: { bpm: 101.78, dance: [3, 4, 2] },
+  valle: { bpm: 120, dance: [1, 2, 3] },
+  tepoztlan: { bpm: 99.75, dance: [2, 3, 3] },
+  reforma: { bpm: 119.76, dance: [2, 3, 2] },
+  lagunilla: { bpm: 94.71, dance: [3, 2, 3] },
+  healdsburg: { bpm: 102.74, dance: [2, 1, 3] },
+  culdesac: { bpm: 119.76, dance: [1, 2, 1] },
+  elpaso: { bpm: 123.84, dance: [4, 1, 2] },
+  samalayuca: { bpm: 109.69, dance: [2, 4, 1] },
+  mazamitla: { bpm: 121.7, dance: [1, 4, 1] },
+  queretaro: { bpm: 121.46, dance: [4, 1, 3] },
+  tequisquiapan: { bpm: 104.8, dance: [2, 2, 3] },
+  oaxaca: { bpm: 119.76, dance: [1, 3, 1] },
+  guanajuato: { bpm: 134.68, dance: [1, 2, 4] },
+  puebla: { bpm: 109.89, dance: [2, 1, 2] },
+  kona: { bpm: 89.82, dance: [3, 2, 3] },
+  bogota: { bpm: 99.75, dance: [3, 4, 3] },
+  tahoe: { bpm: 109.79, dance: [1, 2, 3] },
+  caroadtrip: { bpm: 109.79, dance: [3, 1, 3] },
+  artesa: { bpm: 119.76, dance: [4, 2, 1] },
+  malinalco: { bpm: 117.76, dance: [2, 3, 4] },
 };
 
 export const DEFAULT_BPM = STYLES.house.bpm;

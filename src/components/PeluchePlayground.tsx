@@ -668,7 +668,7 @@ export function PeluchePlayground() {
   };
 
   return (
-    <main className="min-h-screen bg-background pb-8">
+    <main className="min-h-screen bg-background pb-3">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 pt-3">
         <StageSelect current={scene} onPick={changeScene} t={t} lang={lang} revealed={revealed} />
         <div className="relative ml-auto flex shrink-0 items-center gap-2 font-mono text-[11px] lowercase">
@@ -696,7 +696,7 @@ export function PeluchePlayground() {
         </div>
       </div>
 
-      <div ref={stage} data-night={light.night > 0.5 || undefined} style={{ ["--beat" as string]: `${60 / bpmOf(genre)}s` }} onPointerMove={wake} onPointerDown={wake} className="group @container relative mx-auto mt-2 aspect-[4/3] w-full sm:aspect-[16/10] max-w-6xl touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
+      <div ref={stage} data-night={light.night > 0.5 || undefined} style={{ ["--beat" as string]: `${60 / bpmOf(genre)}s` }} onPointerMove={wake} onPointerDown={wake} className="group @container relative mx-auto mt-2 aspect-[4/3] w-full sm:aspect-[16/10] max-w-6xl sm:max-w-[min(72rem,calc((100dvh-14rem)*1.6))] touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
         {traveling && (
           <div aria-live="polite" className="peluche-fadein pointer-events-none absolute left-1/2 top-1/2 z-[500] -translate-x-1/2 -translate-y-1/2 border-2 border-white/80 bg-neutral-950/85 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-white sm:text-xs">
             ✈️ {lang === "es" ? "Viajando a" : "Traveling to"} {traveling.section === "new" && !revealed.has(traveling.id) ? "???" : t(traveling.label).split(",").pop()!.trim()}…
@@ -883,7 +883,7 @@ export function PeluchePlayground() {
       </div>
 
       <form
-        className="mx-auto grid max-w-3xl grid-cols-1 gap-2 px-4 pt-6 sm:grid-cols-[minmax(0,1fr)_auto]"
+        className="mx-auto grid max-w-3xl grid-cols-1 gap-2 px-4 pt-6 sm:grid-cols-[minmax(0,1fr)_auto] lg:max-w-[56rem]"
         onSubmit={(e) => {
           e.preventDefault();
           if (!pass) { const pw = passInput.trim(); if (pw) um.mutate({ data: { password: pw } }); return; }
@@ -891,22 +891,6 @@ export function PeluchePlayground() {
         }}
       >
         {pass ? (<>
-          <div role="group" aria-label={lang === "es" ? "¿Con quién hablas?" : "Who are you talking to?"} className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] sm:col-span-2 lg:w-max lg:flex-nowrap lg:justify-self-center lg:whitespace-nowrap">
-            <span className="mr-1 uppercase tracking-widest text-muted-foreground">{lang === "es" ? "Para:" : "To:"}</span>
-            {(() => {
-              const chip = (on: boolean) => `flex items-center gap-1 border-2 px-2 py-0.5 transition-colors ${on ? "border-foreground bg-primary text-primary-foreground shadow-[2px_2px_0_0_var(--foreground)]" : "border-foreground/40 bg-card text-muted-foreground hover:border-foreground hover:text-foreground"}`;
-              return (<>
-                <button type="button" aria-pressed={to.size === 0} onClick={() => setTo(new Set())} className={chip(to.size === 0)}>
-                  {lang === "es" ? "Todos" : "Everyone"}
-                </button>
-                {plushies.map((p) => (
-                  <button key={p.id} type="button" aria-pressed={to.has(p.id)} onClick={() => toggleTo(p.id)} title={`${p.name} the ${p.species}`} className={chip(to.has(p.id))}>
-                    <img src={p.sprite} alt="" className="pixelated h-4 w-4 object-contain" />{p.name}
-                  </button>
-                ))}
-              </>);
-            })()}
-          </div>
           <label htmlFor="peluche-prompt" className="sr-only">Say something to the plushies</label>
           <input
             id="peluche-prompt"
@@ -946,6 +930,24 @@ export function PeluchePlayground() {
             className="w-full border-2 border-foreground bg-card px-4 py-2 font-mono text-sm uppercase tracking-widest text-card-foreground hover:bg-muted">
             {lang === "es" ? "Transcripción" : "Transcript"}
           </button>
+          {pass && (<>
+          <div role="group" aria-label={lang === "es" ? "¿Con quién hablas?" : "Who are you talking to?"} className="order-last flex flex-wrap items-center gap-1.5 pt-1 font-mono text-[11px] sm:col-span-2 lg:flex-nowrap lg:justify-between lg:whitespace-nowrap">
+            <span className="mr-1 uppercase tracking-widest text-muted-foreground">{lang === "es" ? "Para:" : "To:"}</span>
+            {(() => {
+              const chip = (on: boolean) => `flex items-center gap-1 border-2 px-2 py-0.5 transition-colors ${on ? "border-foreground bg-primary text-primary-foreground shadow-[2px_2px_0_0_var(--foreground)]" : "border-foreground/40 bg-card text-muted-foreground hover:border-foreground hover:text-foreground"}`;
+              return (<>
+                <button type="button" aria-pressed={to.size === 0} onClick={() => setTo(new Set())} className={chip(to.size === 0)}>
+                  {lang === "es" ? "Todos" : "Everyone"}
+                </button>
+                {plushies.map((p) => (
+                  <button key={p.id} type="button" aria-pressed={to.has(p.id)} onClick={() => toggleTo(p.id)} title={`${p.name} the ${p.species}`} className={chip(to.has(p.id))}>
+                    <img src={p.sprite} alt="" className="pixelated h-4 w-4 object-contain" />{p.name}
+                  </button>
+                ))}
+              </>);
+            })()}
+          </div>
+          </>)}
       </form>
       {showLog && (
         <aside id="peluche-log" aria-label={lang === "es" ? "Transcripción" : "Transcript"}
