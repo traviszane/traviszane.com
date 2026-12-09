@@ -107,7 +107,11 @@ import dpos4 from "@/assets/quests/deepprove-os/receipt-4.webp.asset.json";
 import dpos5 from "@/assets/quests/deepprove-os/receipt-5.webp.asset.json";
 
 import ocdjShot from "@/assets/quests/side/receipt-1.webp.asset.json";
-import zineShot from "@/assets/quests/side/receipt-2.webp.asset.json";
+import zineHome from "@/assets/quests/zine-room/home.jpg";
+import zinePage from "@/assets/quests/zine-room/zine.jpg";
+import zineReader from "@/assets/quests/zine-room/reader.jpg";
+import zineJa from "@/assets/quests/zine-room/ja.jpg";
+import zineLibrary from "@/assets/quests/zine-room/library.jpg";
 import eyesShot from "@/assets/quests/side/receipt-3.webp.asset.json";
 // Peluche Park (screenshots of the live app)
 import pelucheMalinalco from "@/assets/quests/peluche-park/malinalco.jpg";
@@ -1159,7 +1163,13 @@ export const characters: Record<CharacterId, Character> = {
             "Built a mobile-first, paper-tactile reader (spread/swipe/keyboard controls, original vs. translated view, language/topic/vibe filters, shuffle) and read-only random_zine and search_zines MCP tools"
 ],
           metrics: [{ label: "Target languages", value: "10" }, { label: "Shared daily Gemini cap", value: "100" }, { label: "Human PR approval gate", value: "100%" }],
-          gallery: [{ src: zineShot.url, alt: "Zine Room: A Multilingual Indie Mag Archive receipt" }],
+          gallery: [
+            { src: zineHome, alt: "Zine Room: pick your language, topic and vibe, then pull a random zine from the box" },
+            { src: zinePage, alt: "Zine Room: a pulled zine, Pure De Gato 3 (Argentina, 1991), with its grounded About this zine note" },
+            { src: zineReader, alt: "Zine Room: the reader in side-by-side mode, the original scan next to its text" },
+            { src: zineJa, alt: "Zine Room: the same reader in Japanese, with the zine's text and context note translated" },
+            { src: zineLibrary, alt: "Zine Room: the library, every zine's cover with search, language, topic, vibe and sort filters" },
+          ],
         },
         ctas: [{ label: "View Zine Room", href: "https://zineroom.traviszane.com/" }],
       },
@@ -1211,7 +1221,7 @@ export const characters: Record<CharacterId, Character> = {
             "Added a Spanish mode with Mexican slang (and Colombian slang for Tiger Piggy) translated by AI and cached on the server",
             "Designed 54 places so far in four sections (New, Travel Log, Home and ???), each labeled \"Spot, City\" with its country flag: the Travel Log runs in the order we went, from Mazamitla, Guadalajara and Malinalco to Iguazú, Kona, Okinawa, Takayama, Tayrona, Samalayuca, Healdsburg, Artesa, Oaxaca and Zipolite; every scene has a day and a night picture, made in Figma and cut out with small custom scripts",
             "Researched every place and wrote what each plushie says there: real facts in their own voices (PenPen finds the trout in Malinalco, Davey respects Querétaro's 12-year aqueduct), with the favorites remembering our trips: 432 lines, one for every plushie in every place",
-            "Gave every place its own party track: 23 genres from J-pop and koto to cumbia, norteño, samba, tango and bossa nova, each an instrumental made with AI music, cut on the beat into a seamless loop with its tempo measured so the plushies dance in time, and crossfaded between places so nothing clicks",
+            "Gave every place its own party track, no two alike, from J-pop and koto to cumbia, norteño, samba, tango and bossa nova: each an instrumental made with AI music, cut on the beat into a seamless loop with its tempo measured so the plushies dance in time, and crossfaded between places so nothing clicks",
             "Wrote the tooling in Python and TypeScript: a beat-tracking script (onset envelope plus autocorrelation) that measures each track's tempo, cuts a whole number of four-bar phrases and crossfades the seam with FFmpeg; image scripts that cut characters and critters out of magenta-keyed sprites; and a headless-Chrome script (DevTools Protocol) that captures screenshots of the app",
             "Wrote a WebGL shader that animates each picture's own pixels: Rio's surf washing onto the sand, Huangshan's stream and drifting mist, Sweden's aurora folding like curtains, water that sparkles",
             "Made the plushies draggable anywhere: drop them in water and they swim, on a tree or a mountain and they sit half-hidden in the leaves, in the sky and they fall to the ground",
@@ -1220,7 +1230,7 @@ export const characters: Record<CharacterId, Character> = {
           metrics: [
             { label: "Places so far and growing, each with day and night", value: "54" },
             { label: "Plushies, each with a voice guide", value: "8" },
-            { label: "Party tracks, one seamless loop per genre", value: "23" },
+            { label: "Party tracks, a unique seamless loop for every place", value: "1:1" },
             { label: "Interactive modules (live chat, drag and drop, party mode)", value: "3" },
           ],
           gallery: [
