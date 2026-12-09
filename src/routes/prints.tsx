@@ -72,9 +72,9 @@ function PrintsPage() {
           <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.35em] text-primary">◆ Photography</p>
           <h1 className="font-display uppercase italic text-4xl md:text-6xl leading-none tracking-tight">Prints</h1>
           <p className="mt-5 text-sm md:text-[15px] leading-relaxed text-foreground/80">
-            Photos from the places I keep getting lost in—Kyoto, Tokyo, Oaxaca, a metro car in Mexico City—printed in
-            editions of five (and one that's the only one in the world). Every print is an archival pigment print: unframed
-            and shipped anywhere in the world, or with a custom frame and anti-reflective glass for pickup in Mexico City.
+            Photos from the places and moments I can't stop thinking about, printed in editions of five or one-of-one
+            originals. Prints can be shipped anywhere in the world or purchased with a custom frame and anti-reflective
+            glass for pickup (limited availability).
           </p>
           <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
             Small 6 × 10" · Medium 16 × 24" · Large 24 × 36" · Prices in USD &amp; MXN

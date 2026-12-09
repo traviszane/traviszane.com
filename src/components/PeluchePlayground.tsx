@@ -22,9 +22,16 @@ import { Billboards, CleanPatch, ImageSpace, MaskedMotion, isBlueWater, isAurora
 
 type Mode = "idle" | "drag" | "slide" | "tunnel" | "water" | "tub" | "swing" | "rest" | "perch" | "fall";
 type P = { x: number; y: number; flip: boolean; mode: Mode; wetUntil: number; splash: number; hearts: number; k?: number };
-type Say = { text: string; until: number; at: number };
+// what a plushie's bubble shows right now; `hold` is how long it stays before anything automatic can replace it
+type Shown = { text: string; at: number; hold: number; temp: boolean };
+// a line waiting for its turn: `turn` lines (arriving at a place, chat replies, the party) take turns quickly;
+// the rest wait until the current line has been up for its full hold
+type Pending = { text: string; turn: boolean; temp: boolean; first?: boolean };
+// how a line comes in: "now" = something you did to them (tap, drag, splash), shown right away;
+// "hover" = only if their current line has had its time; "turn" / "auto" = queued as above
+type Speak = "now" | "hover" | "turn" | "auto";
 type Log = { id: PlushId; text: string; at: number; muted: boolean };
-const MIN_SHOW = 4000; // a line stays at least this long before another can replace it
+const HOLD = 15000; // every line stays up at least this long (plus a little random slack, so they don't all change together)
 const PASS_KEY = "peluche-pass";
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -307,7 +314,12 @@ export function PeluchePlayground() {
   // stage size in px (for the leaves drawn over perched plushies)
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [base, setBase] = useState<Record<string, string>>(() => Object.fromEntries(plushies.map((p) => [p.id, p.greeting])));
-  const [say, setSay] = useState<Record<string, Say>>({});
+  const baseRef = useRef(base);
+  baseRef.current = base;
+  const [shown, setShown] = useState<Record<string, Shown>>(() => Object.fromEntries(plushies.map((p) => [p.id, { text: p.greeting, at: 0, hold: 0, temp: false }])));
+  const shownRef = useRef(shown);
+  const pendingRef = useRef<Record<string, Pending>>({});
+  const gate = useRef(0); // nobody new speaks before this time (keeps lines from all changing at once)
   const [now, setNow] = useState(0);
   const [prompt, setPrompt] = useState("");
   const stage = useRef<HTMLDivElement>(null);
@@ -322,7 +334,6 @@ export function PeluchePlayground() {
 
   const [log, setLog] = useState<Log[]>([]);
   const [showLog, setShowLog] = useState(false);
-  const sayRef = useRef<Record<string, Say>>({});
   // plushies the visitor closed: their lines still go in the transcript, greyed out
   const [muted, setMuted] = useState<Set<PlushId>>(() => new Set());
   const mutedRef = useRef(muted);
@@ -346,7 +357,7 @@ export function PeluchePlayground() {
     const lead = await music.current.start(scene.music ?? "house");
     setTimeout(() => {
       setDancing(true);
-      plushies.forEach((p, k) => setTimeout(() => speak(p.id, danceLines[p.id] ?? danceLines.default, 5000, true), k * 250));
+      plushies.forEach((p) => speak(p.id, danceLines[p.id] ?? danceLines.default, "turn"));
     }, lead * 1000);
   };
   useEffect(() => () => music.current?.stop(), []);
@@ -360,17 +371,44 @@ export function PeluchePlayground() {
   const addLog = useCallback((id: PlushId, text: string) => {
     setLog((l) => (l.at(-1)?.id === id && l.at(-1)?.text === text ? l : [...l, { id, text, at: Date.now(), muted: mutedRef.current.has(id) }].slice(-200)));
   }, []);
-  // force=true for reactions (splash, slide…) that should always show right away
-  const speak = useCallback((id: PlushId, text: string, ms = 5000, force = false) => {
+  // put a line in a plushie's bubble (and the transcript)
+  const show = useCallback((id: PlushId, text: string, temp: boolean) => {
     const t = Date.now();
-    const cur = sayRef.current[id];
-    if (!force && cur && cur.until > t && t - cur.at < MIN_SHOW) return;
+    if (shownRef.current[id]?.text === text) return;
     const words = text.split(/\s+/).length;
-    const next = { text, at: t, until: t + Math.max(ms, 6000, words * 450) };
-    sayRef.current = { ...sayRef.current, [id]: next };
-    setSay(sayRef.current);
+    shownRef.current = { ...shownRef.current, [id]: { text, at: t, hold: Math.max(HOLD, words * 450) + rand(0, 7000), temp } };
+    setShown(shownRef.current);
     addLog(id, text);
   }, [addLog]);
+  const speak = useCallback((id: PlushId, text: string, how: Speak = "auto") => {
+    const cur = shownRef.current[id];
+    if (how === "now") { delete pendingRef.current[id]; show(id, text, true); return; }
+    if (how === "hover") { if (!cur || Date.now() - cur.at >= cur.hold) show(id, text, true); return; }
+    pendingRef.current[id] = { text, turn: how === "turn", temp: true };
+  }, [show]);
+  // one line changes at a time: "turn" lines every second or so, everything else a few seconds apart
+  useEffect(() => {
+    const t = setInterval(() => {
+      const n = Date.now();
+      if (n < gate.current) return;
+      const pend = pendingRef.current, sh = shownRef.current;
+      const ready: [PlushId, Pending][] = [];
+      for (const p of plushies) {
+        const s = sh[p.id], q = pend[p.id];
+        const due = !s || n - s.at >= s.hold;
+        if (q) { if (q.turn || due) ready.push([p.id, q]); }
+        // a passing remark has had its time: back to what they say about this place
+        else if (s?.temp && due) ready.push([p.id, { text: baseRef.current[p.id] ?? p.greeting, turn: false, temp: false }]);
+      }
+      if (!ready.length) return;
+      const firsts = ready.filter(([, q]) => q.first), turns = ready.filter(([, q]) => q.turn);
+      const [id, q] = pick(firsts.length ? firsts : turns.length ? turns : ready);
+      delete pend[id];
+      show(id, q.text, q.temp);
+      gate.current = n + (q.turn ? rand(500, 1400) : rand(2500, 6000));
+    }, 200);
+    return () => clearInterval(t);
+  }, [show]);
   useEffect(() => { plushies.forEach((p) => addLog(p.id, p.greeting)); }, [addLog]);
   // ?place=<id> opens a place directly (handy for sharing one spot)
   useEffect(() => {
@@ -422,9 +460,16 @@ export function PeluchePlayground() {
   });
   const relock = () => { setPass(null); try { localStorage.removeItem(PASS_KEY); } catch { /* storage blocked */ } };
   const ask = useServerFn(askPlushies);
+  // who you're talking to: nobody picked = everyone
+  const [to, setTo] = useState<ReadonlySet<PlushId>>(() => new Set());
+  const toggleTo = (id: PlushId) => setTo((cur) => {
+    const n = new Set(cur);
+    if (n.has(id)) n.delete(id); else n.add(id);
+    return n.size >= plushies.length ? new Set() : n;
+  });
   const m = useMutation({
     mutationFn: ask,
-    onSuccess: (r) => { if (r.locked) { relock(); return; } if (!r.error) { setBase((b) => ({ ...b, ...r.replies })); sayRef.current = {}; setSay({}); Object.entries(r.replies).forEach(([id, text]) => addLog(id as PlushId, text as string)); } },
+    onSuccess: (r) => { if (r.locked) { relock(); return; } if (!r.error) { setBase((b) => ({ ...b, ...r.replies })); Object.entries(r.replies).forEach(([id, text]) => { pendingRef.current[id] = { text: text as string, turn: true, temp: false }; }); } },
   });
 
   // clock for expiring speech / wetness
@@ -497,7 +542,7 @@ export function PeluchePlayground() {
     const t = setInterval(() => {
       const id: PlushId = turn++ % 2 ? "crab-piggy" : "tiger-piggy";
       const lines = loveLines[id];
-      if (lines) speak(id, pick(lines), 6000);
+      if (lines) speak(id, pick(lines), "auto");
     }, 18000);
     return () => clearInterval(t);
   }, [speak]);
@@ -528,42 +573,43 @@ export function PeluchePlayground() {
     if (s.id !== scene.id) setPrevId(scene.id);
     setSceneIdx(i);
     setPos(homes(s).map((p, j) => ({ ...p, hearts: isFavorite(s, plushies[j]!.id) ? Date.now() : 0 })));
-    // everyone says their line for this place (favorites' own lines first) and keeps saying it while you're here
-    const out: Record<string, Say> = {};
+    // everyone says their line for this place and keeps saying it while you're here; they take turns
+    // starting (favorites first) instead of all changing at once
     const lines: Record<string, string> = {};
+    const pend: Record<string, Pending> = {};
     for (const p of plushies) {
       const fav = isFavorite(s, p.id) ? s.favoriteLine[p.id] : undefined;
-      const line = fav ?? placeLines[s.id]?.[p.id];
-      if (!line) continue;
-      lines[p.id] = line; addLog(p.id, line);
-      if (fav) out[p.id] = { text: line, at: Date.now(), until: Date.now() + 7000 };
+      const line = fav ?? placeLines[s.id]?.[p.id] ?? p.greeting;
+      lines[p.id] = line;
+      pend[p.id] = { text: line, turn: true, temp: false, first: !!fav };
     }
-    setBase(Object.fromEntries(plushies.map((p) => [p.id, lines[p.id] ?? p.greeting])));
-    sayRef.current = out;
-    setSay(out);
+    setBase(lines);
+    baseRef.current = lines;
+    pendingRef.current = pend;
+    gate.current = Date.now() + 400;
     wake();
   };
 
   const drop = (i: number, x: number, y: number, wasTub = false) => {
     const id = plushies[i]!.id;
     const z = zoneAt(scene, x, y);
-    if (wasTub && z?.kind !== "tub" && !scene.car) speak(id, reactionLines.cold[id] ?? reactionLines.cold.default, 5000, true);
+    if (wasTub && z?.kind !== "tub" && !scene.car) speak(id, reactionLines.cold[id] ?? reactionLines.cold.default, "now");
     if (!z) { land(i, x, y); return; }
     if (z.kind === "water") {
       if (scene.floatPath) { const k = nearest(scene.floatPath, x, y); const [fx, fy] = scene.floatPath[k]!; patch(i, { mode: "water", x: fx, y: fy, k, wetUntil: Date.now() + 9000, splash: Date.now() }); }
       else patch(i, { mode: "water", wetUntil: Date.now() + 9000, splash: Date.now() });
-      if (!wasTub) speak(id, reactionLines.splash[id] ?? reactionLines.splash.default, 5000, true);
+      if (!wasTub) speak(id, reactionLines.splash[id] ?? reactionLines.splash.default, "now");
     } else if (z.kind === "tub" && scene.car) {
       { const back = plushies.filter((q) => q.id !== "penguin" && q.id !== "tiger-piggy").findIndex((q) => q.id === id); patch(i, { mode: "tub", ...seatOf(scene.car, id, Math.max(0, back)) }); }
     } else if (z.kind === "tub") {
       patch(i, { mode: "tub", splash: Date.now(), wetUntil: Date.now() + 9000 });
-      speak(id, reactionLines.soak[id] ?? reactionLines.soak.default, 5000, true);
+      speak(id, reactionLines.soak[id] ?? reactionLines.soak.default, "now");
     } else if (z.kind === "swing") {
       patch(i, { mode: "swing", x: z.seat.x, y: z.seat.y });
-      speak(id, reactionLines.swing[id] ?? reactionLines.swing.default, 5000, true);
+      speak(id, reactionLines.swing[id] ?? reactionLines.swing.default, "now");
     } else {
       patch(i, { mode: z.tunnel ? "tunnel" : "slide", x: z.from.x, y: z.from.y, flip: z.to.x < z.from.x });
-      if (!wasTub) speak(id, z.tunnel ? (reactionLines.tunnel[id] ?? reactionLines.tunnel.default) : (reactionLines.slide[id] ?? reactionLines.slide.default), 3500, true);
+      if (!wasTub) speak(id, z.tunnel ? (reactionLines.tunnel[id] ?? reactionLines.tunnel.default) : (reactionLines.slide[id] ?? reactionLines.slide.default), "now");
       const kind = z.tunnel ? "tunnel" : "slide";
       const ifStill = (p: Partial<P>) => setPos((ps) => ps.map((q, j) => (j === i && q.mode === kind ? { ...q, ...p } : q)));
       requestAnimationFrame(() => requestAnimationFrame(() => ifStill({ x: z.to.x, y: z.to.y })));
@@ -602,7 +648,7 @@ export function PeluchePlayground() {
     }
     if (kind === "water") {
       patch(i, { mode: "water", wetUntil: Date.now() + 9000, splash: Date.now() });
-      speak(id, reactionLines.splash[id] ?? reactionLines.splash.default, 5000, true);
+      speak(id, reactionLines.splash[id] ?? reactionLines.splash.default, "now");
     } else if (kind === "tree") patch(i, { mode: "perch" });
     else patch(i, { mode: x >= w.x1 && x <= w.x2 && y >= w.y1 && y <= w.y2 ? "idle" : "rest" });
   };
@@ -725,8 +771,8 @@ export function PeluchePlayground() {
         </h1>
         {plushies.map((p, i) => {
           const at = pos[i]!;
-          const s = say[p.id];
-          const line = t(s && s.until > now ? s.text : base[p.id] ?? "");
+          const s = shown[p.id];
+          const line = t(s?.text ?? base[p.id] ?? "");
           const wet = at.wetUntil > now;
           const inCar = !!scene.car && at.mode === "tub";
           const sunk = at.mode === "tub" ? "inset(0 0 38% 0)" : at.mode === "water" ? "inset(0 0 22% 0)" : undefined;
@@ -736,8 +782,8 @@ export function PeluchePlayground() {
               key={p.id}
               type="button"
               aria-label={`${p.name} the ${p.species}. Drag to move.`}
-              onMouseEnter={() => speak(p.id, pick(p.hoverLines), 4000)}
-              onFocus={() => speak(p.id, pick(p.hoverLines), 4000)}
+              onMouseEnter={() => speak(p.id, pick(p.hoverLines), "hover")}
+              onFocus={() => speak(p.id, pick(p.hoverLines), "hover")}
               onPointerDown={(e) => {
                 if (e.button !== 0 || drag.current) return; // left button / one finger, one plushie at a time
                 e.preventDefault();
@@ -759,7 +805,7 @@ export function PeluchePlayground() {
                 drag.current = null;
                 if (d.moved) { const { x, y } = toPct(e); drop(i, x, y, d.wasTub); }
                 else if (muted.has(p.id)) setMute(p.id, false);
-                else speak(p.id, pick(p.hoverLines), 4000);
+                else speak(p.id, pick(p.hoverLines), "now");
               }}
               // browser took the pointer away (scroll gesture, alt-tab, etc.): put it down where it was, never leave it stuck mid-drag
               onPointerCancel={(e) => endDrag(i, e.pointerId)}
@@ -767,7 +813,10 @@ export function PeluchePlayground() {
               className={`absolute w-max touch-none select-none -translate-x-1/2 -translate-y-full ${at.mode === "drag" ? "cursor-grabbing" : "cursor-grab"}`}
               style={{ left: `${at.x}%`, top: `${at.y}%`, transition: moving, zIndex: at.mode === "drag" ? 300 : Math.round(at.y), opacity: at.mode === "tunnel" ? 0 : 1 }}
             >
-              {!muted.has(p.id) && <span data-bubble className="pointer-events-none absolute bottom-full left-1/2 mb-1 w-max max-w-[16cqw] border-2 border-foreground bg-card px-[0.6cqw] py-[0.35cqw] text-left font-mono text-[max(7px,1.05cqw)] leading-snug text-card-foreground shadow-[2px_2px_0_0_var(--foreground)]" style={{ translate: "-50% 0" }}>
+              {!muted.has(p.id) && <span data-bubble className="pointer-events-none absolute bottom-full left-1/2 mb-1 w-max max-w-[16cqw]" style={{ translate: "-50% 0" }}>
+                {/* a soft rainbow glow when they've just said something new */}
+                {s && s.at > 0 && <span key={s.at} aria-hidden className="peluche-newline" />}
+                <span className="relative block border-2 border-foreground bg-card px-[0.6cqw] py-[0.35cqw] text-left font-mono text-[max(7px,1.05cqw)] leading-snug text-card-foreground shadow-[2px_2px_0_0_var(--foreground)]">
                 <span className="flex items-start justify-between gap-1 font-bold">
                   {p.name}
                   <span role="button" tabIndex={0} aria-label={`Hide ${p.name}'s speech`} title={lang === "es" ? "Silenciar" : "Mute"}
@@ -778,6 +827,7 @@ export function PeluchePlayground() {
                     onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); setMute(p.id, true); } }}>×</span>
                 </span>
                 {line}
+                </span>
               </span>}
               {at.hearts > 0 && now - at.hearts < 6000 && (
                 <span aria-hidden className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2">
@@ -835,17 +885,34 @@ export function PeluchePlayground() {
         onSubmit={(e) => {
           e.preventDefault();
           if (!pass) { const pw = passInput.trim(); if (pw) um.mutate({ data: { password: pw } }); return; }
-          const v = prompt.trim(); if (v) m.mutate({ data: { prompt: v, place: scene.label, lang, password: pass } });
+          const v = prompt.trim(); if (v) m.mutate({ data: { prompt: v, place: scene.label, lang, password: pass, to: [...to] } });
         }}
       >
         {pass ? (<>
+          <div role="group" aria-label={lang === "es" ? "¿Con quién hablas?" : "Who are you talking to?"} className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] sm:col-span-2">
+            <span className="mr-1 uppercase tracking-widest text-muted-foreground">{lang === "es" ? "Para:" : "To:"}</span>
+            {(() => {
+              const chip = (on: boolean) => `flex items-center gap-1 border-2 px-2 py-0.5 transition-colors ${on ? "border-foreground bg-primary text-primary-foreground shadow-[2px_2px_0_0_var(--foreground)]" : "border-foreground/40 bg-card text-muted-foreground hover:border-foreground hover:text-foreground"}`;
+              return (<>
+                <button type="button" aria-pressed={to.size === 0} onClick={() => setTo(new Set())} className={chip(to.size === 0)}>
+                  {lang === "es" ? "Todos" : "Everyone"}
+                </button>
+                {plushies.map((p) => (
+                  <button key={p.id} type="button" aria-pressed={to.has(p.id)} onClick={() => toggleTo(p.id)} title={`${p.name} the ${p.species}`} className={chip(to.has(p.id))}>
+                    <img src={p.sprite} alt="" className="pixelated h-4 w-4 object-contain" />{p.name}
+                  </button>
+                ))}
+              </>);
+            })()}
+          </div>
           <label htmlFor="peluche-prompt" className="sr-only">Say something to the plushies</label>
           <input
             id="peluche-prompt"
             value={prompt}
             maxLength={300}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder={lang === "es" ? "Pregúntale lo que sea a los peluches…" : "Ask the plushies anything…"}
+            placeholder={to.size === 0 ? (lang === "es" ? "Pregúntale lo que sea a los peluches…" : "Ask the plushies anything…")
+              : (lang === "es" ? `Dile algo a ${plushies.filter((p) => to.has(p.id)).map((p) => p.name).join(" y ")}…` : `Say something to ${plushies.filter((p) => to.has(p.id)).map((p) => p.name).join(" & ")}…`)}
             className="min-w-0 border-2 border-foreground bg-card px-3 py-2 font-mono text-sm text-card-foreground outline-hidden focus:ring-3 focus:ring-ring"
           />
           <button type="submit" disabled={m.isPending || !prompt.trim()} className="w-full border-2 border-foreground bg-primary px-4 py-2 font-mono text-sm uppercase tracking-widest text-primary-foreground disabled:opacity-50">

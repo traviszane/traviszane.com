@@ -24,14 +24,14 @@ export const unlockPlushies = createServerFn({ method: "POST" })
   });
 
 export const askPlushies = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ prompt: z.string().trim().min(1).max(300), place: z.string().max(60).default("a playground"), lang: z.enum(["en", "es"]).default("en"), password: z.string().max(200).default("") }).parse(d))
+  .inputValidator((d) => z.object({ prompt: z.string().trim().min(1).max(300), place: z.string().max(60).default("a playground"), lang: z.enum(["en", "es"]).default("en"), password: z.string().max(200).default(""), to: z.array(z.string().max(40)).max(20).optional() }).parse(d))
   .handler(async ({ data }) => {
     if (!passwordOk(data.password)) {
       await slow();
       return { replies: {} as Record<string, string>, error: "locked" as string | null, locked: true };
     }
     try {
-      return { replies: await askPlushiesWithAI(data.prompt, data.place, data.lang), error: null as string | null, locked: false };
+      return { replies: await askPlushiesWithAI(data.prompt, data.place, data.lang, data.to), error: null as string | null, locked: false };
     } catch (e) {
       console.error("askPlushies failed", e);
       return { replies: {} as Record<string, string>, error: "The plushies are napping. Try again in a moment.", locked: false };
