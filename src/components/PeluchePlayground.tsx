@@ -31,7 +31,9 @@ type Pending = { text: string; turn: boolean; temp: boolean; first?: boolean };
 // "hover" = only if their current line has had its time; "turn" / "auto" = queued as above
 type Speak = "now" | "hover" | "turn" | "auto";
 type Log = { id: PlushId; text: string; at: number; muted: boolean };
-const HOLD = 15000; // every line stays up at least this long (plus a little random slack, so they don't all change together)
+// every line stays up somewhere between these (picked at random per line), so each plushie keeps its own rhythm
+const HOLD_MIN = 20000;
+const HOLD_MAX = 60000;
 const PASS_KEY = "peluche-pass";
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -376,7 +378,7 @@ export function PeluchePlayground() {
     const t = Date.now();
     if (shownRef.current[id]?.text === text) return;
     const words = text.split(/\s+/).length;
-    shownRef.current = { ...shownRef.current, [id]: { text, at: t, hold: Math.max(HOLD, words * 450) + rand(0, 7000), temp } };
+    shownRef.current = { ...shownRef.current, [id]: { text, at: t, hold: Math.max(rand(HOLD_MIN, HOLD_MAX), words * 450), temp } };
     setShown(shownRef.current);
     addLog(id, text);
   }, [addLog]);
@@ -889,7 +891,7 @@ export function PeluchePlayground() {
         }}
       >
         {pass ? (<>
-          <div role="group" aria-label={lang === "es" ? "¿Con quién hablas?" : "Who are you talking to?"} className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] sm:col-span-2">
+          <div role="group" aria-label={lang === "es" ? "¿Con quién hablas?" : "Who are you talking to?"} className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] sm:col-span-2 lg:w-max lg:flex-nowrap lg:justify-self-center lg:whitespace-nowrap">
             <span className="mr-1 uppercase tracking-widest text-muted-foreground">{lang === "es" ? "Para:" : "To:"}</span>
             {(() => {
               const chip = (on: boolean) => `flex items-center gap-1 border-2 px-2 py-0.5 transition-colors ${on ? "border-foreground bg-primary text-primary-foreground shadow-[2px_2px_0_0_var(--foreground)]" : "border-foreground/40 bg-card text-muted-foreground hover:border-foreground hover:text-foreground"}`;

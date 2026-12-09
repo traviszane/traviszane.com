@@ -378,8 +378,8 @@
 @keyframes peluche-rainbow-drift { to { background-position: 200% 0; } }
 @media (prefers-reduced-motion: reduce) { .peluche-rainbow-text { animation: none; } }
 /* Speech bubbles: a soft rainbow glow behind a bubble that just changed, fading out over a few seconds */
-.peluche-newline { position: absolute; inset: -0.7cqw; pointer-events: none; border-radius: 0.8cqw; background: linear-gradient(90deg, #ff5f6d, #ffa94d, #ffe14d, #5fe08a, #4dc3ff, #9b7bff, #ff6ad5, #ff5f6d); background-size: 200% 100%; filter: blur(0.6cqw) saturate(1.3); opacity: 0; animation: peluche-newline 6s ease-out forwards, peluche-rainbow-drift 6s linear; }
-@keyframes peluche-newline { 0% { opacity: 0; } 8% { opacity: 1; } 50% { opacity: 0.85; } 100% { opacity: 0; } }
+.peluche-newline { position: absolute; inset: -0.7cqw; pointer-events: none; border-radius: 0.8cqw; background: linear-gradient(90deg, #ff5f6d, #ffa94d, #ffe14d, #5fe08a, #4dc3ff, #9b7bff, #ff6ad5, #ff5f6d); background-size: 200% 100%; filter: blur(0.6cqw) saturate(1.3); opacity: 0; animation: peluche-newline 10s ease-out forwards, peluche-rainbow-drift 10s linear; }
+@keyframes peluche-newline { 0% { opacity: 0; } 5% { opacity: 1; } 60% { opacity: 0.85; } 100% { opacity: 0; } }
 .peluche-rainbow { border: 1.5px solid; border-image: linear-gradient(90deg, #ff6b6b, #ffb347, #ffe66d, #6bdc8b, #5ec8ff, #a78bfa, #ff7ac6) 1; }
 
 /* Billboards: halo in the screen's own colour + a light sweep across the glass */
