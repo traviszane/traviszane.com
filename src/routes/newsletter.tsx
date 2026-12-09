@@ -48,7 +48,7 @@ function NewsletterPage() {
         </form>
         <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
           Free · Sent by Substack · Or read it at{" "}
-          <a href="https://sleepover.life" target="_blank" rel="noopener noreferrer" className="text-foreground underline-offset-4 hover:text-primary hover:underline">sleepover.life ↗</a>
+          <a href="https://www.sleepover.life/" target="_blank" rel="noopener noreferrer" className="text-foreground underline-offset-4 hover:text-primary hover:underline">sleepover.life ↗</a>
         </p>
 
         <Link to="/" className="mt-12 inline-block border border-border px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.25em] text-foreground transition-colors hover:text-primary">

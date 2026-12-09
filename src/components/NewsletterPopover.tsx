@@ -85,7 +85,7 @@ export function NewsletterPopover({ className = "", side = "top" }: { className?
         </form>
         <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
           Free · Or read it at{" "}
-          <a href="https://sleepover.life" target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-primary">sleepover.life ↗</a>
+          <a href="https://www.sleepover.life/" target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-primary">sleepover.life ↗</a>
         </p>
       </PopoverContent>
     </Popover>

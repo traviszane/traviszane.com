@@ -100,19 +100,27 @@ import rev1 from "@/assets/quests/revolukin/revolukin-1.webp";
 import rev2 from "@/assets/quests/revolukin/revolukin-2.webp";
 import rev3 from "@/assets/quests/revolukin/revolukin-3.webp";
 
-import dpos1 from "@/assets/quests/deepprove-os/receipt-1.webp.asset.json";
-import dpos2 from "@/assets/quests/deepprove-os/receipt-2.webp.asset.json";
-import dpos3 from "@/assets/quests/deepprove-os/receipt-3.webp.asset.json";
-import dpos4 from "@/assets/quests/deepprove-os/receipt-4.webp.asset.json";
-import dpos5 from "@/assets/quests/deepprove-os/receipt-5.webp.asset.json";
+import dpOverview from "@/assets/quests/deepprove-os/overview.jpg";
+import dpLive from "@/assets/quests/deepprove-os/live.jpg";
+import dpDashboard from "@/assets/quests/deepprove-os/dashboard.jpg";
+import dpHalo from "@/assets/quests/deepprove-os/halo.jpg";
+import dpDocs from "@/assets/quests/deepprove-os/docs.jpg";
 
-import ocdjShot from "@/assets/quests/side/receipt-1.webp.asset.json";
+import ocdjHome from "@/assets/quests/ocdj/home.jpg";
+import ocdjLibrary from "@/assets/quests/ocdj/library.jpg";
+import ocdjWritten from "@/assets/quests/ocdj/written.jpg";
+import ocdjTools from "@/assets/quests/ocdj/tools.jpg";
+import ocdjUnmapped from "@/assets/quests/ocdj/unmapped.jpg";
 import zineHome from "@/assets/quests/zine-room/home.jpg";
 import zinePage from "@/assets/quests/zine-room/zine.jpg";
 import zineReader from "@/assets/quests/zine-room/reader.jpg";
 import zineJa from "@/assets/quests/zine-room/ja.jpg";
 import zineLibrary from "@/assets/quests/zine-room/library.jpg";
-import eyesShot from "@/assets/quests/side/receipt-3.webp.asset.json";
+import eyesHome from "@/assets/quests/eyes-on-ai/home.jpg";
+import eyesMood from "@/assets/quests/eyes-on-ai/mood.jpg";
+import eyesBubble from "@/assets/quests/eyes-on-ai/bubble.jpg";
+import eyesSlop from "@/assets/quests/eyes-on-ai/slop.jpg";
+import eyesLaunches from "@/assets/quests/eyes-on-ai/launches.jpg";
 // Peluche Park (screenshots of the live app)
 import pelucheMalinalco from "@/assets/quests/peluche-park/malinalco.jpg";
 import pelucheMenu from "@/assets/quests/peluche-park/menu.jpg";
@@ -590,7 +598,13 @@ export const characters: Record<CharacterId, Character> = {
             "Partnered across product, engineering, and business development to align technical architecture with partner and enterprise conversations"
 ],
           metrics: [{ label: "AI proofs", value: "12M+" }, { label: "Verified AI inferences", value: "3M+" }, { label: "Partners", value: "30+" }, { label: "Halo coordination engine", value: "3-Layer" }],
-          gallery: [{ src: dpos1.url, alt: "DeepProve & Halo GTM receipt" }, { src: dpos2.url, alt: "DeepProve & Halo GTM receipt" }, { src: dpos3.url, alt: "DeepProve & Halo GTM receipt" }, { src: dpos4.url, alt: "DeepProve & Halo GTM receipt" }, { src: dpos5.url, alt: "DeepProve & Halo GTM receipt" }],
+          gallery: [
+            { src: dpOverview, alt: "DeepProve: the open-source launch page, \"The fastest AI proof system. Now open to everyone.\"" },
+            { src: dpLive, alt: "DeepProve: live proof stats and the partners already running it, including NVIDIA, Qualcomm, Lockheed Martin, Oracle, IBM, Anduril, AWS and Intel" },
+            { src: dpDashboard, alt: "DeepProve Live Network: workers, weekly, monthly and quarterly proofs, and the proof generation rate" },
+            { src: dpHalo, alt: "Halo: the coordination engine for autonomous systems, on Lagrange's defense page" },
+            { src: dpDocs, alt: "Lagrange docs: the introduction to DeepProve and verifiable AI at scale" },
+          ],
           pressLinks: [{ label: "DeepProve Overview", url: "https://lagrange.dev/deepprove" }, { label: "DeepProve Live Network Dashboard", url: "https://deep-prove.lagrange.dev/" }, { label: "Lagrange Documentation", url: "https://docs.lagrange.dev/introduction" }, { label: "Halo / Defense Page", url: "https://lagrange.dev/defense" }, { label: "Halo Launch Release", url: "https://www.pr.com/press-release/971949" }, { label: "Hold The Swarm (Interactive Demo)", url: "https://holdtheswarm.lagrange.dev/" }],
         },
         ctas: [{ label: "View DeepProve", href: "https://lagrange.dev/deepprove" }],
@@ -617,7 +631,13 @@ export const characters: Record<CharacterId, Character> = {
             "Enforced a shared 200-request daily Gemini budget with automatic sample throttling/queuing and request logging, plus a get_ai_mood(days, topic=None) MCP tool"
 ],
           metrics: [{ label: "Tracked AI topics", value: "10" }, { label: "Max daily Gemini calls", value: "200" }, { label: "Data sources (HN, Bluesky, GDELT)", value: "3" }],
-          gallery: [{ src: eyesShot.url, alt: "Tracking the AI Sentiment Landscape receipt" }],
+          gallery: [
+            { src: eyesHome, alt: "Eyes on AI: the weekly auto briefing on doom vs. utopia framing" },
+            { src: eyesMood, alt: "Eyes on AI: the Mood Index, framing of AI talk across Hacker News, Bluesky and the news" },
+            { src: eyesBubble, alt: "Eyes on AI: the Bubble Meter, skeptics vs. boosters in AI bubble talk" },
+            { src: eyesSlop, alt: "Eyes on AI: the Slop Index, where people run into AI slop" },
+            { src: eyesLaunches, alt: "Eyes on AI: AI launches, what was announced and how people took it" },
+          ],
         },
         ctas: [{ label: "View Eyes on AI", href: "https://eyesonai.traviszane.com/" }],
       },
@@ -1193,7 +1213,13 @@ export const characters: Record<CharacterId, Character> = {
             "Created a buy-list builder generating search links across active stores (Bandcamp, Beatport, Traxsource, Volumo, Qobuz) and supporting Spotify playlist ingestion (GET /playlists/{id}/items) with CSV fallback"
 ],
           metrics: [{ label: "Active stores linked", value: "5" }, { label: "Tag families (#from-*, #lang-*)", value: "2" }, { label: "Destructive cue/rating overwrites", value: "0" }],
-          gallery: [{ src: ocdjShot.url, alt: "OCDJ: Automated Crate & Spectral Audio Tooling receipt" }],
+          gallery: [
+            { src: ocdjHome, alt: "OCDJ: library and tag hygiene for DJs, free and open source" },
+            { src: ocdjLibrary, alt: "OCDJ: the library view, with review status, proposed bins and audio quality for every track" },
+            { src: ocdjWritten, alt: "OCDJ: written tracks with genre bins, #from-* and #lang-* hashtags and artist origin" },
+            { src: ocdjTools, alt: "OCDJ: six tools for one library, from spotting fake 320s to buy lists and HQ swaps" },
+            { src: ocdjUnmapped, alt: "OCDJ: unmapped genres, each sent to a bin or ignored" },
+          ],
         },
         ctas: [{ label: "View OCDJ", href: "https://ocdj.traviszane.com/" }],
       },
