@@ -97,6 +97,7 @@ const csp = (nonce: string) =>
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
+    "media-src blob:", // videos the visitor picks, read from their own device
     "connect-src 'self'",
     "manifest-src 'self'",
     "frame-ancestors 'none'",

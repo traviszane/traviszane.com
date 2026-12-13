@@ -69,6 +69,7 @@ describe("dump host", () => {
     expect(csp).toContain(`script-src 'nonce-${nonce}'`);
     expect(csp).toContain("connect-src 'self'");
     expect(csp).toContain("worker-src blob:");
+    expect(csp).toContain("media-src blob:");
     expect(r.headers.get("X-Robots-Tag")).toContain("noindex");
   });
 
