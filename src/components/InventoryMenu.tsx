@@ -6,11 +6,11 @@ const linkCls =
 // Each live site with a short line saying what it is, so visitors know what they're opening.
 const external = [
   { label: "Eyes on AI", note: "Daily AI sentiment tracker", href: "https://eyesonai.traviszane.com" },
-  { label: "Kit (Marketing OS)", note: "Open-source marketing system builder", href: "https://kit.traviszane.com" },
-  { label: "Margins", note: "Share the process behind your writing", href: "https://margins.traviszane.com" },
+  { label: "Kit (Marketing OS)", note: "Marketing system builder", href: "https://kit.traviszane.com" },
+  { label: "Margins", note: "Writing process artifact builder", href: "https://margins.traviszane.com" },
   { label: "Zine Room", note: "Global multilingual zine library", href: "https://zineroom.traviszane.com" },
-  { label: "OCDJ", note: "Open-source DJ library organizer", href: "https://ocdj.traviszane.com" },
-  { label: "Peluche Park", note: "Interactive plushie travel playground", href: "https://peluche.traviszane.com" },
+  { label: "OCDJ", note: "DJ library organizer", href: "https://ocdj.traviszane.com" },
+  { label: "Peluche Park", note: "Interactive plushie playground", href: "https://peluche.traviszane.com" },
 ];
 
 /** Top-level link styled like the Inventory button. */
@@ -56,7 +56,7 @@ export function InventoryMenu({ align = "left" }: { align?: "left" | "right" }) 
           className="rounded-md border border-border bg-card/95 backdrop-blur-sm py-1 shadow-lg"
         >
           <p className="px-4 pt-1.5 pb-2 mb-1 border-b border-border font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground/70 whitespace-nowrap">
-            Independent builds
+            Open-source builds
           </p>
           {external.map((e) => (
             <a
