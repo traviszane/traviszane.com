@@ -35,11 +35,13 @@ interface R2Object {
   body: ReadableStream;
   httpEtag: string;
   size: number;
+  range?: { offset?: number; length?: number };
   httpMetadata?: { contentType?: string };
   json<T>(): Promise<T>;
 }
+export type ByteRange = { offset: number; length?: number } | { suffix: number };
 interface R2BucketLike {
-  get(key: string): Promise<R2Object | null>;
+  get(key: string, options?: { range?: ByteRange }): Promise<R2Object | null>;
 }
 interface CardsEnv {
   CARDS_BUCKET?: R2BucketLike;
@@ -245,6 +247,57 @@ async function readR2(bucket: R2BucketLike | undefined, key: string): Promise<Re
   return res;
 }
 
+/**
+ * One "bytes=a-b", "bytes=a-" or "bytes=-n" range, as R2 takes it; null means serve the whole file.
+ * Safari (iPhone, iPad, Mac) only plays a video when the server answers these with 206.
+ */
+export function parseRange(header: string | null): ByteRange | null {
+  const m = /^bytes=(\d{0,15})-(\d{0,15})$/.exec(header?.trim() ?? "");
+  if (!m || (m[1] === "" && m[2] === "")) return null;
+  if (m[1] === "") return Number(m[2]) > 0 ? { suffix: Number(m[2]) } : null;
+  const offset = Number(m[1]);
+  if (m[2] === "") return { offset };
+  const end = Number(m[2]);
+  return end >= offset ? { offset, length: end - offset + 1 } : null;
+}
+
+/** A 206 for a Range request, read straight from R2 (the edge cache keeps whole files only). */
+async function serveRange(
+  bucket: R2BucketLike,
+  key: string,
+  range: ByteRange,
+  cache: string,
+  extra: Record<string, string>,
+): Promise<Response | null | undefined> {
+  let obj: R2Object | null;
+  try {
+    obj = await bucket.get(key, { range });
+  } catch {
+    return undefined; // range R2 can't satisfy: answer with the whole file instead
+  }
+  if (!obj) return null;
+  const size = obj.size;
+  let offset = obj.range?.offset ?? ("suffix" in range ? size - range.suffix : range.offset);
+  offset = Math.max(0, offset);
+  if (offset >= size) {
+    return withPrivacy(
+      new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } }),
+      cache,
+    );
+  }
+  const wanted = obj.range?.length ?? ("suffix" in range ? range.suffix : (range.length ?? size));
+  const length = Math.min(wanted, size - offset);
+  const headers: Record<string, string> = {
+    "Content-Type": obj.httpMetadata?.contentType || typeOf(key),
+    "Content-Length": String(length),
+    "Content-Range": `bytes ${offset}-${offset + length - 1}/${size}`,
+    "Accept-Ranges": "bytes",
+    ...(obj.httpEtag ? { ETag: obj.httpEtag } : {}),
+    ...extra,
+  };
+  return withPrivacy(new Response(obj.body, { status: 206, headers }), cache);
+}
+
 async function serveR2(
   request: Request,
   bucket: R2BucketLike | undefined,
@@ -252,6 +305,11 @@ async function serveR2(
   cache: string,
   extra: Record<string, string> = {},
 ) {
+  const range = request.method === "GET" ? parseRange(request.headers.get("Range")) : null;
+  if (range && bucket) {
+    const partial = await serveRange(bucket, key, range, cache, extra);
+    if (partial !== undefined) return partial;
+  }
   const src = await readR2(bucket, key);
   if (!src) return null;
   const etag = src.headers.get("ETag");
@@ -264,6 +322,7 @@ async function serveR2(
       ? { "Content-Length": src.headers.get("Content-Length")! }
       : {}),
     ...(etag ? { ETag: etag } : {}),
+    "Accept-Ranges": "bytes",
     ...extra,
   };
   return withPrivacy(new Response(request.method === "HEAD" ? null : src.body, { headers }), cache);
