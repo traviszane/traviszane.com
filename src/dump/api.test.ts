@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { signSession, verifySession } from "../cards/auth";
-import { handleDump, validLook, type DumpBucket } from "./api";
+import { cleanText, handleDump, validLook, type DumpBucket } from "./api";
 
 const APP = "<!DOCTYPE html><html><body><script>1</script><script id=\"w\" type=\"text/plain\">2</script></body></html>";
 const BASE = "https://dump.traviszane.com";
@@ -69,17 +69,14 @@ describe("dump host", () => {
     expect(csp).toContain(`script-src 'nonce-${nonce}'`);
     expect(csp).toContain("connect-src 'self'");
     expect(csp).toContain("worker-src blob:");
+    expect(csp).toContain("media-src blob:");
     expect(r.headers.get("X-Robots-Tag")).toContain("noindex");
   });
 
-  test("looks are closed until you sign in", async () => {
-    const { b } = bucket();
-    const e = env(b);
+  test("old private looks routes are gone", async () => {
+    const e = env(bucket().b);
     expect(await (await call(req("/me/status"), e)).json()).toEqual({ signedIn: false });
-    expect((await call(req("/me/looks"), e)).status).toBe(401);
-    expect((await call(req("/me/looks/abc"), e)).status).toBe(401);
-    const put = await call(req("/me/looks/abc", { method: "PUT", body: JSON.stringify(look("abc")) }), e);
-    expect(put.status).toBe(401);
+    expect((await call(req("/me/looks"), e)).status).toBe(404);
   });
 
   test("wrong password, then lockout", async () => {
@@ -98,44 +95,127 @@ describe("dump host", () => {
     expect((await r.json()).error).toBe("setup");
   });
 
-  test("signed in: save, list, read, delete", async () => {
+  const submitReq = (body: unknown, ip = "2.2.2.2", origin = BASE) =>
+    req("/library", { method: "POST", body: JSON.stringify(body), headers: { Origin: origin, "CF-Connecting-IP": ip } });
+
+  test("library: submit, approve, read, remove", async () => {
     const { b, m } = bucket();
     const e = env(b);
+    expect(await (await call(req("/library"), e)).json()).toEqual({ looks: [] });
+
+    const sub = await call(submitReq({ look: { ...look("whatever"), name: "  Golden\u0007 hour  " }, by: "  K‮  " }), e);
+    expect(sub.status).toBe(202);
+    const keys = [...m.keys()];
+    expect(keys.length).toBe(1);
+    expect(keys[0]).toMatch(/^dump\/library\/pending\/[A-Za-z0-9_-]+\.json$/);
+    const id = keys[0]!.split("/").pop()!.replace(".json", "");
+    expect(id).not.toBe("whatever");
+
+    // Nothing public until approved; the queue is the owner's only.
+    expect(await (await call(req("/library"), e)).json()).toEqual({ looks: [] });
+    expect((await call(req(`/library/${id}`), e)).status).toBe(404);
+    expect((await call(req("/me/pending"), e)).status).toBe(401);
+    expect((await call(req(`/me/pending/${id}`, { method: "POST" }), e)).status).toBe(401);
+
     const cookie = await signIn(e);
-    expect(await (await call(req("/me/status", { cookie }), e)).json()).toEqual({ signedIn: true });
-    const put = await call(req("/me/looks/vsco-dump", { method: "PUT", cookie, body: JSON.stringify(look("vsco-dump")) }), e);
-    expect(put.status).toBe(200);
-    expect([...m.keys()]).toEqual(["dump/looks/vsco-dump.json"]);
-    expect(await (await call(req("/me/looks", { cookie }), e)).json()).toEqual({ looks: ["vsco-dump"] });
-    const got = await (await call(req("/me/looks/vsco-dump", { cookie }), e)).json();
-    expect(got.name).toBe("Your VSCO look");
-    expect((await call(req("/me/looks/vsco-dump", { method: "DELETE", cookie }), e)).status).toBe(200);
-    expect(m.size).toBe(0);
+    const queue = await (await call(req("/me/pending", { cookie }), e)).json();
+    expect(queue.looks).toHaveLength(1);
+    expect(queue.looks[0]).toMatchObject({ id, name: "Golden hour", by: "K" });
+    const one = await (await call(req(`/me/pending/${id}`, { cookie }), e)).json();
+    expect(one.id).toBe(id);
+    expect(validLook(one, id)).toBeNull();
+
+    // Approving needs this page, not another site.
+    const cross = await call(req(`/me/pending/${id}`, { method: "POST", cookie, headers: { Origin: "https://evil.example" } }), e);
+    expect(cross.status).toBe(403);
+    expect((await call(req(`/me/pending/${id}`, { method: "POST", cookie }), e)).status).toBe(200);
+    expect(m.has(`dump/library/pending/${id}.json`)).toBe(false);
+    expect(m.has(`dump/library/looks/${id}.json`)).toBe(true);
+
+    const list = await (await call(req("/library"), e)).json();
+    expect(list.looks).toEqual([{ id, name: "Golden hour", by: "K", created: expect.any(Number) }]);
+    const pub = await (await call(req(`/library/${id}`), e)).json();
+    expect(pub.name).toBe("Golden hour");
+    expect(pub.lut16).toBe(lut16);
+
+    expect((await call(req(`/library/${id}`, { method: "DELETE" }), e)).status).toBe(401);
+    expect((await call(req(`/library/${id}`, { method: "DELETE", cookie }), e)).status).toBe(200);
+    expect(await (await call(req("/library"), e)).json()).toEqual({ looks: [] });
+    expect((await call(req(`/library/${id}`), e)).status).toBe(404);
   });
 
-  test("rejects bad looks, other sites and a cards cookie", async () => {
-    const { b } = bucket();
+  test("library: reject drops a waiting look", async () => {
+    const { b, m } = bucket();
     const e = env(b);
+    expect((await call(submitReq({ look: look("x"), by: "" }, "3.3.3.3"), e)).status).toBe(202);
+    const id = [...m.keys()][0]!.split("/").pop()!.replace(".json", "");
     const cookie = await signIn(e);
-    const bad = { ...look("x1"), lut16: "AAAA" };
-    expect((await call(req("/me/looks/x1", { method: "PUT", cookie, body: JSON.stringify(bad) }), e)).status).toBe(400);
-    expect((await call(req("/me/looks/x2", { method: "PUT", cookie, body: JSON.stringify(look("x1")) }), e)).status).toBe(400);
-    expect((await call(req("/me/looks/x1", { method: "PUT", cookie, body: JSON.stringify({ ...look("x1"), extra: 1 }) }), e)).status).toBe(400);
-    expect((await call(req("/me/looks/a.b", { cookie }), e)).status).toBe(400);
-    const cross = await call(
-      req("/me/looks/x1", { method: "PUT", cookie, headers: { Origin: "https://evil.example" }, body: JSON.stringify(look("x1")) }),
-      e,
-    );
-    expect(cross.status).toBe(403);
-    // A holiday-cards cookie (same secret, cards scope) opens nothing here.
+    expect((await call(req(`/me/pending/${id}`, { method: "DELETE", cookie }), e)).status).toBe(200);
+    expect(m.size).toBe(0);
+    expect(await (await call(req("/library"), e)).json()).toEqual({ looks: [] });
+  });
+
+  test("library: submissions are checked and limited", async () => {
+    const { b, m } = bucket();
+    const e = env(b);
+    // Same-origin only: a missing or foreign Origin, or a cross-site fetch, is refused.
+    expect((await call(req("/library", { method: "POST", body: JSON.stringify({ look: look("a") }) }), e)).status).toBe(403);
+    expect((await call(submitReq({ look: look("a") }, "4.4.4.4", "https://evil.example"), e)).status).toBe(403);
+    const sfs = req("/library", { method: "POST", body: JSON.stringify({ look: look("a") }), headers: { Origin: BASE, "Sec-Fetch-Site": "cross-site" } });
+    expect((await call(sfs, e)).status).toBe(403);
+    // Bad looks.
+    expect((await call(submitReq({ look: { ...look("a"), lut16: "AAAA" } }, "4.4.4.4"), e)).status).toBe(400);
+    expect((await call(submitReq({ look: { ...look("a"), extra: 1 } }, "4.4.4.4"), e)).status).toBe(400);
+    expect((await call(submitReq({ by: "no look" }, "4.4.4.4"), e)).status).toBe(400);
+    expect((await call(req("/library", { method: "POST", body: "nope", headers: { Origin: BASE } }), e)).status).toBe(400);
+    expect(m.size).toBe(0);
+    // Long names and credits are cut, not refused.
+    expect((await call(submitReq({ look: { ...look("a"), name: "n".repeat(200) }, by: "b".repeat(200) }, "5.5.5.5"), e)).status).toBe(202);
+    const rec = JSON.parse([...m.values()][0]!);
+    expect(rec.entry.name).toHaveLength(60);
+    expect(rec.entry.by).toHaveLength(40);
+    // 5 a day per IP.
+    for (let i = 0; i < 4; i++) expect((await call(submitReq({ look: look("a") }, "5.5.5.5"), e)).status).toBe(202);
+    const sixth = await call(submitReq({ look: look("a") }, "5.5.5.5"), e);
+    expect(sixth.status).toBe(429);
+    expect((await sixth.json()).error).toBe("too many today");
+  });
+
+  test("library: at most 40 waiting", async () => {
+    const { b, m } = bucket();
+    const e = env(b);
+    for (let i = 0; i < 40; i++) m.set(`dump/library/pending/p${i}.json`, "{}");
+    const r = await call(submitReq({ look: look("a") }, "6.6.6.6"), e);
+    expect(r.status).toBe(503);
+    expect((await r.json()).error).toBe("queue full");
+  });
+
+  test("library: bad ids and methods", async () => {
+    const e = env(bucket().b);
+    const cookie = await signIn(e);
+    expect((await call(req("/library/a.b"), e)).status).toBe(400);
+    expect((await call(req("/me/pending/a.b", { cookie }), e)).status).toBe(400);
+    expect((await call(req("/library", { method: "PUT" }), e)).status).toBe(405);
+    expect((await call(req("/me/pending/nope", { method: "POST", cookie }), e)).status).toBe(404);
+  });
+
+  test("cleanText drops hidden characters and trims", () => {
+    expect(cleanText(" a\u0000b‏ c\n d ", 60)).toBe("ab c d");
+    expect(cleanText(null, 10)).toBe("");
+    expect(cleanText("x".repeat(70), 60)).toHaveLength(60);
+  });
+
+  test("a cards cookie opens nothing here", async () => {
+    const e = env(bucket().b);
     const cards = `tz_dump=${await signSession(e.CARDS_COOKIE_SECRET)}`;
-    expect((await call(req("/me/looks", { cookie: cards }), e)).status).toBe(401);
+    expect((await call(req("/me/pending", { cookie: cards }), e)).status).toBe(401);
   });
 
   test("changing the password signs every device out", async () => {
     const e = env(bucket().b);
     const cookie = await signIn(e);
-    expect((await call(req("/me/looks", { cookie }), { ...e, DUMP_PASSWORD: "new one" })).status).toBe(401);
+    expect((await call(req("/me/pending", { cookie }), e)).status).toBe(200);
+    expect((await call(req("/me/pending", { cookie }), { ...e, DUMP_PASSWORD: "new one" })).status).toBe(401);
   });
 
   test("validLook accepts the app's format only", () => {

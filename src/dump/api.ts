@@ -2,17 +2,22 @@
 // answers every request itself (the main site's React app never renders there):
 //
 //   /                      the app (one self-contained page, src/dump/app.html). Public.
-//   GET  /me/status        {"signedIn": bool}
+//   GET  /me/status        {"signedIn": bool}                       (owner admin, at /#admin)
 //   POST /me/login         {"password"} → signed cookie `tz_dump`
 //   POST /me/logout        clears the cookie
-//   GET  /me/looks         {"looks": [id, …]}                       (signed in)
-//   GET  /me/looks/<id>    one look (JSON)                           (signed in)
-//   PUT  /me/looks/<id>    save one look                             (signed in)
-//   DELETE /me/looks/<id>  delete one look                           (signed in)
+//   GET  /library          {"looks": [{id, name, by, created}]}      public, edge-cached ~5 min
+//   GET  /library/<id>     one approved look (JSON)                   public, edge-cached a day
+//   POST /library          {"look", "by"} → waits for approval        public, same-origin, 5/IP/day
+//   DELETE /library/<id>   take a published look down                 (signed in)
+//   GET  /me/pending       {"looks": [{id, name, by, created}]}      (signed in)
+//   GET  /me/pending/<id>  one waiting look                           (signed in)
+//   POST /me/pending/<id>  approve: publish it                        (signed in)
+//   DELETE /me/pending/<id> reject                                    (signed in)
 //
 // Photos never reach the server: the app edits them in the browser, and the page's security
-// policy only lets it talk to this host. Only the owner's looks (color LUTs) are stored, in the
-// private R2 bucket under dump/looks/, behind DUMP_PASSWORD.
+// policy only lets it talk to this host. Only looks (color LUTs) are stored, in the R2 bucket:
+// dump/library/pending/<id>.json (waiting, at most 40), dump/library/looks/<id>.json (published)
+// and dump/library/index.json (the public list). DUMP_PASSWORD guards only the owner's admin.
 import {
   clearTries,
   clearedCookie,
@@ -32,8 +37,15 @@ import {
 export const DUMP_HOST = "dump.traviszane.com";
 export const DUMP_COOKIE = "tz_dump";
 const TRIES = "dump-tries";
-const PREFIX = "dump/looks/";
-const MAX_LOOKS = 60;
+const SUBMITS = "dump-submits";
+const LIB = "dump/library/";
+const INDEX_KEY = `${LIB}index.json`;
+const PENDING = `${LIB}pending/`;
+const PUBLISHED = `${LIB}looks/`;
+const MAX_PENDING = 40;
+const MAX_PER_DAY = 5;
+const INDEX_TTL = 5 * 60; // seconds the edge keeps the public list
+const LOOK_TTL = 24 * 60 * 60; // and each published look
 const MAX_BODY = 400_000; // one look is ~288 KB
 const LUT16_LEN = Math.ceil((33 * 33 * 33 * 3 * 2) / 3) * 4; // base64 of a 33³ uint16 LUT
 const LOOK_ID = /^[A-Za-z0-9_-]{1,40}$/;
@@ -85,6 +97,7 @@ const csp = (nonce: string) =>
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
+    "media-src blob:", // videos the visitor picks, read from their own device
     "connect-src 'self'",
     "manifest-src 'self'",
     "frame-ancestors 'none'",
@@ -217,53 +230,194 @@ export function validLook(v: unknown, id: string): string | null {
   return null;
 }
 
-async function looks(
-  request: Request,
-  url: URL,
-  e: DumpEnv,
-  id: string | undefined,
-): Promise<Response> {
+// ---------- public library ----------
+export interface LibEntry {
+  id: string;
+  name: string;
+  by: string;
+  created: number;
+}
+interface Pending {
+  entry: LibEntry;
+  look: Record<string, unknown>;
+}
+
+/** Names and credits: trimmed, no control or direction-flipping characters. */
+const hidden = (c: number) =>
+  c < 0x20 || (c >= 0x7f && c <= 0x9f) || (c >= 0x200b && c <= 0x200f) ||
+  (c >= 0x2028 && c <= 0x202e) || (c >= 0x2066 && c <= 0x2069) || c === 0xfeff;
+export function cleanText(v: unknown, max: number): string {
+  return String(v ?? "")
+    .split("").filter((ch) => !hidden(ch.charCodeAt(0))).join("")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max)
+    .trim();
+}
+const newId = () => crypto.randomUUID().replace(/-/g, "").slice(0, 20);
+
+/** Public reads go through the Worker's edge cache, like readR2 in src/cards/worker.ts. */
+const edgeCache = () => (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+const edgeKey = (key: string) => new Request(`https://${DUMP_HOST}/__r2-cache/${key}`);
+async function readCached(bucket: DumpBucket, key: string, ttl: number): Promise<string | null> {
+  const cache = edgeCache();
+  const hit = cache ? await cache.match(edgeKey(key)).catch(() => undefined) : undefined;
+  if (hit) return hit.text();
+  const obj = await bucket.get(key);
+  if (!obj) return null;
+  const text = await obj.text();
+  if (cache) {
+    const res = new Response(text, { headers: { "Cache-Control": `public, max-age=${ttl}` } });
+    await cache.put(edgeKey(key), res).catch(() => {});
+  }
+  return text;
+}
+const forget = async (key: string) => {
+  await edgeCache()?.delete(edgeKey(key)).catch(() => false);
+};
+
+async function readIndex(bucket: DumpBucket): Promise<LibEntry[]> {
+  const obj = await bucket.get(INDEX_KEY);
+  if (!obj) return [];
+  try {
+    const v = JSON.parse(await obj.text()) as { looks?: LibEntry[] };
+    return Array.isArray(v.looks) ? v.looks : [];
+  } catch {
+    return [];
+  }
+}
+async function writeIndex(bucket: DumpBucket, looks: LibEntry[]) {
+  await bucket.put(INDEX_KEY, JSON.stringify({ looks }), {
+    httpMetadata: { contentType: "application/json" },
+  });
+  await forget(INDEX_KEY);
+}
+
+const jsonText = (text: string) =>
+  secure(new Response(text, { headers: { "Content-Type": "application/json; charset=utf-8" } }));
+
+/** Submissions must come from this page itself, not a form or script on another site. */
+function fromThisPage(request: Request, url: URL): boolean {
+  const site = request.headers.get("Sec-Fetch-Site");
+  if (site && site !== "same-origin") return false;
+  return request.headers.get("Origin") === url.origin;
+}
+
+const memSubmits = new Map<string, number>();
+/** Counts today's submissions from one IP; true while it's under the limit. */
+async function underDailyLimit(e: DumpEnv, ip: string): Promise<boolean> {
+  const key = `${SUBMITS}:${new Date().toISOString().slice(0, 10)}:${ip}`;
+  const kv = e.CARDS_KV;
+  const n = kv ? Number((await kv.get(key, "json")) ?? 0) : (memSubmits.get(key) ?? 0);
+  if (n >= MAX_PER_DAY) return false;
+  if (kv) await kv.put(key, String(n + 1), { expirationTtl: 2 * 24 * 60 * 60 });
+  else memSubmits.set(key, n + 1);
+  return true;
+}
+
+async function submit(request: Request, url: URL, e: DumpEnv, bucket: DumpBucket): Promise<Response> {
+  if (!fromThisPage(request, url)) return json({ error: "forbidden" }, 403);
+  let body: { look?: unknown; by?: unknown };
+  try {
+    body = (await readJson(request)) as typeof body;
+  } catch {
+    return json({ error: "bad body" }, 400);
+  }
+  if (!body || typeof body !== "object" || !body.look || typeof body.look !== "object" || Array.isArray(body.look))
+    return json({ error: "not an object" }, 400);
+  const id = newId();
+  const raw = body.look as Record<string, unknown>;
+  const look = { ...raw, id, name: cleanText(raw.name, 60) || "Untitled look" };
+  const why = validLook(look, id);
+  if (why) return json({ error: why }, 400);
+  const waiting = await bucket.list({ prefix: PENDING, limit: MAX_PENDING + 1 });
+  if (waiting.objects.length >= MAX_PENDING) return json({ error: "queue full" }, 503);
+  const ip = request.headers.get("CF-Connecting-IP") ?? "local";
+  if (!(await underDailyLimit(e, ip))) return json({ error: "too many today" }, 429);
+  const entry: LibEntry = { id, name: look.name, by: cleanText(body.by, 40), created: Date.now() };
+  const rec: Pending = { entry, look };
+  await bucket.put(`${PENDING}${id}.json`, JSON.stringify(rec), {
+    httpMetadata: { contentType: "application/json" },
+  });
+  return json({ ok: true, pending: true }, 202);
+}
+
+async function library(request: Request, url: URL, e: DumpEnv): Promise<Response> {
+  const bucket = e.CARDS_BUCKET;
+  if (!bucket) return json({ error: "setup" }, 503);
+  if (request.method === "GET") return jsonText((await readCached(bucket, INDEX_KEY, INDEX_TTL)) ?? '{"looks":[]}');
+  if (request.method === "POST") return submit(request, url, e, bucket);
+  return json({ error: "method" }, 405);
+}
+
+async function libraryLook(request: Request, url: URL, e: DumpEnv, id: string): Promise<Response> {
+  const bucket = e.CARDS_BUCKET;
+  if (!bucket) return json({ error: "setup" }, 503);
+  if (!LOOK_ID.test(id)) return json({ error: "bad id" }, 400);
+  const key = `${PUBLISHED}${id}.json`;
+  if (request.method === "GET") {
+    const text = await readCached(bucket, key, LOOK_TTL);
+    return text ? jsonText(text) : json({ error: "not found" }, 404);
+  }
+  if (request.method === "DELETE") {
+    if (!(await signedIn(request, e))) return json({ error: "signed out" }, 401);
+    if (!sameOrigin(request, url)) return json({ error: "forbidden" }, 403);
+    await bucket.delete(key);
+    await forget(key);
+    await writeIndex(bucket, (await readIndex(bucket)).filter((x) => x.id !== id));
+    return json({ ok: true });
+  }
+  return json({ error: "method" }, 405);
+}
+
+async function readPending(bucket: DumpBucket, id: string): Promise<Pending | null> {
+  const obj = await bucket.get(`${PENDING}${id}.json`);
+  if (!obj) return null;
+  try {
+    return JSON.parse(await obj.text()) as Pending;
+  } catch {
+    return null;
+  }
+}
+
+/** The owner's review queue. */
+async function pending(request: Request, url: URL, e: DumpEnv, id: string | undefined): Promise<Response> {
   if (!(await signedIn(request, e))) return json({ error: "signed out" }, 401);
   const bucket = e.CARDS_BUCKET;
   if (!bucket) return json({ error: "setup" }, 503);
   const m = request.method;
   if (id === undefined) {
     if (m !== "GET") return json({ error: "method" }, 405);
-    const listed = await bucket.list({ prefix: PREFIX, limit: 1000 });
+    const listed = await bucket.list({ prefix: PENDING, limit: 1000 });
     const ids = listed.objects
-      .map((o) => o.key.slice(PREFIX.length).replace(/\.json$/, ""))
+      .map((o) => o.key.slice(PENDING.length).replace(/\.json$/, ""))
       .filter((x) => LOOK_ID.test(x));
-    return json({ looks: ids });
+    const recs = await Promise.all(ids.map((x) => readPending(bucket, x)));
+    const looks = recs.filter((r): r is Pending => !!r).map((r) => r.entry);
+    looks.sort((a, b) => a.created - b.created);
+    return json({ looks });
   }
   if (!LOOK_ID.test(id)) return json({ error: "bad id" }, 400);
-  const key = `${PREFIX}${id}.json`;
+  const key = `${PENDING}${id}.json`;
   if (m === "GET") {
-    const obj = await bucket.get(key);
-    return obj
-      ? secure(new Response(await obj.text(), { headers: { "Content-Type": "application/json; charset=utf-8" } }))
-      : json({ error: "not found" }, 404);
+    const rec = await readPending(bucket, id);
+    return rec ? json(rec.look) : json({ error: "not found" }, 404);
   }
   if (!sameOrigin(request, url)) return json({ error: "forbidden" }, 403);
   if (m === "DELETE") {
     await bucket.delete(key);
     return json({ ok: true });
   }
-  if (m === "PUT") {
-    let body: unknown;
-    try {
-      body = await readJson(request);
-    } catch {
-      return json({ error: "bad body" }, 400);
-    }
-    const why = validLook(body, id);
-    if (why) return json({ error: why }, 400);
-    if (!(await bucket.get(key))) {
-      const listed = await bucket.list({ prefix: PREFIX, limit: MAX_LOOKS + 1 });
-      if (listed.objects.length >= MAX_LOOKS) return json({ error: "too many looks" }, 409);
-    }
-    await bucket.put(key, JSON.stringify(body), {
-      httpMetadata: { contentType: "application/json" },
-    });
+  if (m === "POST") {
+    const rec = await readPending(bucket, id);
+    if (!rec) return json({ error: "not found" }, 404);
+    const pub = `${PUBLISHED}${id}.json`;
+    await bucket.put(pub, JSON.stringify(rec.look), { httpMetadata: { contentType: "application/json" } });
+    await forget(pub);
+    const index = (await readIndex(bucket)).filter((x) => x.id !== id);
+    index.push(rec.entry);
+    await writeIndex(bucket, index);
+    await bucket.delete(key);
     return json({ ok: true });
   }
   return json({ error: "method" }, 405);
@@ -291,9 +445,12 @@ export async function handleDump(
     if (!sameOrigin(request, url)) return json({ error: "forbidden" }, 403);
     return json({ signedIn: false }, 200, { "Set-Cookie": clearedCookie(DUMP_COOKIE) });
   }
-  if (path === "/me/looks") return looks(request, url, e, undefined);
-  const one = /^\/me\/looks\/([^/]+)$/.exec(path);
-  if (one) return looks(request, url, e, one[1]!);
+  if (path === "/library") return library(request, url, e);
+  const pub = /^\/library\/([^/]+)$/.exec(path);
+  if (pub) return libraryLook(request, url, e, pub[1]!);
+  if (path === "/me/pending") return pending(request, url, e, undefined);
+  const wait = /^\/me\/pending\/([^/]+)$/.exec(path);
+  if (wait) return pending(request, url, e, wait[1]!);
   return secure(
     new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } }),
   );
