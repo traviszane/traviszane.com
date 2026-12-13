@@ -117,6 +117,10 @@ import marginsCompare from "@/assets/quests/margins/compare.jpg";
 import marginsSources from "@/assets/quests/margins/sources.jpg";
 import marginsStudio from "@/assets/quests/margins/studio.jpg";
 import marginsCut from "@/assets/quests/margins/cut.jpg";
+import dumpEdit from "@/assets/quests/dump-studio/edit.jpg";
+import dumpLearn from "@/assets/quests/dump-studio/learn.jpg";
+import dumpCarousel from "@/assets/quests/dump-studio/carousel.jpg";
+import dumpAbout from "@/assets/quests/dump-studio/about.jpg";
 import zineHome from "@/assets/quests/zine-room/home.jpg";
 import zinePage from "@/assets/quests/zine-room/zine.jpg";
 import zineReader from "@/assets/quests/zine-room/reader.jpg";
@@ -1179,7 +1183,7 @@ export const characters: Record<CharacterId, Character> = {
         outcome: "Live at margins.traviszane.com: a studio that connects a Google Doc, a review-and-cut step whose cuts leave no trace, process pages with a draft timeline, draft comparison, sources and a cutting room floor, and hosted publishing by approval, all on Cloudflare's free tier.",
         details: {
           role: "Designer & Engineer",
-          timeframe: "2026 – Present",
+          timeframe: "2027 – Present",
           situation: "Readers see the finished essay and never the drafts, the editor's notes or the paragraphs that didn't make it, which makes good writing look effortless and keeps the craft hidden. Google Docs keeps that history, but no export includes it (every download holds only the current text), and showing it raw would expose private comments, cut passages, collaborators' names and emails.",
           approach: "Built privacy into the pipeline instead of adding it at the end. Drafts come straight from Google into the writer's browser through Google's own file picker with the narrowest permission (only the doc they pick), and the studio page's security policy lets the browser itself block any other network request. Every cut is applied by a single redaction step before anything else (diffs, stats, timeline, social image) is computed, and the code can't compile if later steps are handed unredacted text. Canary tests then hunt for planted secrets in every file a page can be exported as.",
           workItems: [
@@ -1211,9 +1215,45 @@ export const characters: Record<CharacterId, Character> = {
         ],
       },
       {
+        slug: "dump-studio",
+        title: "Dump Studio: My VSCO Look, Learned and Shared",
+        meta: "Quest II — Creative Code",
+        description: "A free photo tool that learns a VSCO edit from before-and-after pairs, turns it into a LUT anyone can use, and lays a camera roll out as an Instagram carousel. It all runs in the browser.",
+        tags: ["Photo Tools", "Color Grading", "Computer Vision", "Instagram"],
+        cardGoal: "Stop editing the same sunset forty times, and turn a trip's worth of photos into a dump zine in one sitting.",
+        goal: "Make my photo dumps faster without losing the look I spent years tuning in VSCO: learn that edit once, apply it to every photo and video at the right strength, build the carousel automatically, and let anyone else do the same with their own look.",
+        outcome: "Live at dump.traviszane.com. My look is built in for everyone, visitors can teach it their own edits and export them as .cube files, the carousel maker turns up to 180 photos and videos into 20 slides, and a public library shows looks people share once I approve them.",
+        details: {
+          role: "Designer & Engineer",
+          timeframe: "2027 – Present",
+          situation: "Every few months I post a photo dump on Instagram that's really a little zine: a trip, a season, a weekend. Making one meant editing each photo by hand in VSCO, then arranging the slides one by one in Canva. My edits were never written down anywhere, so they couldn't be reused in other apps or on video, and a phone preset only ever got close.",
+          approach: "Instead of rebuilding the edit by eye, the tool works it out from examples. You give it a few photos from before and after you edit them; it lines each pair up (even if you cropped or straightened the edit), then fits a 33×33×33 color lookup table that turns one into the other, plus the grain and corner shading. It scores itself on parts of the photos it never trained on, so you know how close it got. The same math runs as a Mac app and as one web page; a test checks both give the same result. Photos are read and edited in the browser and never uploaded.",
+          workItems: [
+            "Built the look learner: pairs are matched by name or by what's in them, aligned with feature matching even when the edit was cropped or rotated, and fitted with a smoothed least-squares LUT that stays sensible for colors the examples didn't cover",
+            "Added a strength slider from 0 to 150%, where 100% is the original edit, scaling the colors, grain and vignette together, with an honest accuracy score (average color difference on held-out spots, where under 1 is invisible to most people)",
+            "Learned my own look from four of my photos and their VSCO edits to a score of 0.72, and made it the look every visitor starts with",
+            "Built the carousel maker: it groups shots taken in the same moment, keeps near-duplicates together, orders slides by time or by color, gives the sharpest photo with faces the big spot, and keeps faces in frame when cropping",
+            "Added video: each clip is scored second by second for faces, motion and sharpness, the best stretch is kept, and slides with video export as looping MP4s with the look applied",
+            "Put it on the site with no accounts: looks save on your own device and export as .cube files for Lightroom, CapCut or Resolve, and a shared library only shows a look after I approve it from a hidden admin page",
+          ],
+          metrics: [
+            { label: "How close my learned look is to my VSCO edits (under 1 looks identical)", value: "0.72" },
+            { label: "Slides per carousel, from up to 180 photos and videos", value: "20" },
+            { label: "Photos uploaded anywhere", value: "0" },
+          ],
+          gallery: [
+            { src: dumpEdit, alt: "Dump Studio: a photo of trading cards in a Tokyo shop with Travis's look applied" },
+            { src: dumpLearn, alt: "Learn a look: two before-and-after pairs, a score of 0.40 and side-by-side checks of the learned look against the edits" },
+            { src: dumpCarousel, alt: "The carousel maker: a slide laid out from a batch of photos, with tools to swap, move, zoom and lock" },
+            { src: dumpAbout, alt: "The About page: why Dump Studio exists and how to share a look to the library" },
+          ],
+        },
+        ctas: [{ label: "Open Dump Studio", href: "https://dump.traviszane.com/" }],
+      },
+      {
         slug: "zine-room",
         title: "Zine Room: A Multilingual Indie Mag Archive",
-        meta: "Quest II — Creative Code",
+        meta: "Quest III — Creative Code",
         description: "Collecting public-domain and Creative Commons zines from the Internet Archive, generating context notes and 10-language translations, and gating publication behind PR review.",
         tags: ["Editorial Systems", "Multilingual UX", "Automation", "MCP"],
         goal: "Surface independent zines from around the world in a reader's language with historical/scene context—while filtering out institutional noise, respecting licenses, preventing hallucinated backstory, and keeping human approval before publishing.",
@@ -1244,7 +1284,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "ocdj",
         title: "OCDJ: Automated Crate & Spectral Audio Tooling",
-        meta: "Quest III — Creative Code",
+        meta: "Quest IV — Creative Code",
         description: "Python tooling for Rekordbox audits, offline spectral audio checks, artist origin and vocal language tags, and multi-store crate buy-lists.",
         tags: ["Creative Tooling", "Python", "Audio Analysis", "DJ Workflows"],
         goal: "Keep large DJ libraries clean, verified, and set-ready—catching low-quality or transcoded files, tagging artist origin and vocal language reliably, protecting existing cues/ratings/backups, and turning crate gaps into track sourcing links.",
@@ -1274,7 +1314,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "peluche-park",
         title: "Peluche Park: A Digital Recreation of Intimacy",
-        meta: "Quest IV — Creative Code",
+        meta: "Quest V — Creative Code",
         description: "A pixel-art park where our stuffed animals travel through every place we've been together, built as a gift for my partner's 40th birthday and our second anniversary.",
         tags: ["TypeScript", "Python", "WebGL / GLSL", "Web Audio API"],
         cardGoal: "Turn our family of stuffed animals into a tiny world we can visit together, for a 40th birthday and a second anniversary.",
@@ -1320,7 +1360,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "ayem",
         title: "ayem: Queer Salons & Creative Education",
-        meta: "Quest V — Experiential",
+        meta: "Quest VI — Experiential",
         description: "An experiment in queer education, launched online and in-person.",
         tags: ["Community", "Events", "Education"],
         goal: "Create physical and online spaces for the queer community designed for creative expression, connection, and honest conversation around identity and relationships.",
@@ -1361,7 +1401,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "instagram",
         title: "Ten Years in Frames & Field Notes",
-        meta: "Quest VI — Social",
+        meta: "Quest VII — Social",
         description: "A decade of documentary photography, video, and words on @travis_zane.",
         tags: ["Photography", "Lifestyle", "Documentary"],
         goal: "Build an authentic audience around travel, creativity, and personal storytelling without chasing trends or optimizing for the algorithm. Let the life be the content.",
@@ -1400,7 +1440,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "photography",
         title: "Editorial Exhibition at the Japanese American National Museum",
-        meta: "Quest VII — Photography",
+        meta: "Quest VIII — Photography",
         description: "Documentary photography and writing selected for exhibition in Los Angeles.",
         tags: ["Editorial", "Documentary", "Art"],
         goal: "Document life experience through photography, capturing the textures of culture, environment, technology, and mental health that are quintessential to the 'American experience.'",
@@ -1445,7 +1485,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "youtube",
         title: "Experimental Video Essays & Short Films",
-        meta: "Quest VIII — Film",
+        meta: "Quest IX — Film",
         description: "Documentary shorts, personal films, and branded content.",
         tags: ["Documentary", "Short Film", "Art"],
         goal: "Develop a distinct visual voice through film and video: documentary-style, narrative-driven, intimate. Treat the camera as a tool for emotional honesty, not just documentation.",
@@ -1485,7 +1525,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "branded-content",
         title: "Storytelling Without Selling Out (Adobe, Altos, & Beyond)",
-        meta: "Quest IX — Branded Content",
+        meta: "Quest X — Branded Content",
         description: "Storytelling that serves the brand without betraying the audience.",
         tags: ["Partnerships", "Lifestyle", "Social"],
         goal: "Create a body of partnership work that feels authentic and relatable, regardless of the industry.",
