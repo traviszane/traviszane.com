@@ -3,6 +3,7 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { handleCards } from "./cards/worker";
+import { dumpResponse } from "./dump/worker";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -101,6 +102,9 @@ export default {
     try {
       const toHttps = httpsRedirect(request);
       if (toHttps) return toHttps;
+      // Dump Studio (dump.traviszane.com): the photo app and its private looks, before the app.
+      const dump = await dumpResponse(request, env);
+      if (dump) return dump;
       const handler = await getServerEntry();
       // Holiday cards (cards.traviszane.com): password gate, pages and files, before the app.
       const cards = await handleCards(request, env);

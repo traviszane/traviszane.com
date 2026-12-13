@@ -52,23 +52,31 @@ export async function passwordMatches(
   return bytesEqual(a, b);
 }
 
-/** Cookie value: "<expiry seconds>.<HMAC-SHA256(secret, 'cards:v1:<expiry>')>". */
-export async function signSession(secret: string, nowMs = Date.now()): Promise<string> {
+/**
+ * Cookie value: "<expiry seconds>.<HMAC-SHA256(secret, '<scope>:v1:<expiry>')>". The scope keeps a
+ * cards cookie from opening anything else signed with the same secret (Dump Studio uses "dump:…").
+ */
+export async function signSession(
+  secret: string,
+  nowMs = Date.now(),
+  scope = "cards",
+): Promise<string> {
   const exp = Math.floor(nowMs / 1000) + COOKIE_MAX_AGE;
-  return `${exp}.${b64url(await hmac(secret, `cards:v1:${exp}`))}`;
+  return `${exp}.${b64url(await hmac(secret, `${scope}:v1:${exp}`))}`;
 }
 
 export async function verifySession(
   value: string | undefined,
   secret: string | undefined,
   nowMs = Date.now(),
+  scope = "cards",
 ): Promise<boolean> {
   if (!value || !secret) return false;
   const m = /^(\d{1,12})\.([A-Za-z0-9_-]{43})$/.exec(value);
   if (!m) return false;
   const exp = Number(m[1]);
   if (exp * 1000 <= nowMs) return false;
-  const want = enc.encode(b64url(await hmac(secret, `cards:v1:${exp}`)));
+  const want = enc.encode(b64url(await hmac(secret, `${scope}:v1:${exp}`)));
   return bytesEqual(want.buffer as ArrayBuffer, enc.encode(m[2]!).buffer as ArrayBuffer);
 }
 
@@ -81,10 +89,10 @@ export function readCookie(header: string | null, name = COOKIE_NAME): string | 
   return undefined;
 }
 
-export const sessionCookie = (value: string) =>
-  `${COOKIE_NAME}=${value}; Path=/; Max-Age=${COOKIE_MAX_AGE}; HttpOnly; Secure; SameSite=Lax`;
-export const clearedCookie = () =>
-  `${COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
+export const sessionCookie = (value: string, name = COOKIE_NAME) =>
+  `${name}=${value}; Path=/; Max-Age=${COOKIE_MAX_AGE}; HttpOnly; Secure; SameSite=Lax`;
+export const clearedCookie = (name = COOKIE_NAME) =>
+  `${name}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 
 /** Only same-host paths are allowed as the post-login destination (no open redirects). */
 export function safeNext(next: string | null | undefined): string {
@@ -137,11 +145,16 @@ export function memoryTryStore(): TryStore {
   };
 }
 
-const tryKey = (ip: string) => `cards-tries:${ip}`;
+const tryKey = (ip: string, prefix = "cards-tries") => `${prefix}:${ip}`;
 
 /** Milliseconds left on a lockout for this IP (0 = may try). */
-export async function lockedFor(store: TryStore, ip: string, now = Date.now()): Promise<number> {
-  const rec = await store.get(tryKey(ip));
+export async function lockedFor(
+  store: TryStore,
+  ip: string,
+  now = Date.now(),
+  prefix?: string,
+): Promise<number> {
+  const rec = await store.get(tryKey(ip, prefix));
   return rec && rec.until > now ? rec.until - now : 0;
 }
 
@@ -150,14 +163,16 @@ export async function recordWrongTry(
   store: TryStore,
   ip: string,
   now = Date.now(),
+  prefix?: string,
 ): Promise<number> {
-  const prev = await store.get(tryKey(ip));
+  const prev = await store.get(tryKey(ip, prefix));
   const fresh = !prev || now - prev.start > TRY_WINDOW_MS;
   const rec: TryRecord = fresh ? { n: 1, start: now, until: 0 } : { ...prev, n: prev.n + 1 };
   if (rec.n >= MAX_TRIES) rec.until = now + LOCKOUT_MS;
   const ttl = Math.ceil(((rec.until || rec.start + TRY_WINDOW_MS) - now) / 1000) + 60;
-  await store.put(tryKey(ip), rec, ttl);
+  await store.put(tryKey(ip, prefix), rec, ttl);
   return rec.until > now ? rec.until - now : 0;
 }
 
-export const clearTries = (store: TryStore, ip: string) => store.delete(tryKey(ip));
+export const clearTries = (store: TryStore, ip: string, prefix?: string) =>
+  store.delete(tryKey(ip, prefix));
