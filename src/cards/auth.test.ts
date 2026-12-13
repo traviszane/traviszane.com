@@ -13,7 +13,7 @@ import {
   verifySession,
 } from "./auth";
 import { cards, zineViews } from "./cards";
-import { handleCards } from "./worker";
+import { handleCards, parseRange, type ByteRange } from "./worker";
 
 describe("password", () => {
   test("matches only the exact password", async () => {
@@ -144,5 +144,61 @@ describe("worker routing (no secrets, no bucket)", () => {
       { CARDS_COOKIE_SECRET: "s" },
     );
     expect(r?.status).toBe(401);
+  });
+});
+
+describe("video byte ranges", () => {
+  test("parses the Range forms browsers send", () => {
+    expect(parseRange("bytes=0-1")).toEqual({ offset: 0, length: 2 });
+    expect(parseRange("bytes=100-")).toEqual({ offset: 100 });
+    expect(parseRange("bytes=-500")).toEqual({ suffix: 500 });
+    for (const bad of [null, "", "bytes=-", "bytes=5-2", "bytes=0-1,4-5", "items=0-1", "bytes=-0"])
+      expect(parseRange(bad)).toBeNull();
+  });
+
+  test("logged in, a Range request gets 206 with the right slice", async () => {
+    const data = new TextEncoder().encode("0123456789");
+    const bucket = {
+      async get(key: string, opts?: { range?: ByteRange }) {
+        if (key !== "cards/2025/clip.mp4") return null;
+        const r = opts?.range;
+        const offset = !r ? 0 : "suffix" in r ? data.length - r.suffix : r.offset;
+        const length = !r
+          ? data.length
+          : "suffix" in r
+            ? r.suffix
+            : (r.length ?? data.length - offset);
+        const slice = data.slice(offset, offset + length);
+        return {
+          body: new Response(slice).body!,
+          httpEtag: '"e"',
+          size: data.length,
+          range: r ? { offset, length: slice.length } : undefined,
+          httpMetadata: { contentType: "video/mp4" },
+          json: async () => ({}) as never,
+        };
+      },
+    };
+    const env = { CARDS_BUCKET: bucket, CARDS_COOKIE_SECRET: "s" };
+    const cookie = `tz_cards=${await signSession("s")}`;
+    const get = (range?: string) =>
+      handleCards(
+        new Request("https://cards.traviszane.com/files/2025/clip.mp4", {
+          headers: { Cookie: cookie, ...(range ? { Range: range } : {}) },
+        }),
+        env,
+      );
+    const part = await get("bytes=2-4");
+    expect(part?.status).toBe(206);
+    expect(part?.headers.get("Content-Range")).toBe("bytes 2-4/10");
+    expect(part?.headers.get("Content-Length")).toBe("3");
+    expect(await part!.text()).toBe("234");
+    const tail = await get("bytes=-3");
+    expect(tail?.headers.get("Content-Range")).toBe("bytes 7-9/10");
+    expect(await tail!.text()).toBe("789");
+    const whole = await get();
+    expect(whole?.status).toBe(200);
+    expect(whole?.headers.get("Accept-Ranges")).toBe("bytes");
+    expect(await whole!.text()).toBe("0123456789");
   });
 });
