@@ -8,6 +8,7 @@ const external = [
   { label: "Eyes on AI", note: "Daily AI sentiment tracker", href: "https://eyesonai.traviszane.com" },
   { label: "Kit (Marketing OS)", note: "Marketing system builder", href: "https://kit.traviszane.com" },
   { label: "Margins", note: "Writing process artifact builder", href: "https://margins.traviszane.com" },
+  { label: "Dump Editor", note: "Photo look and carousel builder", href: "https://dump.traviszane.com" },
   { label: "Zine Room", note: "Global multilingual zine library", href: "https://zineroom.traviszane.com" },
   { label: "OCDJ", note: "DJ library organizer", href: "https://ocdj.traviszane.com" },
   { label: "Peluche Park", note: "Interactive plushie playground", href: "https://peluche.traviszane.com" },
