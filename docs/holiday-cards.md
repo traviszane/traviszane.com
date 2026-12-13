@@ -1,0 +1,49 @@
+# Holiday cards: by hand
+
+cards.traviszane.com is the hub; cards.traviszane.com/<year> is each card. Everything is behind one shared password. Card files live in the private Cloudflare R2 bucket `tz-cards`, never in this (public) repo.
+
+## Once per computer
+```bash
+brew install poppler ghostscript webp librsvg node
+bun install
+npx wrangler login
+```
+
+## Add a zine card (design PDFs)
+1. Put the PDFs in a folder (e.g. `~/Documents/Personal/Holiday Cards/2026`): a design PDF per language (name has "Design" and "ENG" / "ESP") and a print PDF per language (name has "Print"; Spanish one has "ESP").
+2. Open `src/data/cards.json` and copy last year's entry. Change `year`, `title`, `ogImage`, `description` (one line, no names), and `pageOrder`: the design-PDF page numbers in reading order (front cover first, back cover last).
+3. Build and upload:
+   ```bash
+   YEAR=2026 SRC="$HOME/Documents/Personal/Holiday Cards/2026" bun run card-build
+   ```
+   The public link-preview image shows the front cover. To show another page instead, add `OG_PAGE=8` (any page number in reading order) or `OG_PAGE=0` (text only) at the start of that command. If the folder has two versions of a print file, choose with `PRINT_EN="/path/en.pdf" PRINT_ES="/path/es.pdf"`.
+4. Deploy: `bun run card-deploy`
+5. Commit `src/data/cards.json`.
+
+## Add a site card (an interactive site built elsewhere)
+1. Build it with the base path `/2026/`.
+2. Add an entry to `src/data/cards.json` with `"type": "site"` (no pageCount / pageOrder / print).
+3. Upload and deploy:
+   ```bash
+   YEAR=2026 DIST="$HOME/Projects/holiday-card-2026/dist" COVER="$HOME/Desktop/cover.png" bun run card-publish-site
+   bun run card-deploy
+   ```
+
+## Change the password
+```bash
+npx wrangler secret put CARDS_PASSWORD
+```
+To also log everyone out, set a new cookie secret too (paste something from `openssl rand -base64 48`):
+```bash
+npx wrangler secret put CARDS_COOKIE_SECRET
+```
+
+## Check it's private
+Logged out, this should print `401`:
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://cards.traviszane.com/files/2026/cover.webp
+```
+
+## Costs
+
+R2's free tier is 10 GB storage, 1M writes and 10M reads a month; a card is about 9 MB. The Worker keeps every R2 file in Cloudflare's edge cache for 6 hours (after the password check), so even heavy traffic reads the bucket only a few times per file per day. Side effect: after you rebuild a card, the change can take up to 6 hours to appear everywhere.

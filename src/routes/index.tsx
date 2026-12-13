@@ -10,6 +10,7 @@ import backdropUrl from "@/assets/scene-backdrop.jpg";
 import { pelucheHead } from "@/lib/peluche-head";
 import { NewsletterPopover } from "@/components/NewsletterPopover";
 import { PrintsPreview } from "@/components/PrintsPreview";
+import { CardsPreview } from "@/components/CardsPreview";
 
 export const Route = createFileRoute("/")({
   beforeLoad: async () => {
@@ -97,12 +98,14 @@ function PortfolioHome() {
           <nav className="flex gap-6">
             <NewsletterPopover className="uppercase hover:text-foreground data-[state=open]:text-foreground transition-colors" />
             <PrintsPreview className="hover:text-foreground data-[state=open]:text-foreground transition-colors" />
+            <CardsPreview className="hover:text-foreground data-[state=open]:text-foreground transition-colors" />
           </nav>
           <span>© 2026 Travis Zane</span>
         </footer>
         <footer className="relative z-20 mt-3 flex shrink-0 items-center justify-center border-t border-border bg-background/70 pt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground backdrop-blur-sm md:hidden gap-5">
           <NewsletterPopover className="uppercase hover:text-foreground data-[state=open]:text-foreground transition-colors" />
           <PrintsPreview className="hover:text-foreground data-[state=open]:text-foreground transition-colors" />
+            <CardsPreview className="hover:text-foreground data-[state=open]:text-foreground transition-colors" />
           <span>© 2026 Travis Zane</span>
         </footer>
       </main>

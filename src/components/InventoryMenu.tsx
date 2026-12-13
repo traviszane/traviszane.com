@@ -7,6 +7,7 @@ const linkCls =
 const external = [
   { label: "Eyes on AI", note: "Daily AI sentiment tracker", href: "https://eyesonai.traviszane.com" },
   { label: "Kit (Marketing OS)", note: "Open-source marketing system builder", href: "https://kit.traviszane.com" },
+  { label: "Margins", note: "Share the process behind your writing", href: "https://margins.traviszane.com" },
   { label: "Zine Room", note: "Global multilingual zine library", href: "https://zineroom.traviszane.com" },
   { label: "OCDJ", note: "Open-source DJ library organizer", href: "https://ocdj.traviszane.com" },
   { label: "Peluche Park", note: "Interactive plushie travel playground", href: "https://peluche.traviszane.com" },

@@ -1,0 +1,432 @@
+// Holiday cards at cards.traviszane.com. Runs in src/server.ts BEFORE TanStack. On the cards host
+// it answers every request itself (the main site's React app never renders there):
+//
+//   /og/<year>.png          public social image (R2 og/<year>.png): the only public card asset
+//   POST /login             password → signed cookie → redirect to ?next
+//   /logout                 clears the cookie
+//   /                       hub (gated)
+//   /<zine year>            zine viewer + print & fold (gated)
+//   /<site year>/…          static site from R2 cards/<year>/site/…, SPA fallback (gated)
+//   /files/<year>/<key>     gated file from R2 cards/<year>/<key> (pages, thumbs, manifest, print PDFs)
+//
+// Not logged in: page loads get the gate page (200, with og tags); everything else gets 401.
+// On the main site, /cards and /cards/* redirect to the cards host (wrangler.jsonc keeps
+// assets.run_worker_first for them).
+import { CARDS_HOST, cardByYear, listedCards, type Card, type ZineManifest } from "./cards";
+import { renderCardPage, renderGatePage, renderHubPage } from "./pages";
+import {
+  clearTries,
+  clearedCookie,
+  kvTryStore,
+  lockedFor,
+  memoryTryStore,
+  passwordMatches,
+  readCookie,
+  recordWrongTry,
+  safeNext,
+  sessionCookie,
+  signSession,
+  verifySession,
+  type KVLike,
+  type TryStore,
+} from "./auth";
+
+interface R2Object {
+  body: ReadableStream;
+  httpEtag: string;
+  size: number;
+  httpMetadata?: { contentType?: string };
+  json<T>(): Promise<T>;
+}
+interface R2BucketLike {
+  get(key: string): Promise<R2Object | null>;
+}
+interface CardsEnv {
+  CARDS_BUCKET?: R2BucketLike;
+  CARDS_KV?: KVLike;
+  CARDS_PASSWORD?: string;
+  CARDS_COOKIE_SECRET?: string;
+}
+
+/** Nitro (cloudflare-module preset) keeps the Worker env on globalThis.__env__ and copies string vars to process.env. */
+function cardsEnv(request: Request, env: unknown): CardsEnv {
+  const fromReq = (request as unknown as { runtime?: { cloudflare?: { env?: CardsEnv } } }).runtime
+    ?.cloudflare?.env;
+  const e: CardsEnv = {
+    ...((globalThis as { __env__?: CardsEnv }).__env__ ?? {}),
+    ...(fromReq ?? {}),
+    ...((env as CardsEnv) ?? {}),
+  };
+  const pe = typeof process !== "undefined" ? process.env : {};
+  e.CARDS_PASSWORD ||= pe.CARDS_PASSWORD;
+  e.CARDS_COOKIE_SECRET ||= pe.CARDS_COOKIE_SECRET;
+  return e;
+}
+
+const memStore = memoryTryStore();
+const tryStore = (e: CardsEnv): TryStore => (e.CARDS_KV ? kvTryStore(e.CARDS_KV) : memStore);
+
+/** cards.traviszane.com, or cards.localhost:<port> when testing locally. */
+export const isCardsHost = (host: string) => host.startsWith("cards.");
+function cardsOrigin(url: URL): string {
+  if (
+    url.hostname === "localhost" ||
+    url.hostname === "127.0.0.1" ||
+    url.hostname.endsWith(".localhost")
+  )
+    return `${url.protocol}//cards.localhost${url.port ? `:${url.port}` : ""}`;
+  return `https://${CARDS_HOST}`;
+}
+
+const TYPES: Record<string, string> = {
+  html: "text/html; charset=utf-8",
+  css: "text/css; charset=utf-8",
+  js: "text/javascript; charset=utf-8",
+  mjs: "text/javascript; charset=utf-8",
+  json: "application/json; charset=utf-8",
+  txt: "text/plain; charset=utf-8",
+  svg: "image/svg+xml",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+  avif: "image/avif",
+  ico: "image/x-icon",
+  pdf: "application/pdf",
+  mp3: "audio/mpeg",
+  m4a: "audio/mp4",
+  ogg: "audio/ogg",
+  wav: "audio/wav",
+  mp4: "video/mp4",
+  webm: "video/webm",
+  woff: "font/woff",
+  woff2: "font/woff2",
+  ttf: "font/ttf",
+  wasm: "application/wasm",
+  glb: "model/gltf-binary",
+  gltf: "model/gltf+json",
+  webmanifest: "application/manifest+json",
+  map: "application/json",
+};
+const extOf = (p: string) => /\.([a-z0-9]+)$/i.exec(p)?.[1]?.toLowerCase() ?? "";
+const typeOf = (p: string) => TYPES[extOf(p)] ?? "application/octet-stream";
+/** Safe R2 sub-key: no "..", no leading slash, plain characters only. */
+const safeKey = (k: string) =>
+  /^[A-Za-z0-9][A-Za-z0-9._\-/]*$/.test(k) && !k.split("/").includes("..");
+
+/**
+ * Content Security Policy for every cards response. Pages may only run scripts from this host
+ * (plus our own inline script, by nonce), load fonts from Google Fonts, and send forms only here;
+ * nothing can frame them (no clickjacking of the password form). Site cards (e.g. 2026) must
+ * work within this: no inline scripts, no outside scripts or images.
+ */
+const csp = (nonce?: string) =>
+  [
+    "default-src 'self'",
+    `script-src 'self'${nonce ? ` 'nonce-${nonce}'` : ""}`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data: blob:",
+    "media-src 'self' blob:",
+    "connect-src 'self'",
+    "frame-src 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    "base-uri 'none'",
+    "object-src 'none'",
+  ].join("; ");
+
+function withPrivacy(res: Response, cache = "private, no-store", nonce?: string): Response {
+  const out = new Response(res.body, res);
+  const h = out.headers;
+  h.set("X-Robots-Tag", "noindex, nofollow");
+  h.set("Cache-Control", cache);
+  h.set("Referrer-Policy", "same-origin");
+  h.set("X-Content-Type-Options", "nosniff");
+  h.set("Content-Security-Policy", csp(nonce));
+  h.set("X-Frame-Options", "DENY");
+  h.set("Strict-Transport-Security", "max-age=31536000");
+  h.set("Cross-Origin-Opener-Policy", "same-origin");
+  h.set(
+    "Permissions-Policy",
+    "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+  );
+  return out;
+}
+const text = (body: string, status: number, extra: Record<string, string> = {}) =>
+  withPrivacy(
+    new Response(body, {
+      status,
+      headers: { "Content-Type": "text/plain; charset=utf-8", ...extra },
+    }),
+  );
+const redirect = (to: string, extra: Record<string, string> = {}, status = 303) =>
+  withPrivacy(new Response(null, { status, headers: { Location: to, ...extra } }));
+/** Our own pages: each inline <script> gets a fresh nonce so the CSP allows it and nothing else. */
+function html(request: Request, body: string, status = 200) {
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+  const page = body.replace(/<script(?=[\s>])/g, `<script nonce="${nonce}"`);
+  return withPrivacy(
+    new Response(request.method === "HEAD" ? null : page, {
+      status,
+      headers: { "Content-Type": "text/html; charset=utf-8" },
+    }),
+    "private, no-store",
+    nonce,
+  );
+}
+
+/** Is this a page load (show the gate) rather than a file/fetch (401)? */
+function wantsPage(request: Request, path: string): boolean {
+  if (request.method !== "GET" && request.method !== "HEAD") return false;
+  if (path.startsWith("/files/")) return false;
+  const ext = extOf(path);
+  if (ext && ext !== "html") return false;
+  const accept = request.headers.get("Accept") ?? "";
+  return accept === "" || accept.includes("text/html") || accept.includes("*/*");
+}
+
+function gate(
+  request: Request,
+  url: URL,
+  opts: {
+    status?: number;
+    error?: "wrong" | "locked" | "setup";
+    lockedMinutes?: number;
+    next?: string;
+  } = {},
+) {
+  const next = safeNext(opts.next ?? url.pathname + url.search);
+  const year = /^\/(\d{4})(?:\/|$)/.exec(next)?.[1];
+  return html(
+    request,
+    renderGatePage({
+      origin: url.origin,
+      path: url.pathname,
+      next,
+      card: year ? cardByYear(year) : undefined,
+      ogCard: listedCards[0],
+      error: opts.error,
+      lockedMinutes: opts.lockedMinutes,
+    }),
+    opts.status ?? 200,
+  );
+}
+
+/**
+ * Edge cache in front of R2, so the bucket is read at most once per file, per Cloudflare
+ * location, every EDGE_TTL. Keeps R2 reads far inside the free tier even under heavy traffic.
+ * Entries live under an internal URL that only this code looks up, and only after the
+ * password check (the public social image aside), so caching never exposes a gated file.
+ */
+const EDGE_TTL = 6 * 60 * 60;
+const edgeCache = () => (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+const edgeKey = (key: string) => new Request(`https://${CARDS_HOST}/__r2-cache/${key}`);
+
+async function readR2(bucket: R2BucketLike | undefined, key: string): Promise<Response | null> {
+  const cache = edgeCache();
+  const ck = edgeKey(key);
+  const hit = cache ? await cache.match(ck).catch(() => undefined) : undefined;
+  if (hit) return hit;
+  if (!bucket) return null;
+  const obj = await bucket.get(key);
+  if (!obj) return null;
+  const res = new Response(obj.body, {
+    headers: {
+      "Content-Type": obj.httpMetadata?.contentType || typeOf(key),
+      "Content-Length": String(obj.size),
+      ...(obj.httpEtag ? { ETag: obj.httpEtag } : {}),
+      "Cache-Control": `public, max-age=${EDGE_TTL}`,
+    },
+  });
+  if (!cache) return res;
+  await cache.put(ck, res.clone()).catch(() => {});
+  return res;
+}
+
+async function serveR2(
+  request: Request,
+  bucket: R2BucketLike | undefined,
+  key: string,
+  cache: string,
+  extra: Record<string, string> = {},
+) {
+  const src = await readR2(bucket, key);
+  if (!src) return null;
+  const etag = src.headers.get("ETag");
+  if (etag && request.headers.get("If-None-Match") === etag) {
+    return withPrivacy(new Response(null, { status: 304, headers: { ETag: etag } }), cache);
+  }
+  const headers: Record<string, string> = {
+    "Content-Type": src.headers.get("Content-Type") || typeOf(key),
+    ...(src.headers.get("Content-Length")
+      ? { "Content-Length": src.headers.get("Content-Length")! }
+      : {}),
+    ...(etag ? { ETag: etag } : {}),
+    ...extra,
+  };
+  return withPrivacy(new Response(request.method === "HEAD" ? null : src.body, { headers }), cache);
+}
+
+async function login(request: Request, url: URL, e: CardsEnv): Promise<Response> {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== url.origin) return text("Forbidden", 403);
+  let password = "";
+  let next = "/";
+  try {
+    const form = await request.formData();
+    password = String(form.get("password") ?? "").slice(0, 200);
+    next = safeNext(String(form.get("next") ?? ""));
+  } catch {
+    return gate(request, url, { status: 400, next });
+  }
+  if (!e.CARDS_PASSWORD || !e.CARDS_COOKIE_SECRET) {
+    console.warn("cards: CARDS_PASSWORD or CARDS_COOKIE_SECRET is not set");
+    return gate(request, url, { status: 503, error: "setup", next });
+  }
+  const ip = request.headers.get("CF-Connecting-IP") ?? "local";
+  const store = tryStore(e);
+  const wait = await lockedFor(store, ip);
+  if (wait > 0)
+    return gate(request, url, {
+      status: 429,
+      error: "locked",
+      lockedMinutes: Math.ceil(wait / 60000),
+      next,
+    });
+
+  if (!(await passwordMatches(password, e.CARDS_PASSWORD))) {
+    const locked = await recordWrongTry(store, ip);
+    return locked > 0
+      ? gate(request, url, {
+          status: 429,
+          error: "locked",
+          lockedMinutes: Math.ceil(locked / 60000),
+          next,
+        })
+      : gate(request, url, { status: 401, error: "wrong", next });
+  }
+  await clearTries(store, ip);
+  return redirect(next, { "Set-Cookie": sessionCookie(await signSession(e.CARDS_COOKIE_SECRET)) });
+}
+
+/** Handle a cards request; returns null for requests that aren't ours. */
+export async function handleCards(request: Request, env: unknown): Promise<Response | null> {
+  const url = new URL(request.url);
+  const path = url.pathname;
+
+  // Main site: old /cards links move to the cards host.
+  if (!isCardsHost(url.hostname)) {
+    if (path !== "/cards" && !path.startsWith("/cards/")) return null;
+    return redirect(cardsOrigin(url) + (path.slice("/cards".length) || "/") + url.search, {}, 301);
+  }
+
+  const e = cardsEnv(request, env);
+
+  // Public social image: the only card asset served without the password.
+  const og = /^\/og\/(\d{4})\.png$/.exec(path);
+  if (og) {
+    const res = cardByYear(og[1]!)
+      ? await serveR2(request, e.CARDS_BUCKET, `og/${og[1]}.png`, "public, max-age=3600")
+      : null;
+    return res ?? text("Not found", 404);
+  }
+
+  if (path === "/login") return request.method === "POST" ? login(request, url, e) : redirect("/");
+  if (path === "/logout") return redirect("/", { "Set-Cookie": clearedCookie() });
+
+  const authed = await verifySession(
+    readCookie(request.headers.get("Cookie")),
+    e.CARDS_COOKIE_SECRET,
+  );
+  if (!authed) {
+    if (wantsPage(request, path))
+      return gate(request, url, {
+        error: e.CARDS_PASSWORD && e.CARDS_COOKIE_SECRET ? undefined : "setup",
+      });
+    return text("Password required", 401, { "WWW-Authenticate": 'Cookie realm="cards"' });
+  }
+
+  // ── Logged in ──
+  if (path === "/") return html(request, renderHubPage({ origin: url.origin, cards: listedCards }));
+
+  const file = /^\/files\/(\d{4})\/(.+)$/.exec(path);
+  if (file) {
+    const year = file[1]!;
+    const key = file[2]!;
+    const card = cardByYear(year);
+    if (!card || !safeKey(key)) return text("Not found", 404);
+    const pdf = /^print\/(en|es)\.pdf$/.exec(key);
+    const extra: Record<string, string> = pdf
+      ? {
+          "Content-Disposition": `attachment; filename="Holiday-Card-${year}-${pdf[1]!.toUpperCase()}-${(card.print?.[pdf[1] as "en" | "es"] ?? "print").replace(/\s+/g, "-")}.pdf"`,
+        }
+      : {};
+    // page images are requested with ?v=<build id>: safe to keep; everything else revalidates (ETag → 304)
+    const cache =
+      url.searchParams.has("v") && /^(pages|thumbs)\//.test(key)
+        ? "private, max-age=31536000, immutable"
+        : "private, no-cache";
+    return (
+      (await serveR2(request, e.CARDS_BUCKET, `cards/${year}/${key}`, cache, extra)) ??
+      text("Not found", 404)
+    );
+  }
+
+  const m = /^\/(\d{4})(\/.*)?$/.exec(path);
+  const card: Card | undefined = m ? cardByYear(m[1]!) : undefined;
+  if (!card) return notFound(request);
+  if (card.type === "site") return serveSite(request, url, e, card, m![2] ?? "");
+  if (m![2] && m![2] !== "/") return notFound(request);
+  const src = await readR2(e.CARDS_BUCKET, `cards/${card.year}/manifest.json`);
+  const manifest = src ? ((await src.json()) as ZineManifest) : undefined;
+  if (!manifest) return text("This card hasn't been uploaded yet.", 503);
+  return html(request, renderCardPage({ origin: url.origin, card, manifest }));
+}
+
+const notFound = (request: Request) =>
+  wantsPage(request, new URL(request.url).pathname)
+    ? redirect("/", {}, 302)
+    : text("Not found", 404);
+
+async function serveSite(
+  request: Request,
+  url: URL,
+  e: CardsEnv,
+  card: Card,
+  rest: string,
+): Promise<Response> {
+  // /2026 → /2026/ so the site's relative URLs resolve under its folder.
+  if (rest === "") return redirect(`/${card.year}/${url.search}`, {}, 302);
+  let key: string;
+  try {
+    key = decodeURIComponent(rest.slice(1));
+  } catch {
+    return text("Not found", 404);
+  }
+  if (key === "" || key.endsWith("/")) key += "index.html";
+  if (!safeKey(key)) return text("Not found", 404);
+  const cacheFor = (k: string) =>
+    k.endsWith(".html")
+      ? "private, no-cache"
+      : /[.-][A-Za-z0-9_-]{8,}\.[a-z0-9]+$/.test(k)
+        ? "private, max-age=31536000, immutable"
+        : "private, max-age=3600";
+  const base = `cards/${card.year}/site/`;
+  const direct = await serveR2(request, e.CARDS_BUCKET, base + key, cacheFor(key));
+  if (direct) return direct;
+  // folder/index.html, then the SPA fallback for client-side routes (paths without a file extension)
+  if (!extOf(key)) {
+    const nested = await serveR2(
+      request,
+      e.CARDS_BUCKET,
+      `${base}${key}/index.html`,
+      "private, no-cache",
+    );
+    if (nested) return nested;
+    const spa = await serveR2(request, e.CARDS_BUCKET, `${base}index.html`, "private, no-cache");
+    if (spa) return spa;
+  }
+  return text("Not found", 404);
+}

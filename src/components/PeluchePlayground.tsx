@@ -972,7 +972,7 @@ export function PeluchePlayground() {
           </ol>
         </aside>
       )}
-      {!pass && um.data?.ok === false && <p id="peluche-pass-err" role="alert" className="pt-2 text-center font-mono text-xs text-muted-foreground">{lang === "es" ? "Esa no es la palabra mágica." : "That's not the magic word."}</p>}
+      {!pass && um.data?.ok === false && <p id="peluche-pass-err" role="alert" className="pt-2 text-center font-mono text-xs text-muted-foreground">{um.data.locked ? (lang === "es" ? "Demasiados intentos. Espera 10 minutos e intenta otra vez." : "Too many tries. Wait 10 minutes and try again.") : lang === "es" ? "Esa no es la palabra mágica." : "That's not the magic word."}</p>}
       {pass && m.data?.error && !m.data.locked && <p className="pt-2 text-center font-mono text-xs text-muted-foreground">{m.data.error}</p>}
 
     </main>

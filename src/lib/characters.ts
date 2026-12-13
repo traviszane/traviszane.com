@@ -111,6 +111,12 @@ import ocdjLibrary from "@/assets/quests/ocdj/library.jpg";
 import ocdjWritten from "@/assets/quests/ocdj/written.jpg";
 import ocdjTools from "@/assets/quests/ocdj/tools.jpg";
 import ocdjUnmapped from "@/assets/quests/ocdj/unmapped.jpg";
+import marginsHome from "@/assets/quests/margins/home.jpg";
+import marginsDemo from "@/assets/quests/margins/demo.jpg";
+import marginsCompare from "@/assets/quests/margins/compare.jpg";
+import marginsSources from "@/assets/quests/margins/sources.jpg";
+import marginsStudio from "@/assets/quests/margins/studio.jpg";
+import marginsCut from "@/assets/quests/margins/cut.jpg";
 import zineHome from "@/assets/quests/zine-room/home.jpg";
 import zinePage from "@/assets/quests/zine-room/zine.jpg";
 import zineReader from "@/assets/quests/zine-room/reader.jpg";
@@ -1163,9 +1169,51 @@ export const characters: Record<CharacterId, Character> = {
     abilities: ["UX", "Creative Code", "Photography", "Video", "Zine-Making"],
     chapters: [
       {
+        slug: "margins",
+        title: "Margins: Showing the Process Behind the Writing",
+        meta: "Quest I — Creative Code",
+        description: "A free, open-source studio that turns an essay's Google Doc history into a public process page (drafts, edits, margin notes and sources), with anything private cut before the page is built.",
+        tags: ["Writing Tools", "Privacy by Design", "TypeScript", "Cloudflare"],
+        cardGoal: "Let writers show how an essay came together, from first draft to published, without showing what they'd rather keep private.",
+        goal: "Demystify the writing process by letting writers share how a piece came to be (every draft, edit, note in the margins and source) while their drafts never leave their computer and nothing private survives into the published page.",
+        outcome: "Live at margins.traviszane.com: a studio that connects a Google Doc, a review-and-cut step whose cuts leave no trace, process pages with a draft timeline, draft comparison, sources and a cutting room floor, and hosted publishing by approval, all on Cloudflare's free tier.",
+        details: {
+          role: "Designer & Engineer",
+          timeframe: "2026 – Present",
+          situation: "Readers see the finished essay and never the drafts, the editor's notes or the paragraphs that didn't make it, which makes good writing look effortless and keeps the craft hidden. Google Docs keeps that history, but no export includes it (every download holds only the current text), and showing it raw would expose private comments, cut passages, collaborators' names and emails.",
+          approach: "Built privacy into the pipeline instead of adding it at the end. Drafts come straight from Google into the writer's browser through Google's own file picker with the narrowest permission (only the doc they pick), and the studio page's security policy lets the browser itself block any other network request. Every cut is applied by a single redaction step before anything else (diffs, stats, timeline, social image) is computed, and the code can't compile if later steps are handed unredacted text. Canary tests then hunt for planted secrets in every file a page can be exported as.",
+          workItems: [
+            "Researched and verified Google's Drive APIs against a real export (revisions, comment replies, suggestions as tracked changes) and built the import on the non-sensitive drive.file permission, so Margins can only open the one doc a writer picks",
+            "Wrote a .docx parser that reads every revision's text, tracked insertions and deletions, comments and replies, footnotes and links, and drops emails and document metadata at parse time so they never enter the model",
+            "Designed redaction rules where a cut removes that exact text from every draft, note and source by default, leaves no gaps or [redacted] marks, warns about lightly edited copies in other drafts, and blocks export if any cut no longer matches",
+            "Built canary tests that plant secrets in cut passages, tracked deletions, comments, replies, footnotes and hidden people, then search every output (HTML, JSON, zips, social images, badges) raw, case-folded, tag-stripped, percent-encoded and base64-encoded",
+            "Designed the process page: the final essay with quiet margin markers, a stats header, a timeline scrubber that plays the edits, inline or side-by-side draft comparison, a sources panel that highlights the passages each source supports, and a cutting room floor",
+            "Built the four-step studio (versions, review & cut, details, preview & download) plus hosted publishing by approval: request-to-publish, Google sign-in, an admin page behind Cloudflare Access, a report link and a free-tier usage cap so the service can never cost money",
+            "Kept writers' work theirs and away from AI: no AI ever sees draft content, published pages ask AI crawlers to stay out (robots.txt, noai tags, a text-and-data-mining reservation), and every essay stays all rights reserved to its writer",
+          ],
+          metrics: [
+            { label: "Draft text sent to AI or to Margins' servers", value: "0" },
+            { label: "Automated tests, including leak-hunting canary tests", value: "60" },
+            { label: "Hosting cost on Cloudflare's free tier", value: "$0" },
+          ],
+          gallery: [
+            { src: marginsHome, alt: "Margins: share the process behind your writing" },
+            { src: marginsDemo, alt: "A process page: the essay with its stats (drafts, days, words written and kept, notes, sources) and margin markers for notes and versions" },
+            { src: marginsCompare, alt: "Compare drafts: what was added and cut between two versions, inline or side by side" },
+            { src: marginsSources, alt: "Sources linked to the passages they support, and the cutting room floor of passages that didn't make it" },
+            { src: marginsStudio, alt: "Margins Studio: connect a Google Doc; drafts stay on your computer, only the picked doc is opened, no AI" },
+            { src: marginsCut, alt: "Review & cut: select words to cut them from every draft, note and source, hide notes, and show people as initials" },
+          ],
+        },
+        ctas: [
+          { label: "Visit Margins", href: "https://margins.traviszane.com/" },
+          { label: "See a demo process page", href: "https://margins.traviszane.com/demo/" },
+        ],
+      },
+      {
         slug: "zine-room",
         title: "Zine Room: A Multilingual Indie Mag Archive",
-        meta: "Quest I — Creative Code",
+        meta: "Quest II — Creative Code",
         description: "Collecting public-domain and Creative Commons zines from the Internet Archive, generating context notes and 10-language translations, and gating publication behind PR review.",
         tags: ["Editorial Systems", "Multilingual UX", "Automation", "MCP"],
         goal: "Surface independent zines from around the world in a reader's language with historical/scene context—while filtering out institutional noise, respecting licenses, preventing hallucinated backstory, and keeping human approval before publishing.",
@@ -1196,7 +1244,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "ocdj",
         title: "OCDJ: Automated Crate & Spectral Audio Tooling",
-        meta: "Quest II — Creative Code",
+        meta: "Quest III — Creative Code",
         description: "Python tooling for Rekordbox audits, offline spectral audio checks, artist origin and vocal language tags, and multi-store crate buy-lists.",
         tags: ["Creative Tooling", "Python", "Audio Analysis", "DJ Workflows"],
         goal: "Keep large DJ libraries clean, verified, and set-ready—catching low-quality or transcoded files, tagging artist origin and vocal language reliably, protecting existing cues/ratings/backups, and turning crate gaps into track sourcing links.",
@@ -1226,7 +1274,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "peluche-park",
         title: "Peluche Park: A Digital Recreation of Intimacy",
-        meta: "Quest III — Creative Code",
+        meta: "Quest IV — Creative Code",
         description: "A pixel-art park where our stuffed animals travel through every place we've been together, built as a gift for my partner's 40th birthday and our second anniversary.",
         tags: ["TypeScript", "Python", "WebGL / GLSL", "Web Audio API"],
         cardGoal: "Turn our family of stuffed animals into a tiny world we can visit together, for a 40th birthday and a second anniversary.",
@@ -1272,7 +1320,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "ayem",
         title: "ayem: Queer Salons & Creative Education",
-        meta: "Quest IV — Experiential",
+        meta: "Quest V — Experiential",
         description: "An experiment in queer education, launched online and in-person.",
         tags: ["Community", "Events", "Education"],
         goal: "Create physical and online spaces for the queer community designed for creative expression, connection, and honest conversation around identity and relationships.",
@@ -1313,7 +1361,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "instagram",
         title: "Ten Years in Frames & Field Notes",
-        meta: "Quest V — Social",
+        meta: "Quest VI — Social",
         description: "A decade of documentary photography, video, and words on @travis_zane.",
         tags: ["Photography", "Lifestyle", "Documentary"],
         goal: "Build an authentic audience around travel, creativity, and personal storytelling without chasing trends or optimizing for the algorithm. Let the life be the content.",
@@ -1352,7 +1400,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "photography",
         title: "Editorial Exhibition at the Japanese American National Museum",
-        meta: "Quest VI — Photography",
+        meta: "Quest VII — Photography",
         description: "Documentary photography and writing selected for exhibition in Los Angeles.",
         tags: ["Editorial", "Documentary", "Art"],
         goal: "Document life experience through photography, capturing the textures of culture, environment, technology, and mental health that are quintessential to the 'American experience.'",
@@ -1397,7 +1445,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "youtube",
         title: "Experimental Video Essays & Short Films",
-        meta: "Quest VII — Film",
+        meta: "Quest VIII — Film",
         description: "Documentary shorts, personal films, and branded content.",
         tags: ["Documentary", "Short Film", "Art"],
         goal: "Develop a distinct visual voice through film and video: documentary-style, narrative-driven, intimate. Treat the camera as a tool for emotional honesty, not just documentation.",
@@ -1437,7 +1485,7 @@ export const characters: Record<CharacterId, Character> = {
       {
         slug: "branded-content",
         title: "Storytelling Without Selling Out (Adobe, Altos, & Beyond)",
-        meta: "Quest VIII — Branded Content",
+        meta: "Quest IX — Branded Content",
         description: "Storytelling that serves the brand without betraying the audience.",
         tags: ["Partnerships", "Lifestyle", "Social"],
         goal: "Create a body of partnership work that feels authentic and relatable, regardless of the industry.",

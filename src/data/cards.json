@@ -1,0 +1,16 @@
+{
+  "cards": [
+    {
+      "year": 2025,
+      "title": "Holiday Card 2025",
+      "type": "zine",
+      "languages": ["en", "es"],
+      "pageCount": 8,
+      "pageOrder": [8, 1, 2, 3, 4, 5, 6, 7],
+      "ogImage": "/og/2025.png",
+      "description": "A little fold-it-yourself zine to close out the year.",
+      "print": { "en": "US Letter", "es": "A4" },
+      "listed": true
+    }
+  ]
+}

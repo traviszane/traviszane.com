@@ -35,3 +35,7 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Holiday cards: generated card files are private (they live in R2, never in git)
+.cards-build/
+.cards-src/

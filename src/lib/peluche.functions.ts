@@ -3,6 +3,8 @@ import { z } from "zod";
 import { askPlushiesWithAI, translateLinesToSpanish } from "./peluche.server";
 import { untranslatedLines } from "./peluche-lines";
 import { env } from "./ai.server";
+import { getRequestHeader } from "@tanstack/react-start/server";
+import { kvTryStore, memoryTryStore, recordWrongTry, clearTries, type KVLike, type TryStore } from "../cards/auth";
 
 // Chat is locked behind PELUCHE_PASSWORD so strangers can't spend the Gemini quota.
 // No password set = chat stays locked.
@@ -15,19 +17,40 @@ function passwordOk(given: string): boolean {
 }
 const slow = () => new Promise((r) => setTimeout(r, 800)); // blunt guessing
 
+// Guess limiting, same rules as the holiday cards (5 wrong tries in 10 min = 10 min wait),
+// counted per IP in the CARDS_KV namespace under "cards-tries:peluche:<ip>".
+const memStore = memoryTryStore();
+function tries(): TryStore {
+  const kv = (globalThis as { __env__?: { CARDS_KV?: KVLike } }).__env__?.CARDS_KV;
+  return kv ? kvTryStore(kv) : memStore;
+}
+const who = () => `peluche:${getRequestHeader("cf-connecting-ip") ?? "local"}`;
+
+/** Checks the password with lockout; returns "ok", "wrong" or "locked". */
+async function guard(given: string): Promise<"ok" | "wrong" | "locked"> {
+  const store = tries();
+  const ip = who();
+  const rec = await store.get(`cards-tries:${ip}`);
+  if (rec && rec.until > Date.now()) return "locked";
+  if (passwordOk(given)) {
+    if (rec) await clearTries(store, ip).catch(() => {}); // only write when there's something to clear
+    return "ok";
+  }
+  await slow();
+  return (await recordWrongTry(store, ip)) > 0 ? "locked" : "wrong";
+}
+
 export const unlockPlushies = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ password: z.string().max(200) }).parse(d))
   .handler(async ({ data }) => {
-    const ok = passwordOk(data.password);
-    if (!ok) await slow();
-    return { ok };
+    const r = await guard(data.password);
+    return { ok: r === "ok", locked: r === "locked" };
   });
 
 export const askPlushies = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ prompt: z.string().trim().min(1).max(300), place: z.string().max(60).default("a playground"), lang: z.enum(["en", "es"]).default("en"), password: z.string().max(200).default(""), to: z.array(z.string().max(40)).max(20).optional() }).parse(d))
   .handler(async ({ data }) => {
-    if (!passwordOk(data.password)) {
-      await slow();
+    if ((await guard(data.password)) !== "ok") {
       return { replies: {} as Record<string, string>, error: "locked" as string | null, locked: true };
     }
     try {

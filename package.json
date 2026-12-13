@@ -9,7 +9,11 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test": "bun test src",
+    "card-build": "bash scripts/build-card.sh \"$YEAR\" \"$SRC\" \"${ORDER:-}\"",
+    "card-publish-site": "bash scripts/publish-site-card.sh \"$YEAR\" \"$DIST\" \"${COVER:-}\"",
+    "card-deploy": "vite build && wrangler deploy"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "^1.25.5",
@@ -84,6 +88,7 @@
     "prettier": "^3.7.3",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
-    "vite": "^7.3.1"
+    "vite": "^7.3.1",
+    "wrangler": "4.84.1"
   }
 }
