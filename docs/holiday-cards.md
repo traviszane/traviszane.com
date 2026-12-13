@@ -10,11 +10,11 @@ npx wrangler login
 ```
 
 ## Add a zine card (design PDFs)
-1. Put the PDFs in a folder (e.g. `~/Documents/Personal/Holiday Cards/2026`): a design PDF per language (name has "Design" and "ENG" / "ESP") and a print PDF per language (name has "Print"; Spanish one has "ESP").
+1. Put the PDFs in a folder (e.g. `~/Projects/holiday-cards/2026`, the private sources folder): a design PDF per language (name has "Design" and "ENG" / "ESP") and a print PDF per language (name has "Print"; Spanish one has "ESP").
 2. Open `src/data/cards.json` and copy last year's entry. Change `year`, `title`, `ogImage`, `description` (one line, no names), and `pageOrder`: the design-PDF page numbers in reading order (front cover first, back cover last).
 3. Build and upload:
    ```bash
-   YEAR=2026 SRC="$HOME/Documents/Personal/Holiday Cards/2026" bun run card-build
+   YEAR=2026 SRC="$HOME/Projects/holiday-cards/2026" bun run card-build
    ```
    The public link-preview image shows the front cover. To show another page instead, add `OG_PAGE=8` (any page number in reading order) or `OG_PAGE=0` (text only) at the start of that command. If the folder has two versions of a print file, choose with `PRINT_EN="/path/en.pdf" PRINT_ES="/path/es.pdf"`.
 4. Deploy: `bun run card-deploy`

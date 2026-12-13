@@ -2,7 +2,7 @@
 # Build a "zine" holiday card from its design PDFs and upload it to the private R2 bucket.
 #
 #   scripts/build-card.sh <year> <source-folder> [page-order]
-#   e.g. scripts/build-card.sh 2025 "$HOME/Documents/Personal/Holiday Cards/2025"
+#   e.g. scripts/build-card.sh 2025 "$HOME/Projects/holiday-cards/2025"
 #
 # page-order: comma-separated design-PDF page numbers in reading order (e.g. 8,1,2,3,4,5,6,7).
 #             Defaults to the card's "pageOrder" in src/data/cards.json.

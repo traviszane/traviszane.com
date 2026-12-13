@@ -6,7 +6,7 @@ description: Add a new year's holiday card to cards.traviszane.com, either a "zi
 # Add a holiday card
 
 Read AGENTS.md → "Holiday cards" first. Everything here is plain shell, run from the repo root.
-If macOS blocks reading the source folder, copy the PDFs into `.cards-src/<year>/` (gitignored) and delete them after.
+Card sources live in `~/Projects/holiday-cards/<year>/` (private, its own local git repo; read its AGENTS.md). If a source is somewhere macOS blocks (like ~/Documents), ask the owner to move it there.
 
 ## Privacy rules
 - The repo is PUBLIC. Never commit card images, page text, print PDFs or the password.
