@@ -26,5 +26,5 @@
   // Wrong-password counters per IP (5 tries / 10 min, then a 10 min wait).
   "kv_namespaces": [{ "binding": "CARDS_KV", "id": "19e0ea7124bf466cb74c28d4abf477db" }],
   // Secrets (set with `npx wrangler secret put`, never in this file): CARDS_PASSWORD, CARDS_COOKIE_SECRET,
-  // DUMP_PASSWORD (Dump Studio's private looks; R2 dump/looks/ in the same private bucket)
+  // DUMP_PASSWORD (Dump Studio's library admin; looks in R2 under dump/library/ in the same bucket)
 }
