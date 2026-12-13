@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dump Studio</title>
+<meta name="claude:search" content="Dump Studio is a photo look editor that learns a color grade from before-and-after pairs and applies it to new photos. You drop original and edited photos to learn a look, then adjust its strength with a slider and download the results. It has a dark darkroom-style interface with a large photo preview, a looks list and a strength slider. Similar to a LUT maker or a VSCO-style filter app.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap">
+<style>:root{color-scheme:dark;--bg:#121211;--panel:#1c1c1a;--line:#2e2d2a;--ink:#f3f0ea;--mut:#a29e95;--acc:#ff6a3d;--acc-ink:#1a0e08;--ok:#7fd49a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+h1,h2{margin:0;line-height:1.1}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:17px;font-weight:600}
+p{margin:0}
+.muted{color:var(--mut)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(16px,3vw,28px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:0 0 18px var(--acc)}
+.tabs{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:999px}
+.tabs button{border:0;background:none;padding:9px 16px;border-radius:999px;cursor:pointer;min-height:40px;color:var(--mut);font-weight:600}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+main{flex:1;display:flex;flex-direction:column}
+.view{flex:1}
+#edit:not([hidden]){display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);min-height:0}
+.looks{border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px}
+.looks-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.look-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.look{border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;overflow:hidden}
+.look[aria-current=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.look canvas{display:block;width:100%;height:34px}
+.look .meta{padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.look .name{font-weight:600}
+.look .sub{font-size:13px;color:var(--mut)}
+.look .tools{display:flex;gap:12px;flex-wrap:wrap;padding:0 10px 10px}
+.link{background:none;border:0;padding:0;color:var(--acc);cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.link.small{font-size:13px}
+.stage{display:flex;flex-direction:column;gap:14px;padding:16px clamp(16px,2.5vw,24px);min-height:0}
+.viewer{position:relative;flex:1;min-height:min(62vh,640px);background:#0b0b0a;border-radius:14px;display:grid;place-items:center;overflow:hidden;outline:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.viewer.drag,.drop.drag{box-shadow:inset 0 0 0 2px var(--acc)}
+.viewer:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
+#view{max-width:100%;max-height:100%;display:block}
+.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;padding:24px;color:var(--mut)}
+.big{font-size:22px;font-weight:600;color:var(--ink)}
+.badge{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.7);padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:end}
+.strength{display:flex;flex-direction:column;gap:6px}
+.strength-row{display:flex;justify-content:space-between;font-weight:600}
+output{font-variant-numeric:tabular-nums}
+.slider{position:relative;padding-bottom:18px}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px;margin:0;cursor:pointer}
+.tick{position:absolute;left:calc(var(--at) * (100% - 20px) / 100% + 10px);top:22px;transform:translateX(-50%);font-size:12px;color:var(--mut);white-space:nowrap;pointer-events:none}
+.tick::before{content:"";display:block;width:2px;height:6px;background:var(--mut);margin:0 auto 1px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+button.primary,button.ghost{min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;font-weight:600}
+button.primary{background:var(--acc);color:var(--acc-ink);border:0}
+button.ghost{background:var(--panel);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.link:focus-visible,label.add:focus-within,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.msg{grid-column:1/-1;min-height:1.5em;color:var(--mut);font-size:14px}
+.msg.err{color:#ff9b85}
+.strip-wrap{display:flex;gap:8px;align-items:stretch}
+.strip{flex:1;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.thumb{flex:none;width:84px;height:84px;border-radius:8px;overflow:hidden;border:2px solid transparent;padding:0;background:var(--panel);cursor:pointer;scroll-snap-align:start;position:relative}
+.thumb[aria-current=true]{border-color:var(--acc)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .x{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:14px;line-height:22px;cursor:pointer}
+.add{flex:none;width:84px;border:1px dashed var(--line);border-radius:8px;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mut);cursor:pointer;padding:6px}
+.learn-wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:20px}
+.learn-intro{display:flex;flex-direction:column;gap:10px;max-width:68ch}
+.learn-intro p{color:var(--mut);font-size:17px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:clamp(24px,5vw,44px);text-align:center;display:grid;gap:6px;outline:none}
+.pairs{display:flex;flex-direction:column;gap:10px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.slot{display:flex;gap:10px;align-items:center;cursor:pointer;border-radius:8px;padding:4px}
+.slot:hover{background:#26251f}
+.slot .im{width:64px;height:64px;border-radius:6px;background:#0b0b0a;flex:none;overflow:hidden;display:grid;place-items:center;color:var(--mut);font-size:24px}
+.slot img{width:100%;height:100%;object-fit:cover}
+.slot .t{display:flex;flex-direction:column}
+.slot .k{font-size:12px;color:var(--mut);font-weight:600}
+.slot .f{font-size:14px;overflow-wrap:anywhere}
+.pair .ops{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.pair .warn{grid-column:1/-1;color:#ffb199;font-size:14px}
+.learn-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.progress{display:flex;flex-direction:column;gap:8px}
+.bar{height:8px;background:var(--panel);border-radius:999px;overflow:hidden}
+#progBar{height:100%;width:0;background:var(--acc);transition:width .3s}
+.result{display:flex;flex-direction:column;gap:18px;border-top:1px solid var(--line);padding-top:22px}
+.score{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.score-num{font-size:52px;font-weight:800;line-height:1;color:var(--acc);font-variant-numeric:tabular-nums}
+.score h2{font-size:22px}
+.compares{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.cmp{background:var(--panel);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.cmp .imgs{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#000}
+.cmp img,.cmp canvas{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.cmp .cap{display:flex;justify-content:space-between;padding:8px 10px;font-size:13px;color:var(--mut)}
+.cmp .cap b{color:var(--ink);font-weight:600}
+.save-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.save-row input{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;font-size:16px;width:min(320px,100%)}
+.foot{padding:14px clamp(16px,3vw,28px);color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:760px){
+  #edit:not([hidden]){grid-template-columns:minmax(0,1fr)}
+  .looks{border-right:0;border-bottom:1px solid var(--line);order:2}
+  .look-list{flex-direction:row;overflow-x:auto}
+  .look{flex:none;width:170px}
+  .viewer{min-height:56vh}
+  .controls{grid-template-columns:minmax(0,1fr)}
+  .actions{justify-content:flex-start}
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .pair .ops{flex-direction:row;justify-content:flex-start}
+}
+@media(prefers-reduced-motion:reduce){#progBar{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span>Dump Studio</div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-view="edit" aria-selected="true">Edit photos</button>
+    <button role="tab" data-view="learn" aria-selected="false">Learn a look</button>
+  </nav>
+</header>
+
+<main>
+  <section id="edit" class="view">
+    <aside class="looks">
+      <div class="looks-head"><h2>Looks</h2>
+        <label class="link">Import .cube<input id="importCube" type="file" accept=".cube,text/plain" hidden></label>
+      </div>
+      <ul id="lookList" class="look-list"></ul>
+    </aside>
+
+    <div class="stage">
+      <div id="viewer" class="viewer" tabindex="0" aria-label="Photo preview. Press and hold to see the original.">
+        <canvas id="view"></canvas>
+        <div id="empty" class="empty">
+          <p class="big">Drop photos here</p>
+          <p>or <label class="link">pick photos<input id="pickPhotos" type="file" accept="image/*" multiple hidden></label>. They stay on this device.</p>
+        </div>
+        <div id="badge" class="badge" hidden>Original</div>
+      </div>
+
+      <div class="controls">
+        <div class="strength">
+          <div class="strength-row">
+            <label for="strength">Strength</label>
+            <output id="strengthOut">100%</output>
+          </div>
+          <div class="slider">
+            <input id="strength" type="range" min="0" max="150" step="1" value="100">
+            <div class="tick" style="--at:66.667%"><span>Your edit</span></div>
+          </div>
+          <button id="makeDefault" class="link small" hidden></button>
+        </div>
+        <div class="actions">
+          <button id="holdBtn" class="ghost">Hold to compare</button>
+          <button id="saveOne" class="primary" disabled>Download this photo</button>
+          <button id="saveAll" class="ghost" disabled>Download all</button>
+          <button id="shareAll" class="ghost" hidden>Save to Photos</button>
+        </div>
+        <p id="editMsg" class="msg" aria-live="polite"></p>
+      </div>
+
+      <div class="strip-wrap">
+        <div id="strip" class="strip"></div>
+        <label class="add">+ Add photos<input id="pickMore" type="file" accept="image/*" multiple hidden></label>
+      </div>
+    </div>
+  </section>
+
+  <section id="learn" class="view" hidden>
+    <div class="learn-wrap">
+      <div class="learn-intro">
+        <h1>Teach it a look</h1>
+        <p>Drop a few photos before and after your VSCO edit. Four pairs with different light work well. I pair them up by name or by what's in them, then learn the colors, corner shading and grain.</p>
+      </div>
+
+      <div id="pairDrop" class="drop" tabindex="0">
+        <p class="big">Drop originals and edits together</p>
+        <p><label class="link">or pick files<input id="pickPairs" type="file" accept="image/*" multiple hidden></label></p>
+      </div>
+
+      <div id="pairs" class="pairs"></div>
+
+      <div class="learn-actions">
+        <button id="learnBtn" class="primary" disabled>Learn this look</button>
+        <span id="pairCount" class="muted"></span>
+      </div>
+      <div id="progress" class="progress" hidden>
+        <div class="bar"><div id="progBar"></div></div>
+        <p id="progText" class="muted"></p>
+      </div>
+      <p id="learnMsg" class="msg" aria-live="polite"></p>
+
+      <div id="result" class="result" hidden>
+        <div class="score">
+          <div class="score-num" id="scoreNum"></div>
+          <div>
+            <h2 id="scoreHead"></h2>
+            <p id="scoreText" class="muted"></p>
+          </div>
+        </div>
+        <div id="compares" class="compares"></div>
+        <div class="save-row">
+          <label for="lookName">Name</label>
+          <input id="lookName" type="text" value="My look" maxlength="60">
+          <button id="saveLook" class="primary">Save look</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">Everything runs in this browser. Photos are never uploaded.</footer>
+
+<script id="worker-src" type="text/plain">// Dump Studio look math for the browser: a port of src/dump_studio/looks (fit.py,
+// lut_fit.py, effects.py, color.py, cube.py). Pure functions on Float32Array images,
+// so the same file runs in a Web Worker and in Node tests.
+//
+// Image: {w, h, d} with d a Float32Array of w*h*3 sRGB values in [0, 1].
+// LUT: Float32Array of n*n*n*3, node index (r*n + g)*n + b (red slowest), like the
+// Python (N, N, N, 3) array.
+
+const LOOK = { n: 33, fitSamples: 400000, smoothness: 0.1, prior: 0.002, maxStrength: 1.5 };
+const REF_WIDTH = 2000;
+
+// ---------- small helpers ----------
+
+function rng(seed) {
+  // mulberry32
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function gaussRng(seed) {
+  const u = rng(seed);
+  let spare = null;
+  return () => {
+    if (spare !== null) { const s = spare; spare = null; return s; }
+    let a = u(); if (a < 1e-12) a = 1e-12;
+    const b = u(), r = Math.sqrt(-2 * Math.log(a));
+    spare = r * Math.sin(2 * Math.PI * b);
+    return r * Math.cos(2 * Math.PI * b);
+  };
+}
+
+const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+
+function median(arr) {
+  const a = Float32Array.from(arr).sort();
+  const m = a.length >> 1;
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+}
+
+function quantile(arr, q) {
+  const a = Float32Array.from(arr).sort();
+  const pos = (a.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+  return a[lo] + (a[hi] - a[lo]) * (pos - lo);
+}
+
+function luminance(img) {
+  const n = img.w * img.h, y = new Float32Array(n), d = img.d;
+  for (let i = 0, j = 0; i < n; i++, j += 3) y[i] = d[j] * 0.2126 + d[j + 1] * 0.7152 + d[j + 2] * 0.0722;
+  return y;
+}
+
+// ---------- filters (OpenCV-compatible borders: reflect-101) ----------
+
+function refl(i, n) {
+  if (n === 1) return 0;
+  while (i < 0 || i >= n) i = i < 0 ? -i : 2 * n - 2 - i;
+  return i;
+}
+
+function gaussKernel(sigma) {
+  const r = Math.max(1, (Math.round(sigma * 8 + 1) | 1) >> 1);
+  const k = new Float32Array(2 * r + 1);
+  let s = 0;
+  for (let i = -r; i <= r; i++) { k[i + r] = Math.exp(-(i * i) / (2 * sigma * sigma)); s += k[i + r]; }
+  for (let i = 0; i < k.length; i++) k[i] /= s;
+  return k;
+}
+
+// Blur a single plane (Float32Array w*h). Returns a new array.
+function blurPlane(src, w, h, sigma, stride = 1, off = 0) {
+  const k = gaussKernel(sigma), r = k.length >> 1;
+  const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+  const row = new Float32Array(w + 2 * r);
+  for (let y = 0; y < h; y++) {
+    for (let x = -r; x < w + r; x++) row[x + r] = src[(y * w + refl(x, w)) * stride + off];
+    for (let x = 0; x < w; x++) {
+      let s = 0;
+      for (let i = 0; i <= 2 * r; i++) s += k[i] * row[x + i];
+      tmp[y * w + x] = s;
+    }
+  }
+  const col = new Float32Array(h + 2 * r);
+  for (let x = 0; x < w; x++) {
+    for (let y = -r; y < h + r; y++) col[y + r] = tmp[refl(y, h) * w + x];
+    for (let y = 0; y < h; y++) {
+      let s = 0;
+      for (let i = 0; i <= 2 * r; i++) s += k[i] * col[y + i];
+      out[y * w + x] = s;
+    }
+  }
+  return out;
+}
+
+function blurRGB(img, sigma) {
+  const { w, h } = img, d = new Float32Array(w * h * 3);
+  for (let c = 0; c < 3; c++) {
+    const p = blurPlane(img.d, w, h, sigma, 3, c);
+    for (let i = 0; i < w * h; i++) d[i * 3 + c] = p[i];
+  }
+  return { w, h, d };
+}
+
+// |Sobel| gradient magnitude (3×3, like cv2.Sobel ksize 3).
+function sobelMag(g, w, h) {
+  const out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const ym = refl(y - 1, h) * w, y0 = y * w, yp = refl(y + 1, h) * w;
+    for (let x = 0; x < w; x++) {
+      const xm = refl(x - 1, w), xp = refl(x + 1, w);
+      const gx = (g[ym + xp] - g[ym + xm]) + 2 * (g[y0 + xp] - g[y0 + xm]) + (g[yp + xp] - g[yp + xm]);
+      const gy = (g[yp + xm] - g[ym + xm]) + 2 * (g[yp + x] - g[ym + x]) + (g[yp + xp] - g[ym + xp]);
+      out[y0 + x] = Math.hypot(gx, gy);
+    }
+  }
+  return out;
+}
+
+// Binary erosion with a k×k square (pixels outside the image count as set, like cv2).
+function erode(mask, w, h, k) {
+  const r = k >> 1, tmp = new Uint8Array(w * h), out = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let v = 1;
+    for (let i = -r; i <= r && v; i++) { const xx = x + i; if (xx >= 0 && xx < w && !mask[y * w + xx]) v = 0; }
+    tmp[y * w + x] = v;
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let v = 1;
+    for (let i = -r; i <= r && v; i++) { const yy = y + i; if (yy >= 0 && yy < h && !tmp[yy * w + x]) v = 0; }
+    out[y * w + x] = v;
+  }
+  return out;
+}
+
+// ---------- color ----------
+
+const M_RGB2XYZ = [0.4124564, 0.3575761, 0.1804375, 0.2126729, 0.7151522, 0.072175, 0.0193339, 0.119192, 0.9503041];
+const WHITE = [0.95047, 1.0, 1.08883];
+const lin = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((Math.max(c, 0) + 0.055) / 1.055, 2.4));
+const fLab = (t) => (t > 0.008856451679035631 ? Math.cbrt(t) : t / 0.12841854934601665 + 4 / 29);
+
+function toLab(img) {
+  const n = img.w * img.h, out = new Float32Array(n * 3), d = img.d, M = M_RGB2XYZ;
+  for (let i = 0; i < n * 3; i += 3) {
+    const r = lin(d[i]), g = lin(d[i + 1]), b = lin(d[i + 2]);
+    const fx = fLab((M[0] * r + M[1] * g + M[2] * b) / WHITE[0]);
+    const fy = fLab((M[3] * r + M[4] * g + M[5] * b) / WHITE[1]);
+    const fz = fLab((M[6] * r + M[7] * g + M[8] * b) / WHITE[2]);
+    out[i] = 116 * fy - 16; out[i + 1] = 500 * (fx - fy); out[i + 2] = 200 * (fy - fz);
+  }
+  return out;
+}
+
+const RAD = Math.PI / 180, P25_7 = Math.pow(25, 7);
+function deltaE2000(L1, a1, b1, L2, a2, b2) {
+  const C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2);
+  const Cb7 = Math.pow((C1 + C2) / 2, 7);
+  const G = 0.5 * (1 - Math.sqrt(Cb7 / (Cb7 + P25_7)));
+  const a1p = (1 + G) * a1, a2p = (1 + G) * a2;
+  const C1p = Math.hypot(a1p, b1), C2p = Math.hypot(a2p, b2);
+  let h1p = Math.atan2(b1, a1p) / RAD; if (h1p < 0) h1p += 360;
+  let h2p = Math.atan2(b2, a2p) / RAD; if (h2p < 0) h2p += 360;
+  const dLp = L2 - L1, dCp = C2p - C1p;
+  let dh = h2p - h1p;
+  if (dh > 180) dh -= 360; else if (dh < -180) dh += 360;
+  if (C1p * C2p === 0) dh = 0;
+  const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin((dh / 2) * RAD);
+  const Lbp = (L1 + L2) / 2, Cbp = (C1p + C2p) / 2, hs = h1p + h2p;
+  const hbp = C1p * C2p === 0 ? hs : Math.abs(h1p - h2p) <= 180 ? hs / 2 : hs < 360 ? (hs + 360) / 2 : (hs - 360) / 2;
+  const T = 1 - 0.17 * Math.cos((hbp - 30) * RAD) + 0.24 * Math.cos(2 * hbp * RAD)
+    + 0.32 * Math.cos((3 * hbp + 6) * RAD) - 0.2 * Math.cos((4 * hbp - 63) * RAD);
+  const dth = 30 * Math.exp(-(((hbp - 275) / 25) ** 2));
+  const Cbp7 = Math.pow(Cbp, 7), Rc = 2 * Math.sqrt(Cbp7 / (Cbp7 + P25_7));
+  const Sl = 1 + (0.015 * (Lbp - 50) ** 2) / Math.sqrt(20 + (Lbp - 50) ** 2);
+  const Sc = 1 + 0.045 * Cbp, Sh = 1 + 0.015 * Cbp * T, Rt = -Math.sin(2 * dth * RAD) * Rc;
+  const l = dLp / Sl, c = dCp / Sc, hh = dHp / Sh;
+  return Math.sqrt(Math.max(l * l + c * c + hh * hh + Rt * c * hh, 0));
+}
+
+// ---------- LUTs ----------
+
+function identityLut(n = LOOK.n) {
+  const L = new Float32Array(n * n * n * 3);
+  for (let r = 0; r < n; r++) for (let g = 0; g < n; g++) for (let b = 0; b < n; b++) {
+    const j = ((r * n + g) * n + b) * 3;
+    L[j] = r / (n - 1); L[j + 1] = g / (n - 1); L[j + 2] = b / (n - 1);
+  }
+  return L;
+}
+
+const lutSize = (lut) => Math.round(Math.cbrt(lut.length / 3));
+
+// Strength blend with the identity LUT (exact: trilinear lookup is linear in the nodes).
+function blendLut(lut, strength) {
+  const s = Math.max(+strength || 0, 0);
+  if (s === 1) return lut;
+  const id = identityLut(lutSize(lut)), out = new Float32Array(lut.length);
+  for (let i = 0; i < lut.length; i++) {
+    const v = id[i] * (1 - s) + lut[i] * s;
+    out[i] = s > 1 ? clamp01(v) : v;
+  }
+  return out;
+}
+
+// Trilinear lookup of one color; writes into o[0..2].
+function lookup(lut, n, r, g, b, o) {
+  const x = clamp01(r) * (n - 1), y = clamp01(g) * (n - 1), z = clamp01(b) * (n - 1);
+  const i = Math.min(x | 0, n - 2), j = Math.min(y | 0, n - 2), k = Math.min(z | 0, n - 2);
+  const fx = x - i, fy = y - j, fz = z - k;
+  const s1 = n * 3, s0 = n * n * 3, base = i * s0 + j * s1 + k * 3;
+  for (let c = 0; c < 3; c++) {
+    const p = base + c;
+    const c00 = lut[p] + (lut[p + 3] - lut[p]) * fz;
+    const c01 = lut[p + s1] + (lut[p + s1 + 3] - lut[p + s1]) * fz;
+    const c10 = lut[p + s0] + (lut[p + s0 + 3] - lut[p + s0]) * fz;
+    const c11 = lut[p + s0 + s1] + (lut[p + s0 + s1 + 3] - lut[p + s0 + s1]) * fz;
+    const c0 = c00 + (c01 - c00) * fy, c1 = c10 + (c11 - c10) * fy;
+    o[c] = c0 + (c1 - c0) * fx;
+  }
+}
+
+function applyLut(img, lut) {
+  const n = lutSize(lut), d = img.d, out = new Float32Array(d.length), o = [0, 0, 0];
+  for (let i = 0; i < d.length; i += 3) {
+    lookup(lut, n, d[i], d[i + 1], d[i + 2], o);
+    out[i] = o[0]; out[i + 1] = o[1]; out[i + 2] = o[2];
+  }
+  return { w: img.w, h: img.h, d: out };
+}
+
+function writeCube(lut, title = "Dump Studio look") {
+  const n = lutSize(lut), lines = [`TITLE "${title.replace(/"/g, "'")}"`, `LUT_3D_SIZE ${n}`, "DOMAIN_MIN 0.0 0.0 0.0", "DOMAIN_MAX 1.0 1.0 1.0"];
+  for (let b = 0; b < n; b++) for (let g = 0; g < n; g++) for (let r = 0; r < n; r++) {
+    const j = ((r * n + g) * n + b) * 3;
+    lines.push(`${clamp01(lut[j]).toFixed(6)} ${clamp01(lut[j + 1]).toFixed(6)} ${clamp01(lut[j + 2]).toFixed(6)}`);
+  }
+  return lines.join("\n") + "\n";
+}
+
+function readCube(text) {
+  let n = null, title = null;
+  const rows = [];
+  for (let line of text.split(/\r?\n/)) {
+    line = line.trim();
+    if (!line || line[0] === "#") continue;
+    const up = line.toUpperCase();
+    if (up.startsWith("TITLE")) title = line.slice(5).trim().replace(/^"|"$/g, "");
+    else if (up.startsWith("LUT_3D_SIZE")) n = parseInt(line.split(/\s+/)[1], 10);
+    else if (/^[-.\d]/.test(line)) rows.push(line.split(/\s+/).slice(0, 3).map(Number));
+  }
+  if (!n || n < 2 || n > 129 || rows.length !== n * n * n) throw new Error("That file isn't a 3D .cube LUT.");
+  const lut = new Float32Array(n * n * n * 3);
+  let i = 0;
+  for (let b = 0; b < n; b++) for (let g = 0; g < n; g++) for (let r = 0; r < n; r++, i++) {
+    const j = ((r * n + g) * n + b) * 3;
+    lut[j] = rows[i][0]; lut[j + 1] = rows[i][1]; lut[j + 2] = rows[i][2];
+  }
+  return { lut, title };
+}
+
+// ---------- LUT fitting (port of lut_fit.py, matrix-free smoothness) ----------
+
+// Second-difference operators over the grid: calls fn(indices, coeffs) once per row.
+function forEachSmoothRow(n, fn) {
+  const st = [n * n, n, 1];
+  for (let a = 0; a < 3; a++) { // pure second differences along axis a
+    const e = st[a];
+    for (let p = 0; p < n * n * n; p++) {
+      const ca = Math.floor(p / e) % n;
+      if (ca <= n - 3) fn(p, e, 0, 0);
+    }
+  }
+  for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) { // mixed first differences
+    const ea = st[a], eb = st[b];
+    for (let p = 0; p < n * n * n; p++) {
+      if (Math.floor(p / ea) % n <= n - 2 && Math.floor(p / eb) % n <= n - 2) fn(p, ea, eb, 1);
+    }
+  }
+}
+
+function makeSmoothness(n) {
+  // Precompute row lists (p, e1, e2, kind) as typed arrays for fast matvecs.
+  const P = [], E1 = [], E2 = [], K = [];
+  forEachSmoothRow(n, (p, e1, e2, k) => { P.push(p); E1.push(e1); E2.push(e2); K.push(k); });
+  const rows = { p: Int32Array.from(P), e1: Int32Array.from(E1), e2: Int32Array.from(E2), k: Uint8Array.from(K) };
+  const diag = new Float64Array(n * n * n);
+  for (let i = 0; i < rows.p.length; i++) {
+    const p = rows.p[i], e1 = rows.e1[i], e2 = rows.e2[i];
+    if (rows.k[i] === 0) { diag[p] += 1; diag[p + e1] += 4; diag[p + 2 * e1] += 1; }
+    else { diag[p] += 1; diag[p + e1] += 1; diag[p + e2] += 1; diag[p + e1 + e2] += 1; }
+  }
+  return { rows, diag };
+}
+
+// out += S^T S x
+function smoothMatvec(rows, x, out, scale) {
+  const { p: P, e1: E1, e2: E2, k: K } = rows;
+  for (let i = 0; i < P.length; i++) {
+    const p = P[i], e1 = E1[i];
+    if (K[i] === 0) {
+      const v = scale * (x[p] - 2 * x[p + e1] + x[p + 2 * e1]);
+      out[p] += v; out[p + e1] -= 2 * v; out[p + 2 * e1] += v;
+    } else {
+      const e2 = E2[i];
+      const v = scale * (x[p] - x[p + e1] - x[p + e2] + x[p + e1 + e2]);
+      out[p] += v; out[p + e1] -= v; out[p + e2] -= v; out[p + e1 + e2] += v;
+    }
+  }
+}
+
+// Least-squares 4×3 affine W with dst ≈ [src, 1] W (unweighted, like np.linalg.lstsq).
+function affineFit(src, dst, m) {
+  const A = Array.from({ length: 4 }, () => new Float64Array(4)), B = Array.from({ length: 4 }, () => new Float64Array(3));
+  const x = [0, 0, 0, 1];
+  for (let s = 0; s < m; s++) {
+    x[0] = src[s * 3]; x[1] = src[s * 3 + 1]; x[2] = src[s * 3 + 2];
+    for (let i = 0; i < 4; i++) {
+      for (let j = 0; j < 4; j++) A[i][j] += x[i] * x[j];
+      for (let c = 0; c < 3; c++) B[i][c] += x[i] * dst[s * 3 + c];
+    }
+  }
+  for (let i = 0; i < 4; i++) A[i][i] += 1e-9;
+  // Gauss-Jordan
+  for (let i = 0; i < 4; i++) {
+    let piv = i;
+    for (let r = i + 1; r < 4; r++) if (Math.abs(A[r][i]) > Math.abs(A[piv][i])) piv = r;
+    [A[i], A[piv]] = [A[piv], A[i]]; [B[i], B[piv]] = [B[piv], B[i]];
+    const d = A[i][i];
+    for (let j = 0; j < 4; j++) A[i][j] /= d;
+    for (let c = 0; c < 3; c++) B[i][c] /= d;
+    for (let r = 0; r < 4; r++) if (r !== i) {
+      const f = A[r][i];
+      for (let j = 0; j < 4; j++) A[r][j] -= f * A[i][j];
+      for (let c = 0; c < 3; c++) B[r][c] -= f * B[i][c];
+    }
+  }
+  return B; // 4×3
+}
+
+let _smoothCache = null;
+
+/** src, dst: Float32Array m*3 in [0,1]; weights: Float32Array m (or null). */
+function fitLut(src, dst, weights, opts = {}) {
+  const n = opts.n || LOOK.n, sm = opts.smoothness ?? LOOK.smoothness, pr = opts.prior ?? LOOK.prior;
+  const m = src.length / 3, N = n * n * n;
+  const w = new Float64Array(m);
+  let ws = 0;
+  for (let i = 0; i < m; i++) { w[i] = weights ? weights[i] : 1; ws += w[i]; }
+  for (let i = 0; i < m; i++) w[i] *= m / Math.max(ws, 1e-9);
+  const wd = N / m;
+
+  // A^T W A as a 27-point stencil, and A^T W dst.
+  const K = new Float64Array(N * 27), rhs = [new Float64Array(N), new Float64Array(N), new Float64Array(N)];
+  const idx = new Int32Array(8), wt = new Float64Array(8), cornerOff = new Int32Array(8);
+  for (let q = 0; q < 8; q++) cornerOff[q] = (q >> 2) * 9 + ((q >> 1) & 1) * 3 + (q & 1);
+  for (let s = 0; s < m; s++) {
+    const xr = clamp01(src[s * 3]) * (n - 1), xg = clamp01(src[s * 3 + 1]) * (n - 1), xb = clamp01(src[s * 3 + 2]) * (n - 1);
+    const i = Math.min(xr | 0, n - 2), j = Math.min(xg | 0, n - 2), k = Math.min(xb | 0, n - 2);
+    const fr = xr - i, fg = xg - j, fb = xb - k, base = (i * n + j) * n + k;
+    for (let q = 0; q < 8; q++) {
+      const dr = q >> 2, dg = (q >> 1) & 1, db = q & 1;
+      idx[q] = base + (dr * n + dg) * n + db;
+      wt[q] = (dr ? fr : 1 - fr) * (dg ? fg : 1 - fg) * (db ? fb : 1 - fb);
+    }
+    const sw = wd * w[s];
+    for (let p = 0; p < 8; p++) {
+      const wp = sw * wt[p];
+      if (wp === 0) continue;
+      const rowK = idx[p] * 27, op = cornerOff[p];
+      for (let q = 0; q < 8; q++) K[rowK + 13 + cornerOff[q] - op] += wp * wt[q];
+      rhs[0][idx[p]] += wp * dst[s * 3]; rhs[1][idx[p]] += wp * dst[s * 3 + 1]; rhs[2][idx[p]] += wp * dst[s * 3 + 2];
+    }
+  }
+  const stOff = new Int32Array(27);
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++)
+    stOff[(a + 1) * 9 + (b + 1) * 3 + (c + 1)] = (a * n + b) * n + c;
+
+  if (!_smoothCache || _smoothCache.n !== n) _smoothCache = { n, ...makeSmoothness(n) };
+  const { rows, diag: sdiag } = _smoothCache;
+  const inv = new Float64Array(N);
+  for (let p = 0; p < N; p++) inv[p] = 1 / Math.max(K[p * 27 + 13] + sm * sdiag[p] + pr, 1e-12);
+
+  const matvec = (x, out) => {
+    for (let p = 0; p < N; p++) {
+      let s = pr * x[p];
+      const r = p * 27;
+      for (let t = 0; t < 27; t++) { const kv = K[r + t]; if (kv !== 0) s += kv * x[p + stOff[t]]; }
+      out[p] = s;
+    }
+    smoothMatvec(rows, x, out, sm);
+  };
+
+  const W = affineFit(src, dst, m);
+  const lut = new Float32Array(N * 3);
+  const x = new Float64Array(N), r = new Float64Array(N), z = new Float64Array(N), pv = new Float64Array(N), Ap = new Float64Array(N);
+  for (let c = 0; c < 3; c++) {
+    const b = rhs[c];
+    for (let rr = 0; rr < n; rr++) for (let g = 0; g < n; g++) for (let bb = 0; bb < n; bb++) {
+      const p = (rr * n + g) * n + bb;
+      let v = (rr / (n - 1)) * W[0][c] + (g / (n - 1)) * W[1][c] + (bb / (n - 1)) * W[2][c] + W[3][c];
+      v = Math.min(Math.max(v, -0.25), 1.25);
+      x[p] = v; b[p] += pr * v;
+    }
+    let bn = 0;
+    for (let p = 0; p < N; p++) bn += b[p] * b[p];
+    const tol = 1e-7 * Math.sqrt(bn);
+    matvec(x, Ap);
+    let rz = 0;
+    for (let p = 0; p < N; p++) { r[p] = b[p] - Ap[p]; z[p] = r[p] * inv[p]; pv[p] = z[p]; rz += r[p] * z[p]; }
+    for (let it = 0; it < 2000; it++) {
+      let rn = 0;
+      for (let p = 0; p < N; p++) rn += r[p] * r[p];
+      if (Math.sqrt(rn) <= tol) break;
+      matvec(pv, Ap);
+      let pAp = 0;
+      for (let p = 0; p < N; p++) pAp += pv[p] * Ap[p];
+      const alpha = rz / pAp;
+      let rz2 = 0;
+      for (let p = 0; p < N; p++) { x[p] += alpha * pv[p]; r[p] -= alpha * Ap[p]; z[p] = r[p] * inv[p]; rz2 += r[p] * z[p]; }
+      const beta = rz2 / rz;
+      rz = rz2;
+      for (let p = 0; p < N; p++) pv[p] = z[p] + beta * pv[p];
+    }
+    for (let p = 0; p < N; p++) lut[p * 3 + c] = clamp01(x[p]);
+  }
+  return lut;
+}
+
+// ---------- vignette and grain ----------
+
+function radiusMap(w, h, x0 = 0, y0 = 0, cw = w, ch = h) {
+  const out = new Float32Array(cw * ch), cy = (h - 1) / 2, cx = (w - 1) / 2, hd = Math.hypot(cy, cx);
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) out[y * cw + x] = Math.hypot(y + y0 - cy, x + x0 - cx) / hd;
+  return out;
+}
+
+function vignetteFactorAt(r, v) {
+  const t = clamp01((r - v.radius) / Math.max(1 - v.radius, 1e-3));
+  return 1 - v.strength * t * t;
+}
+
+function estimateVignette(edit, model, mask) {
+  const ye = luminance(edit), ym = luminance(model), rmap = radiusMap(edit.w, edit.h);
+  const nb = 25, bins = Array.from({ length: nb }, () => []);
+  let count = 0;
+  for (let i = 0; i < ye.length; i++) {
+    if (!mask[i] || !(ym[i] > 0.06 && ym[i] < 0.97 && ye[i] < 0.99)) continue;
+    const b = Math.min(Math.max(Math.floor(rmap[i] * nb), 0), nb - 1);
+    bins[b].push(ye[i] / ym[i]); count++;
+  }
+  if (count < 1000) return { strength: 0, radius: 0.5 };
+  const c = [], y = [], wts = [];
+  for (let b = 0; b < nb; b++) if (bins[b].length > 50) {
+    c.push((b + 0.5) / nb); y.push(1 - median(bins[b])); wts.push(Math.sqrt(bins[b].length));
+  }
+  if (c.length < 6) return { strength: 0, radius: 0.5 };
+  let sw = 0, sy = 0;
+  for (let i = 0; i < c.length; i++) if (c[i] < 0.25) { sw += wts[i]; sy += wts[i] * y[i]; }
+  if (sw > 0) for (let i = 0; i < y.length; i++) y[i] -= sy / sw;
+  let best = [Infinity, { strength: 0, radius: 0.5 }];
+  for (let ri = 0; ri <= 18; ri++) {
+    const radius = ri * 0.05;
+    const t = c.map((cc) => clamp01((cc - radius) / (1 - radius)) ** 2);
+    let den = 0, num = 0;
+    for (let i = 0; i < c.length; i++) { den += wts[i] * t[i] * t[i]; num += wts[i] * t[i] * y[i]; }
+    if (den < 1e-6) continue;
+    const s = num / den;
+    let err = 0;
+    for (let i = 0; i < c.length; i++) err += wts[i] * (y[i] - s * t[i]) ** 2;
+    if (err < best[0]) best = [err, { strength: Math.round(s * 1000) / 1000, radius: Math.round(radius * 100) / 100 }];
+  }
+  const v = best[1];
+  if (Math.abs(v.strength) < 0.02) return { strength: 0, radius: v.radius };
+  v.strength = Math.min(Math.max(v.strength, -0.6), 0.9);
+  return v;
+}
+
+const midtone = (y) => 0.5 + 2 * y * (1 - y);
+
+/** edit, model: aligned full-res crops; fullWidth: width of the full edit. */
+function estimateGrainCrop(edit, model, fullWidth) {
+  const { w, h } = edit, n = w * h;
+  const ye = luminance(edit), ym = luminance(model), res = new Float32Array(n);
+  for (let i = 0; i < n; i++) res[i] = ye[i] - ym[i];
+  const lo = blurPlane(res, w, h, 4.0), hp = new Float32Array(n);
+  for (let i = 0; i < n; i++) hp[i] = res[i] - lo[i];
+  const grad = sobelMag(blurPlane(ym, w, h, 1.5), w, h);
+  const q40 = quantile(grad, 0.4);
+  let flat = new Uint8Array(n);
+  for (let i = 0; i < n; i++) flat[i] = grad[i] < q40 && ym[i] > 0.12 && ym[i] < 0.9 ? 1 : 0;
+  flat = erode(flat, w, h, 5);
+  const vals = [];
+  let mw = 0;
+  for (let i = 0; i < n; i++) if (flat[i]) { vals.push(hp[i]); mw += midtone(ym[i]); }
+  if (vals.length < 2000) return { strength: 0, size: 1 };
+  const med = median(vals);
+  const std = 1.4826 * median(vals.map((v) => Math.abs(v - med)));
+  let strength = std / (mw / vals.length);
+
+  // Autocorrelation along the axes (radius 1..11) of the masked high-pass.
+  const z = new Float32Array(n);
+  let z0 = 0;
+  for (let i = 0; i < n; i++) if (flat[i]) { z[i] = hp[i]; z0 += hp[i] * hp[i]; }
+  const prof = [1];
+  for (let rr = 1; rr < 12; rr++) {
+    let sx = 0, sy = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x + rr < w; x++) sx += z[y * w + x] * z[y * w + x + rr];
+    for (let y = 0; y + rr < h; y++) for (let x = 0; x < w; x++) sy += z[y * w + x] * z[(y + rr) * w + x];
+    prof.push((sx + sy) / (2 * Math.max(z0, 1e-12)));
+  }
+  let k = prof.findIndex((p) => p < 0.5), rHalf;
+  if (k < 0) rHalf = 11;
+  else rHalf = k - 1 + (prof[k - 1] - 0.5) / Math.max(prof[k - 1] - prof[k], 1e-6);
+  const sigmaPx = Math.max(rHalf / 1.665, 0);
+  const size = (sigmaPx * REF_WIDTH) / fullWidth;
+  if (sigmaPx > 0.3) {
+    const keep = 1 - Math.sqrt(sigmaPx ** 2 / (sigmaPx ** 2 + 16));
+    strength /= Math.max(Math.sqrt(keep), 0.5);
+  }
+  const sz = Math.round(Math.min(Math.max(size, 0.3), 6) * 100) / 100;
+  if (strength < 0.004) return { strength: 0, size: sz };
+  return { strength: Math.round(Math.min(strength, 0.2) * 1e4) / 1e4, size: sz };
+}
+
+function grainField(w, h, g, seed = 0) {
+  const gr = gaussRng(seed + 1), n = w * h;
+  let noise = new Float32Array(n);
+  for (let i = 0; i < n; i++) noise[i] = gr();
+  const sigma = (g.size * w) / REF_WIDTH;
+  if (sigma > 0.3) {
+    noise = blurPlane(noise, w, h, sigma);
+    let s = 0, s2 = 0;
+    for (let i = 0; i < n; i++) { s += noise[i]; s2 += noise[i] * noise[i]; }
+    const sd = Math.sqrt(Math.max(s2 / n - (s / n) ** 2, 1e-12));
+    for (let i = 0; i < n; i++) noise[i] /= sd;
+  }
+  return noise;
+}
+
+// ---------- render ----------
+
+const clampStrength = (s) => Math.min(Math.max(+s || 0, 0), LOOK.maxStrength);
+
+/**
+ * Apply a look in place to 8-bit RGBA pixels (canvas ImageData.data): LUT → vignette →
+ * grain, all scaled by strength. Grain is skipped when strength is 0.
+ */
+function renderRGBA(px, w, h, look, strength = 1, seed = 0) {
+  const s = clampStrength(strength);
+  if (s === 0) return px;
+  const lut = blendLut(look.lut, s), n = lutSize(lut), o = [0, 0, 0];
+  const v = look.vignette && Math.abs(look.vignette.strength * s) >= 1e-4 ? { strength: look.vignette.strength * s, radius: look.vignette.radius } : null;
+  const g = look.grain && look.grain.strength * s >= 1e-4 ? { strength: look.grain.strength * s, size: look.grain.size } : null;
+  const noise = g ? grainField(w, h, g, seed) : null;
+  const cy = (h - 1) / 2, cx = (w - 1) / 2, hd = Math.hypot(cy, cx);
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+    const q = i * 4;
+    lookup(lut, n, px[q] / 255, px[q + 1] / 255, px[q + 2] / 255, o);
+    if (v) { const f = vignetteFactorAt(Math.hypot(y - cy, x - cx) / hd, v); o[0] *= f; o[1] *= f; o[2] *= f; }
+    if (g) {
+      const yv = o[0] * 0.2126 + o[1] * 0.7152 + o[2] * 0.0722, d = noise[i] * g.strength * midtone(yv);
+      o[0] += d; o[1] += d; o[2] += d;
+    }
+    px[q] = clamp01(o[0]) * 255 + 0.5; px[q + 1] = clamp01(o[1]) * 255 + 0.5; px[q + 2] = clamp01(o[2]) * 255 + 0.5;
+  }
+  return px;
+}
+
+// Float version used while fitting/scoring (LUT + vignette, no grain).
+function renderFloat(img, lut, vig) {
+  const out = applyLut(img, lut);
+  if (vig && Math.abs(vig.strength) >= 1e-4) {
+    const r = radiusMap(img.w, img.h);
+    for (let i = 0; i < r.length; i++) {
+      const f = vignetteFactorAt(r[i], vig);
+      out.d[i * 3] = clamp01(out.d[i * 3] * f); out.d[i * 3 + 1] = clamp01(out.d[i * 3 + 1] * f); out.d[i * 3 + 2] = clamp01(out.d[i * 3 + 2] * f);
+    }
+  }
+  return out;
+}
+
+// ---------- Look Lab: fit a look from aligned pairs ----------
+
+/**
+ * pairs: [{orig, edit, mask?, full?: {orig, edit, fullWidth}}], orig/edit aligned images at
+ * the work size (same w, h). full (optional): center crops at full resolution for grain.
+ * onStep(text, frac) reports progress.
+ */
+function fitPairs(pairs, { seed = 0, onStep = () => {} } = {}) {
+  const R = rng(seed + 7);
+  const perPair = Math.max(20000, Math.floor(LOOK.fitSamples / Math.max(pairs.length, 1)));
+  const data = [];
+  pairs.forEach((p, pi) => {
+    onStep(`Reading pair ${pi + 1} of ${pairs.length}`, 0.05 + 0.15 * (pi / pairs.length));
+    const { w, h } = p.edit, N = w * h;
+    const mask = p.mask || new Uint8Array(N).fill(1);
+    const valid = mask;
+    const hold = new Uint8Array(N);
+    for (let i = 0; i < N; i++) hold[i] = R() < 0.15 ? 1 : 0;
+    const o = blurRGB(p.orig, 1.2), e = blurRGB(p.edit, 1.2);
+    const grad = sobelMag(luminance(o), w, h);
+    let ok = [];
+    for (let i = 0; i < N; i++) if (valid[i] && !hold[i]) ok.push(i);
+    if (ok.length > perPair) { // partial Fisher-Yates
+      const arr = Int32Array.from(ok);
+      for (let i = 0; i < perPair; i++) { const j = i + Math.floor(R() * (arr.length - i)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+      ok = arr.subarray(0, perPair);
+    }
+    const m = ok.length, src = new Float32Array(m * 3), dst = new Float32Array(m * 3), wt = new Float32Array(m), idx = Int32Array.from(ok);
+    for (let s = 0; s < m; s++) {
+      const i = idx[s];
+      for (let c = 0; c < 3; c++) { src[s * 3 + c] = o.d[i * 3 + c]; dst[s * 3 + c] = e.d[i * 3 + c]; }
+      wt[s] = 1 / (1 + 20 * grad[i]);
+    }
+    data.push({ src, dst, wt, idx, hold, valid });
+  });
+
+  const concat = (arrs) => { const out = new Float32Array(arrs.reduce((a, b) => a + b.length, 0)); let o = 0; for (const a of arrs) { out.set(a, o); o += a.length; } return out; };
+  const S = concat(data.map((d) => d.src)), Wt = concat(data.map((d) => d.wt));
+  let step = 0;
+  const fit = (targets) => { onStep("Learning colors", 0.25 + 0.12 * step++); return fitLut(S, concat(targets), Wt); };
+
+  let vig = { strength: 0, radius: 0.5 };
+  let lut = fit(data.map((d) => d.dst));
+  for (let round = 0; round < 3; round++) {
+    onStep("Checking the corners", 0.3 + 0.12 * step);
+    let ts = 0, tr = 0, tw = 0;
+    pairs.forEach((p, i) => {
+      const v = estimateVignette(p.edit, applyLut(p.orig, lut), data[i].valid);
+      let wgt = 0;
+      for (const x of data[i].valid) wgt += x;
+      ts += v.strength * wgt; tr += v.radius * wgt; tw += wgt;
+    });
+    const nv = { strength: Math.round((ts / tw) * 1000) / 1000, radius: Math.round((tr / tw) * 100) / 100 };
+    if (Math.abs(nv.strength) < 1e-6 && Math.abs(vig.strength) < 1e-6) break;
+    const converged = Math.abs(nv.strength - vig.strength) < 0.01;
+    vig = nv;
+    const targets = pairs.map((p, i) => {
+      const r = radiusMap(p.edit.w, p.edit.h), d = data[i], t = new Float32Array(d.dst.length);
+      for (let s = 0; s < d.idx.length; s++) {
+        const f = Math.max(vignetteFactorAt(r[d.idx[s]], vig), 0.2);
+        for (let c = 0; c < 3; c++) t[s * 3 + c] = clamp01(d.dst[s * 3 + c] / f);
+      }
+      return t;
+    });
+    lut = fit(targets);
+    if (converged) break;
+  }
+
+  onStep("Measuring grain", 0.85);
+  let grain = { strength: 0, size: 1 };
+  const area = (p) => (p.full ? p.full.fullWidth * p.full.fullHeight : -1);
+  const big = pairs.reduce((bi, p, i) => (area(p) > area(pairs[bi]) ? i : bi), 0);
+  const fp = pairs[big].full;
+  if (fp) {
+    const model = applyLut(fp.orig, lut);
+    const r = radiusMap(fp.fullWidth, fp.fullHeight, fp.x0, fp.y0, fp.edit.w, fp.edit.h);
+    for (let i = 0; i < r.length; i++) { const f = vignetteFactorAt(r[i], vig); for (let c = 0; c < 3; c++) model.d[i * 3 + c] *= f; }
+    grain = estimateGrainCrop(fp.edit, model, fp.fullWidth);
+  }
+
+  onStep("Scoring", 0.93);
+  const scores = pairs.map((p, i) => {
+    const model = renderFloat(p.orig, lut, vig);
+    const lm = toLab(blurRGB(model, 2.5)), le = toLab(blurRGB(p.edit, 2.5));
+    const d = data[i], N = p.edit.w * p.edit.h, des = [];
+    for (let k = 0; k < N; k++) if (d.valid[k] && d.hold[k]) des.push(deltaE2000(lm[k * 3], lm[k * 3 + 1], lm[k * 3 + 2], le[k * 3], le[k * 3 + 1], le[k * 3 + 2]));
+    const mean = des.reduce((a, b) => a + b, 0) / Math.max(des.length, 1);
+    return { deltaE: Math.round(mean * 100) / 100, p95: Math.round(quantile(des, 0.95) * 100) / 100 };
+  });
+  const deltaE = scores.reduce((a, s) => a + s.deltaE, 0) / scores.length;
+  return { lut, vignette: vig, grain, scores, deltaE: Math.round(deltaE * 100) / 100 };
+}
+
+const DumpCore = {
+  LOOK, rng, luminance, blurPlane, blurRGB, sobelMag, erode, toLab, deltaE2000, identityLut, lutSize, blendLut,
+  lookup, applyLut, writeCube, readCube, fitLut, radiusMap, estimateVignette, estimateGrainCrop, grainField,
+  renderRGBA, renderFloat, fitPairs, clampStrength,
+};
+if (typeof module !== "undefined") module.exports = DumpCore;
+else self.DumpCore = DumpCore;
+
+// Web Worker: fits looks and renders photos off the main thread. core.js is prepended at build.
+const C = self.DumpCore;
+const img = (o) => ({ w: o.w, h: o.h, d: new Float32Array(o.buf) });
+
+self.onmessage = (ev) => {
+  const m = ev.data;
+  try {
+    if (m.type === "fit") {
+      const pairs = m.pairs.map((p) => ({
+        orig: img(p.orig),
+        edit: img(p.edit),
+        full: p.full && { orig: img(p.full.orig), edit: img(p.full.edit), fullWidth: p.full.fullWidth, fullHeight: p.full.fullHeight, x0: p.full.x0, y0: p.full.y0 },
+      }));
+      const r = C.fitPairs(pairs, { onStep: (text, frac) => self.postMessage({ id: m.id, type: "progress", text, frac }) });
+      self.postMessage({ id: m.id, type: "done", result: r }, [r.lut.buffer]);
+    } else if (m.type === "render") {
+      const px = new Uint8ClampedArray(m.buf);
+      C.renderRGBA(px, m.w, m.h, m.look, m.strength, m.seed || 0);
+      self.postMessage({ id: m.id, type: "done", buf: px.buffer }, [px.buffer]);
+    }
+  } catch (e) {
+    self.postMessage({ id: m.id, type: "error", message: String((e && e.message) || e) });
+  }
+};
+</script>
+<script></script>
+<script>// Dump Studio look math for the browser: a port of src/dump_studio/looks (fit.py,
+// lut_fit.py, effects.py, color.py, cube.py). Pure functions on Float32Array images,
+// so the same file runs in a Web Worker and in Node tests.
+//
+// Image: {w, h, d} with d a Float32Array of w*h*3 sRGB values in [0, 1].
+// LUT: Float32Array of n*n*n*3, node index (r*n + g)*n + b (red slowest), like the
+// Python (N, N, N, 3) array.
+
+const LOOK = { n: 33, fitSamples: 400000, smoothness: 0.1, prior: 0.002, maxStrength: 1.5 };
+const REF_WIDTH = 2000;
+
+// ---------- small helpers ----------
+
+function rng(seed) {
+  // mulberry32
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function gaussRng(seed) {
+  const u = rng(seed);
+  let spare = null;
+  return () => {
+    if (spare !== null) { const s = spare; spare = null; return s; }
+    let a = u(); if (a < 1e-12) a = 1e-12;
+    const b = u(), r = Math.sqrt(-2 * Math.log(a));
+    spare = r * Math.sin(2 * Math.PI * b);
+    return r * Math.cos(2 * Math.PI * b);
+  };
+}
+
+const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+
+function median(arr) {
+  const a = Float32Array.from(arr).sort();
+  const m = a.length >> 1;
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+}
+
+function quantile(arr, q) {
+  const a = Float32Array.from(arr).sort();
+  const pos = (a.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+  return a[lo] + (a[hi] - a[lo]) * (pos - lo);
+}
+
+function luminance(img) {
+  const n = img.w * img.h, y = new Float32Array(n), d = img.d;
+  for (let i = 0, j = 0; i < n; i++, j += 3) y[i] = d[j] * 0.2126 + d[j + 1] * 0.7152 + d[j + 2] * 0.0722;
+  return y;
+}
+
+// ---------- filters (OpenCV-compatible borders: reflect-101) ----------
+
+function refl(i, n) {
+  if (n === 1) return 0;
+  while (i < 0 || i >= n) i = i < 0 ? -i : 2 * n - 2 - i;
+  return i;
+}
+
+function gaussKernel(sigma) {
+  const r = Math.max(1, (Math.round(sigma * 8 + 1) | 1) >> 1);
+  const k = new Float32Array(2 * r + 1);
+  let s = 0;
+  for (let i = -r; i <= r; i++) { k[i + r] = Math.exp(-(i * i) / (2 * sigma * sigma)); s += k[i + r]; }
+  for (let i = 0; i < k.length; i++) k[i] /= s;
+  return k;
+}
+
+// Blur a single plane (Float32Array w*h). Returns a new array.
+function blurPlane(src, w, h, sigma, stride = 1, off = 0) {
+  const k = gaussKernel(sigma), r = k.length >> 1;
+  const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+  const row = new Float32Array(w + 2 * r);
+  for (let y = 0; y < h; y++) {
+    for (let x = -r; x < w + r; x++) row[x + r] = src[(y * w + refl(x, w)) * stride + off];
+    for (let x = 0; x < w; x++) {
+      let s = 0;
+      for (let i = 0; i <= 2 * r; i++) s += k[i] * row[x + i];
+      tmp[y * w + x] = s;
+    }
+  }
+  const col = new Float32Array(h + 2 * r);
+  for (let x = 0; x < w; x++) {
+    for (let y = -r; y < h + r; y++) col[y + r] = tmp[refl(y, h) * w + x];
+    for (let y = 0; y < h; y++) {
+      let s = 0;
+      for (let i = 0; i <= 2 * r; i++) s += k[i] * col[y + i];
+      out[y * w + x] = s;
+    }
+  }
+  return out;
+}
+
+function blurRGB(img, sigma) {
+  const { w, h } = img, d = new Float32Array(w * h * 3);
+  for (let c = 0; c < 3; c++) {
+    const p = blurPlane(img.d, w, h, sigma, 3, c);
+    for (let i = 0; i < w * h; i++) d[i * 3 + c] = p[i];
+  }
+  return { w, h, d };
+}
+
+// |Sobel| gradient magnitude (3×3, like cv2.Sobel ksize 3).
+function sobelMag(g, w, h) {
+  const out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const ym = refl(y - 1, h) * w, y0 = y * w, yp = refl(y + 1, h) * w;
+    for (let x = 0; x < w; x++) {
+      const xm = refl(x - 1, w), xp = refl(x + 1, w);
+      const gx = (g[ym + xp] - g[ym + xm]) + 2 * (g[y0 + xp] - g[y0 + xm]) + (g[yp + xp] - g[yp + xm]);
+      const gy = (g[yp + xm] - g[ym + xm]) + 2 * (g[yp + x] - g[ym + x]) + (g[yp + xp] - g[ym + xp]);
+      out[y0 + x] = Math.hypot(gx, gy);
+    }
+  }
+  return out;
+}
+
+// Binary erosion with a k×k square (pixels outside the image count as set, like cv2).
+function erode(mask, w, h, k) {
+  const r = k >> 1, tmp = new Uint8Array(w * h), out = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let v = 1;
+    for (let i = -r; i <= r && v; i++) { const xx = x + i; if (xx >= 0 && xx < w && !mask[y * w + xx]) v = 0; }
+    tmp[y * w + x] = v;
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let v = 1;
+    for (let i = -r; i <= r && v; i++) { const yy = y + i; if (yy >= 0 && yy < h && !tmp[yy * w + x]) v = 0; }
+    out[y * w + x] = v;
+  }
+  return out;
+}
+
+// ---------- color ----------
+
+const M_RGB2XYZ = [0.4124564, 0.3575761, 0.1804375, 0.2126729, 0.7151522, 0.072175, 0.0193339, 0.119192, 0.9503041];
+const WHITE = [0.95047, 1.0, 1.08883];
+const lin = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((Math.max(c, 0) + 0.055) / 1.055, 2.4));
+const fLab = (t) => (t > 0.008856451679035631 ? Math.cbrt(t) : t / 0.12841854934601665 + 4 / 29);
+
+function toLab(img) {
+  const n = img.w * img.h, out = new Float32Array(n * 3), d = img.d, M = M_RGB2XYZ;
+  for (let i = 0; i < n * 3; i += 3) {
+    const r = lin(d[i]), g = lin(d[i + 1]), b = lin(d[i + 2]);
+    const fx = fLab((M[0] * r + M[1] * g + M[2] * b) / WHITE[0]);
+    const fy = fLab((M[3] * r + M[4] * g + M[5] * b) / WHITE[1]);
+    const fz = fLab((M[6] * r + M[7] * g + M[8] * b) / WHITE[2]);
+    out[i] = 116 * fy - 16; out[i + 1] = 500 * (fx - fy); out[i + 2] = 200 * (fy - fz);
+  }
+  return out;
+}
+
+const RAD = Math.PI / 180, P25_7 = Math.pow(25, 7);
+function deltaE2000(L1, a1, b1, L2, a2, b2) {
+  const C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2);
+  const Cb7 = Math.pow((C1 + C2) / 2, 7);
+  const G = 0.5 * (1 - Math.sqrt(Cb7 / (Cb7 + P25_7)));
+  const a1p = (1 + G) * a1, a2p = (1 + G) * a2;
+  const C1p = Math.hypot(a1p, b1), C2p = Math.hypot(a2p, b2);
+  let h1p = Math.atan2(b1, a1p) / RAD; if (h1p < 0) h1p += 360;
+  let h2p = Math.atan2(b2, a2p) / RAD; if (h2p < 0) h2p += 360;
+  const dLp = L2 - L1, dCp = C2p - C1p;
+  let dh = h2p - h1p;
+  if (dh > 180) dh -= 360; else if (dh < -180) dh += 360;
+  if (C1p * C2p === 0) dh = 0;
+  const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin((dh / 2) * RAD);
+  const Lbp = (L1 + L2) / 2, Cbp = (C1p + C2p) / 2, hs = h1p + h2p;
+  const hbp = C1p * C2p === 0 ? hs : Math.abs(h1p - h2p) <= 180 ? hs / 2 : hs < 360 ? (hs + 360) / 2 : (hs - 360) / 2;
+  const T = 1 - 0.17 * Math.cos((hbp - 30) * RAD) + 0.24 * Math.cos(2 * hbp * RAD)
+    + 0.32 * Math.cos((3 * hbp + 6) * RAD) - 0.2 * Math.cos((4 * hbp - 63) * RAD);
+  const dth = 30 * Math.exp(-(((hbp - 275) / 25) ** 2));
+  const Cbp7 = Math.pow(Cbp, 7), Rc = 2 * Math.sqrt(Cbp7 / (Cbp7 + P25_7));
+  const Sl = 1 + (0.015 * (Lbp - 50) ** 2) / Math.sqrt(20 + (Lbp - 50) ** 2);
+  const Sc = 1 + 0.045 * Cbp, Sh = 1 + 0.015 * Cbp * T, Rt = -Math.sin(2 * dth * RAD) * Rc;
+  const l = dLp / Sl, c = dCp / Sc, hh = dHp / Sh;
+  return Math.sqrt(Math.max(l * l + c * c + hh * hh + Rt * c * hh, 0));
+}
+
+// ---------- LUTs ----------
+
+function identityLut(n = LOOK.n) {
+  const L = new Float32Array(n * n * n * 3);
+  for (let r = 0; r < n; r++) for (let g = 0; g < n; g++) for (let b = 0; b < n; b++) {
+    const j = ((r * n + g) * n + b) * 3;
+    L[j] = r / (n - 1); L[j + 1] = g / (n - 1); L[j + 2] = b / (n - 1);
+  }
+  return L;
+}
+
+const lutSize = (lut) => Math.round(Math.cbrt(lut.length / 3));
+
+// Strength blend with the identity LUT (exact: trilinear lookup is linear in the nodes).
+function blendLut(lut, strength) {
+  const s = Math.max(+strength || 0, 0);
+  if (s === 1) return lut;
+  const id = identityLut(lutSize(lut)), out = new Float32Array(lut.length);
+  for (let i = 0; i < lut.length; i++) {
+    const v = id[i] * (1 - s) + lut[i] * s;
+    out[i] = s > 1 ? clamp01(v) : v;
+  }
+  return out;
+}
+
+// Trilinear lookup of one color; writes into o[0..2].
+function lookup(lut, n, r, g, b, o) {
+  const x = clamp01(r) * (n - 1), y = clamp01(g) * (n - 1), z = clamp01(b) * (n - 1);
+  const i = Math.min(x | 0, n - 2), j = Math.min(y | 0, n - 2), k = Math.min(z | 0, n - 2);
+  const fx = x - i, fy = y - j, fz = z - k;
+  const s1 = n * 3, s0 = n * n * 3, base = i * s0 + j * s1 + k * 3;
+  for (let c = 0; c < 3; c++) {
+    const p = base + c;
+    const c00 = lut[p] + (lut[p + 3] - lut[p]) * fz;
+    const c01 = lut[p + s1] + (lut[p + s1 + 3] - lut[p + s1]) * fz;
+    const c10 = lut[p + s0] + (lut[p + s0 + 3] - lut[p + s0]) * fz;
+    const c11 = lut[p + s0 + s1] + (lut[p + s0 + s1 + 3] - lut[p + s0 + s1]) * fz;
+    const c0 = c00 + (c01 - c00) * fy, c1 = c10 + (c11 - c10) * fy;
+    o[c] = c0 + (c1 - c0) * fx;
+  }
+}
+
+function applyLut(img, lut) {
+  const n = lutSize(lut), d = img.d, out = new Float32Array(d.length), o = [0, 0, 0];
+  for (let i = 0; i < d.length; i += 3) {
+    lookup(lut, n, d[i], d[i + 1], d[i + 2], o);
+    out[i] = o[0]; out[i + 1] = o[1]; out[i + 2] = o[2];
+  }
+  return { w: img.w, h: img.h, d: out };
+}
+
+function writeCube(lut, title = "Dump Studio look") {
+  const n = lutSize(lut), lines = [`TITLE "${title.replace(/"/g, "'")}"`, `LUT_3D_SIZE ${n}`, "DOMAIN_MIN 0.0 0.0 0.0", "DOMAIN_MAX 1.0 1.0 1.0"];
+  for (let b = 0; b < n; b++) for (let g = 0; g < n; g++) for (let r = 0; r < n; r++) {
+    const j = ((r * n + g) * n + b) * 3;
+    lines.push(`${clamp01(lut[j]).toFixed(6)} ${clamp01(lut[j + 1]).toFixed(6)} ${clamp01(lut[j + 2]).toFixed(6)}`);
+  }
+  return lines.join("\n") + "\n";
+}
+
+function readCube(text) {
+  let n = null, title = null;
+  const rows = [];
+  for (let line of text.split(/\r?\n/)) {
+    line = line.trim();
+    if (!line || line[0] === "#") continue;
+    const up = line.toUpperCase();
+    if (up.startsWith("TITLE")) title = line.slice(5).trim().replace(/^"|"$/g, "");
+    else if (up.startsWith("LUT_3D_SIZE")) n = parseInt(line.split(/\s+/)[1], 10);
+    else if (/^[-.\d]/.test(line)) rows.push(line.split(/\s+/).slice(0, 3).map(Number));
+  }
+  if (!n || n < 2 || n > 129 || rows.length !== n * n * n) throw new Error("That file isn't a 3D .cube LUT.");
+  const lut = new Float32Array(n * n * n * 3);
+  let i = 0;
+  for (let b = 0; b < n; b++) for (let g = 0; g < n; g++) for (let r = 0; r < n; r++, i++) {
+    const j = ((r * n + g) * n + b) * 3;
+    lut[j] = rows[i][0]; lut[j + 1] = rows[i][1]; lut[j + 2] = rows[i][2];
+  }
+  return { lut, title };
+}
+
+// ---------- LUT fitting (port of lut_fit.py, matrix-free smoothness) ----------
+
+// Second-difference operators over the grid: calls fn(indices, coeffs) once per row.
+function forEachSmoothRow(n, fn) {
+  const st = [n * n, n, 1];
+  for (let a = 0; a < 3; a++) { // pure second differences along axis a
+    const e = st[a];
+    for (let p = 0; p < n * n * n; p++) {
+      const ca = Math.floor(p / e) % n;
+      if (ca <= n - 3) fn(p, e, 0, 0);
+    }
+  }
+  for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) { // mixed first differences
+    const ea = st[a], eb = st[b];
+    for (let p = 0; p < n * n * n; p++) {
+      if (Math.floor(p / ea) % n <= n - 2 && Math.floor(p / eb) % n <= n - 2) fn(p, ea, eb, 1);
+    }
+  }
+}
+
+function makeSmoothness(n) {
+  // Precompute row lists (p, e1, e2, kind) as typed arrays for fast matvecs.
+  const P = [], E1 = [], E2 = [], K = [];
+  forEachSmoothRow(n, (p, e1, e2, k) => { P.push(p); E1.push(e1); E2.push(e2); K.push(k); });
+  const rows = { p: Int32Array.from(P), e1: Int32Array.from(E1), e2: Int32Array.from(E2), k: Uint8Array.from(K) };
+  const diag = new Float64Array(n * n * n);
+  for (let i = 0; i < rows.p.length; i++) {
+    const p = rows.p[i], e1 = rows.e1[i], e2 = rows.e2[i];
+    if (rows.k[i] === 0) { diag[p] += 1; diag[p + e1] += 4; diag[p + 2 * e1] += 1; }
+    else { diag[p] += 1; diag[p + e1] += 1; diag[p + e2] += 1; diag[p + e1 + e2] += 1; }
+  }
+  return { rows, diag };
+}
+
+// out += S^T S x
+function smoothMatvec(rows, x, out, scale) {
+  const { p: P, e1: E1, e2: E2, k: K } = rows;
+  for (let i = 0; i < P.length; i++) {
+    const p = P[i], e1 = E1[i];
+    if (K[i] === 0) {
+      const v = scale * (x[p] - 2 * x[p + e1] + x[p + 2 * e1]);
+      out[p] += v; out[p + e1] -= 2 * v; out[p + 2 * e1] += v;
+    } else {
+      const e2 = E2[i];
+      const v = scale * (x[p] - x[p + e1] - x[p + e2] + x[p + e1 + e2]);
+      out[p] += v; out[p + e1] -= v; out[p + e2] -= v; out[p + e1 + e2] += v;
+    }
+  }
+}
+
+// Least-squares 4×3 affine W with dst ≈ [src, 1] W (unweighted, like np.linalg.lstsq).
+function affineFit(src, dst, m) {
+  const A = Array.from({ length: 4 }, () => new Float64Array(4)), B = Array.from({ length: 4 }, () => new Float64Array(3));
+  const x = [0, 0, 0, 1];
+  for (let s = 0; s < m; s++) {
+    x[0] = src[s * 3]; x[1] = src[s * 3 + 1]; x[2] = src[s * 3 + 2];
+    for (let i = 0; i < 4; i++) {
+      for (let j = 0; j < 4; j++) A[i][j] += x[i] * x[j];
+      for (let c = 0; c < 3; c++) B[i][c] += x[i] * dst[s * 3 + c];
+    }
+  }
+  for (let i = 0; i < 4; i++) A[i][i] += 1e-9;
+  // Gauss-Jordan
+  for (let i = 0; i < 4; i++) {
+    let piv = i;
+    for (let r = i + 1; r < 4; r++) if (Math.abs(A[r][i]) > Math.abs(A[piv][i])) piv = r;
+    [A[i], A[piv]] = [A[piv], A[i]]; [B[i], B[piv]] = [B[piv], B[i]];
+    const d = A[i][i];
+    for (let j = 0; j < 4; j++) A[i][j] /= d;
+    for (let c = 0; c < 3; c++) B[i][c] /= d;
+    for (let r = 0; r < 4; r++) if (r !== i) {
+      const f = A[r][i];
+      for (let j = 0; j < 4; j++) A[r][j] -= f * A[i][j];
+      for (let c = 0; c < 3; c++) B[r][c] -= f * B[i][c];
+    }
+  }
+  return B; // 4×3
+}
+
+let _smoothCache = null;
+
+/** src, dst: Float32Array m*3 in [0,1]; weights: Float32Array m (or null). */
+function fitLut(src, dst, weights, opts = {}) {
+  const n = opts.n || LOOK.n, sm = opts.smoothness ?? LOOK.smoothness, pr = opts.prior ?? LOOK.prior;
+  const m = src.length / 3, N = n * n * n;
+  const w = new Float64Array(m);
+  let ws = 0;
+  for (let i = 0; i < m; i++) { w[i] = weights ? weights[i] : 1; ws += w[i]; }
+  for (let i = 0; i < m; i++) w[i] *= m / Math.max(ws, 1e-9);
+  const wd = N / m;
+
+  // A^T W A as a 27-point stencil, and A^T W dst.
+  const K = new Float64Array(N * 27), rhs = [new Float64Array(N), new Float64Array(N), new Float64Array(N)];
+  const idx = new Int32Array(8), wt = new Float64Array(8), cornerOff = new Int32Array(8);
+  for (let q = 0; q < 8; q++) cornerOff[q] = (q >> 2) * 9 + ((q >> 1) & 1) * 3 + (q & 1);
+  for (let s = 0; s < m; s++) {
+    const xr = clamp01(src[s * 3]) * (n - 1), xg = clamp01(src[s * 3 + 1]) * (n - 1), xb = clamp01(src[s * 3 + 2]) * (n - 1);
+    const i = Math.min(xr | 0, n - 2), j = Math.min(xg | 0, n - 2), k = Math.min(xb | 0, n - 2);
+    const fr = xr - i, fg = xg - j, fb = xb - k, base = (i * n + j) * n + k;
+    for (let q = 0; q < 8; q++) {
+      const dr = q >> 2, dg = (q >> 1) & 1, db = q & 1;
+      idx[q] = base + (dr * n + dg) * n + db;
+      wt[q] = (dr ? fr : 1 - fr) * (dg ? fg : 1 - fg) * (db ? fb : 1 - fb);
+    }
+    const sw = wd * w[s];
+    for (let p = 0; p < 8; p++) {
+      const wp = sw * wt[p];
+      if (wp === 0) continue;
+      const rowK = idx[p] * 27, op = cornerOff[p];
+      for (let q = 0; q < 8; q++) K[rowK + 13 + cornerOff[q] - op] += wp * wt[q];
+      rhs[0][idx[p]] += wp * dst[s * 3]; rhs[1][idx[p]] += wp * dst[s * 3 + 1]; rhs[2][idx[p]] += wp * dst[s * 3 + 2];
+    }
+  }
+  const stOff = new Int32Array(27);
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++)
+    stOff[(a + 1) * 9 + (b + 1) * 3 + (c + 1)] = (a * n + b) * n + c;
+
+  if (!_smoothCache || _smoothCache.n !== n) _smoothCache = { n, ...makeSmoothness(n) };
+  const { rows, diag: sdiag } = _smoothCache;
+  const inv = new Float64Array(N);
+  for (let p = 0; p < N; p++) inv[p] = 1 / Math.max(K[p * 27 + 13] + sm * sdiag[p] + pr, 1e-12);
+
+  const matvec = (x, out) => {
+    for (let p = 0; p < N; p++) {
+      let s = pr * x[p];
+      const r = p * 27;
+      for (let t = 0; t < 27; t++) { const kv = K[r + t]; if (kv !== 0) s += kv * x[p + stOff[t]]; }
+      out[p] = s;
+    }
+    smoothMatvec(rows, x, out, sm);
+  };
+
+  const W = affineFit(src, dst, m);
+  const lut = new Float32Array(N * 3);
+  const x = new Float64Array(N), r = new Float64Array(N), z = new Float64Array(N), pv = new Float64Array(N), Ap = new Float64Array(N);
+  for (let c = 0; c < 3; c++) {
+    const b = rhs[c];
+    for (let rr = 0; rr < n; rr++) for (let g = 0; g < n; g++) for (let bb = 0; bb < n; bb++) {
+      const p = (rr * n + g) * n + bb;
+      let v = (rr / (n - 1)) * W[0][c] + (g / (n - 1)) * W[1][c] + (bb / (n - 1)) * W[2][c] + W[3][c];
+      v = Math.min(Math.max(v, -0.25), 1.25);
+      x[p] = v; b[p] += pr * v;
+    }
+    let bn = 0;
+    for (let p = 0; p < N; p++) bn += b[p] * b[p];
+    const tol = 1e-7 * Math.sqrt(bn);
+    matvec(x, Ap);
+    let rz = 0;
+    for (let p = 0; p < N; p++) { r[p] = b[p] - Ap[p]; z[p] = r[p] * inv[p]; pv[p] = z[p]; rz += r[p] * z[p]; }
+    for (let it = 0; it < 2000; it++) {
+      let rn = 0;
+      for (let p = 0; p < N; p++) rn += r[p] * r[p];
+      if (Math.sqrt(rn) <= tol) break;
+      matvec(pv, Ap);
+      let pAp = 0;
+      for (let p = 0; p < N; p++) pAp += pv[p] * Ap[p];
+      const alpha = rz / pAp;
+      let rz2 = 0;
+      for (let p = 0; p < N; p++) { x[p] += alpha * pv[p]; r[p] -= alpha * Ap[p]; z[p] = r[p] * inv[p]; rz2 += r[p] * z[p]; }
+      const beta = rz2 / rz;
+      rz = rz2;
+      for (let p = 0; p < N; p++) pv[p] = z[p] + beta * pv[p];
+    }
+    for (let p = 0; p < N; p++) lut[p * 3 + c] = clamp01(x[p]);
+  }
+  return lut;
+}
+
+// ---------- vignette and grain ----------
+
+function radiusMap(w, h, x0 = 0, y0 = 0, cw = w, ch = h) {
+  const out = new Float32Array(cw * ch), cy = (h - 1) / 2, cx = (w - 1) / 2, hd = Math.hypot(cy, cx);
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) out[y * cw + x] = Math.hypot(y + y0 - cy, x + x0 - cx) / hd;
+  return out;
+}
+
+function vignetteFactorAt(r, v) {
+  const t = clamp01((r - v.radius) / Math.max(1 - v.radius, 1e-3));
+  return 1 - v.strength * t * t;
+}
+
+function estimateVignette(edit, model, mask) {
+  const ye = luminance(edit), ym = luminance(model), rmap = radiusMap(edit.w, edit.h);
+  const nb = 25, bins = Array.from({ length: nb }, () => []);
+  let count = 0;
+  for (let i = 0; i < ye.length; i++) {
+    if (!mask[i] || !(ym[i] > 0.06 && ym[i] < 0.97 && ye[i] < 0.99)) continue;
+    const b = Math.min(Math.max(Math.floor(rmap[i] * nb), 0), nb - 1);
+    bins[b].push(ye[i] / ym[i]); count++;
+  }
+  if (count < 1000) return { strength: 0, radius: 0.5 };
+  const c = [], y = [], wts = [];
+  for (let b = 0; b < nb; b++) if (bins[b].length > 50) {
+    c.push((b + 0.5) / nb); y.push(1 - median(bins[b])); wts.push(Math.sqrt(bins[b].length));
+  }
+  if (c.length < 6) return { strength: 0, radius: 0.5 };
+  let sw = 0, sy = 0;
+  for (let i = 0; i < c.length; i++) if (c[i] < 0.25) { sw += wts[i]; sy += wts[i] * y[i]; }
+  if (sw > 0) for (let i = 0; i < y.length; i++) y[i] -= sy / sw;
+  let best = [Infinity, { strength: 0, radius: 0.5 }];
+  for (let ri = 0; ri <= 18; ri++) {
+    const radius = ri * 0.05;
+    const t = c.map((cc) => clamp01((cc - radius) / (1 - radius)) ** 2);
+    let den = 0, num = 0;
+    for (let i = 0; i < c.length; i++) { den += wts[i] * t[i] * t[i]; num += wts[i] * t[i] * y[i]; }
+    if (den < 1e-6) continue;
+    const s = num / den;
+    let err = 0;
+    for (let i = 0; i < c.length; i++) err += wts[i] * (y[i] - s * t[i]) ** 2;
+    if (err < best[0]) best = [err, { strength: Math.round(s * 1000) / 1000, radius: Math.round(radius * 100) / 100 }];
+  }
+  const v = best[1];
+  if (Math.abs(v.strength) < 0.02) return { strength: 0, radius: v.radius };
+  v.strength = Math.min(Math.max(v.strength, -0.6), 0.9);
+  return v;
+}
+
+const midtone = (y) => 0.5 + 2 * y * (1 - y);
+
+/** edit, model: aligned full-res crops; fullWidth: width of the full edit. */
+function estimateGrainCrop(edit, model, fullWidth) {
+  const { w, h } = edit, n = w * h;
+  const ye = luminance(edit), ym = luminance(model), res = new Float32Array(n);
+  for (let i = 0; i < n; i++) res[i] = ye[i] - ym[i];
+  const lo = blurPlane(res, w, h, 4.0), hp = new Float32Array(n);
+  for (let i = 0; i < n; i++) hp[i] = res[i] - lo[i];
+  const grad = sobelMag(blurPlane(ym, w, h, 1.5), w, h);
+  const q40 = quantile(grad, 0.4);
+  let flat = new Uint8Array(n);
+  for (let i = 0; i < n; i++) flat[i] = grad[i] < q40 && ym[i] > 0.12 && ym[i] < 0.9 ? 1 : 0;
+  flat = erode(flat, w, h, 5);
+  const vals = [];
+  let mw = 0;
+  for (let i = 0; i < n; i++) if (flat[i]) { vals.push(hp[i]); mw += midtone(ym[i]); }
+  if (vals.length < 2000) return { strength: 0, size: 1 };
+  const med = median(vals);
+  const std = 1.4826 * median(vals.map((v) => Math.abs(v - med)));
+  let strength = std / (mw / vals.length);
+
+  // Autocorrelation along the axes (radius 1..11) of the masked high-pass.
+  const z = new Float32Array(n);
+  let z0 = 0;
+  for (let i = 0; i < n; i++) if (flat[i]) { z[i] = hp[i]; z0 += hp[i] * hp[i]; }
+  const prof = [1];
+  for (let rr = 1; rr < 12; rr++) {
+    let sx = 0, sy = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x + rr < w; x++) sx += z[y * w + x] * z[y * w + x + rr];
+    for (let y = 0; y + rr < h; y++) for (let x = 0; x < w; x++) sy += z[y * w + x] * z[(y + rr) * w + x];
+    prof.push((sx + sy) / (2 * Math.max(z0, 1e-12)));
+  }
+  let k = prof.findIndex((p) => p < 0.5), rHalf;
+  if (k < 0) rHalf = 11;
+  else rHalf = k - 1 + (prof[k - 1] - 0.5) / Math.max(prof[k - 1] - prof[k], 1e-6);
+  const sigmaPx = Math.max(rHalf / 1.665, 0);
+  const size = (sigmaPx * REF_WIDTH) / fullWidth;
+  if (sigmaPx > 0.3) {
+    const keep = 1 - Math.sqrt(sigmaPx ** 2 / (sigmaPx ** 2 + 16));
+    strength /= Math.max(Math.sqrt(keep), 0.5);
+  }
+  const sz = Math.round(Math.min(Math.max(size, 0.3), 6) * 100) / 100;
+  if (strength < 0.004) return { strength: 0, size: sz };
+  return { strength: Math.round(Math.min(strength, 0.2) * 1e4) / 1e4, size: sz };
+}
+
+function grainField(w, h, g, seed = 0) {
+  const gr = gaussRng(seed + 1), n = w * h;
+  let noise = new Float32Array(n);
+  for (let i = 0; i < n; i++) noise[i] = gr();
+  const sigma = (g.size * w) / REF_WIDTH;
+  if (sigma > 0.3) {
+    noise = blurPlane(noise, w, h, sigma);
+    let s = 0, s2 = 0;
+    for (let i = 0; i < n; i++) { s += noise[i]; s2 += noise[i] * noise[i]; }
+    const sd = Math.sqrt(Math.max(s2 / n - (s / n) ** 2, 1e-12));
+    for (let i = 0; i < n; i++) noise[i] /= sd;
+  }
+  return noise;
+}
+
+// ---------- render ----------
+
+const clampStrength = (s) => Math.min(Math.max(+s || 0, 0), LOOK.maxStrength);
+
+/**
+ * Apply a look in place to 8-bit RGBA pixels (canvas ImageData.data): LUT → vignette →
+ * grain, all scaled by strength. Grain is skipped when strength is 0.
+ */
+function renderRGBA(px, w, h, look, strength = 1, seed = 0) {
+  const s = clampStrength(strength);
+  if (s === 0) return px;
+  const lut = blendLut(look.lut, s), n = lutSize(lut), o = [0, 0, 0];
+  const v = look.vignette && Math.abs(look.vignette.strength * s) >= 1e-4 ? { strength: look.vignette.strength * s, radius: look.vignette.radius } : null;
+  const g = look.grain && look.grain.strength * s >= 1e-4 ? { strength: look.grain.strength * s, size: look.grain.size } : null;
+  const noise = g ? grainField(w, h, g, seed) : null;
+  const cy = (h - 1) / 2, cx = (w - 1) / 2, hd = Math.hypot(cy, cx);
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+    const q = i * 4;
+    lookup(lut, n, px[q] / 255, px[q + 1] / 255, px[q + 2] / 255, o);
+    if (v) { const f = vignetteFactorAt(Math.hypot(y - cy, x - cx) / hd, v); o[0] *= f; o[1] *= f; o[2] *= f; }
+    if (g) {
+      const yv = o[0] * 0.2126 + o[1] * 0.7152 + o[2] * 0.0722, d = noise[i] * g.strength * midtone(yv);
+      o[0] += d; o[1] += d; o[2] += d;
+    }
+    px[q] = clamp01(o[0]) * 255 + 0.5; px[q + 1] = clamp01(o[1]) * 255 + 0.5; px[q + 2] = clamp01(o[2]) * 255 + 0.5;
+  }
+  return px;
+}
+
+// Float version used while fitting/scoring (LUT + vignette, no grain).
+function renderFloat(img, lut, vig) {
+  const out = applyLut(img, lut);
+  if (vig && Math.abs(vig.strength) >= 1e-4) {
+    const r = radiusMap(img.w, img.h);
+    for (let i = 0; i < r.length; i++) {
+      const f = vignetteFactorAt(r[i], vig);
+      out.d[i * 3] = clamp01(out.d[i * 3] * f); out.d[i * 3 + 1] = clamp01(out.d[i * 3 + 1] * f); out.d[i * 3 + 2] = clamp01(out.d[i * 3 + 2] * f);
+    }
+  }
+  return out;
+}
+
+// ---------- Look Lab: fit a look from aligned pairs ----------
+
+/**
+ * pairs: [{orig, edit, mask?, full?: {orig, edit, fullWidth}}], orig/edit aligned images at
+ * the work size (same w, h). full (optional): center crops at full resolution for grain.
+ * onStep(text, frac) reports progress.
+ */
+function fitPairs(pairs, { seed = 0, onStep = () => {} } = {}) {
+  const R = rng(seed + 7);
+  const perPair = Math.max(20000, Math.floor(LOOK.fitSamples / Math.max(pairs.length, 1)));
+  const data = [];
+  pairs.forEach((p, pi) => {
+    onStep(`Reading pair ${pi + 1} of ${pairs.length}`, 0.05 + 0.15 * (pi / pairs.length));
+    const { w, h } = p.edit, N = w * h;
+    const mask = p.mask || new Uint8Array(N).fill(1);
+    const valid = mask;
+    const hold = new Uint8Array(N);
+    for (let i = 0; i < N; i++) hold[i] = R() < 0.15 ? 1 : 0;
+    const o = blurRGB(p.orig, 1.2), e = blurRGB(p.edit, 1.2);
+    const grad = sobelMag(luminance(o), w, h);
+    let ok = [];
+    for (let i = 0; i < N; i++) if (valid[i] && !hold[i]) ok.push(i);
+    if (ok.length > perPair) { // partial Fisher-Yates
+      const arr = Int32Array.from(ok);
+      for (let i = 0; i < perPair; i++) { const j = i + Math.floor(R() * (arr.length - i)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+      ok = arr.subarray(0, perPair);
+    }
+    const m = ok.length, src = new Float32Array(m * 3), dst = new Float32Array(m * 3), wt = new Float32Array(m), idx = Int32Array.from(ok);
+    for (let s = 0; s < m; s++) {
+      const i = idx[s];
+      for (let c = 0; c < 3; c++) { src[s * 3 + c] = o.d[i * 3 + c]; dst[s * 3 + c] = e.d[i * 3 + c]; }
+      wt[s] = 1 / (1 + 20 * grad[i]);
+    }
+    data.push({ src, dst, wt, idx, hold, valid });
+  });
+
+  const concat = (arrs) => { const out = new Float32Array(arrs.reduce((a, b) => a + b.length, 0)); let o = 0; for (const a of arrs) { out.set(a, o); o += a.length; } return out; };
+  const S = concat(data.map((d) => d.src)), Wt = concat(data.map((d) => d.wt));
+  let step = 0;
+  const fit = (targets) => { onStep("Learning colors", 0.25 + 0.12 * step++); return fitLut(S, concat(targets), Wt); };
+
+  let vig = { strength: 0, radius: 0.5 };
+  let lut = fit(data.map((d) => d.dst));
+  for (let round = 0; round < 3; round++) {
+    onStep("Checking the corners", 0.3 + 0.12 * step);
+    let ts = 0, tr = 0, tw = 0;
+    pairs.forEach((p, i) => {
+      const v = estimateVignette(p.edit, applyLut(p.orig, lut), data[i].valid);
+      let wgt = 0;
+      for (const x of data[i].valid) wgt += x;
+      ts += v.strength * wgt; tr += v.radius * wgt; tw += wgt;
+    });
+    const nv = { strength: Math.round((ts / tw) * 1000) / 1000, radius: Math.round((tr / tw) * 100) / 100 };
+    if (Math.abs(nv.strength) < 1e-6 && Math.abs(vig.strength) < 1e-6) break;
+    const converged = Math.abs(nv.strength - vig.strength) < 0.01;
+    vig = nv;
+    const targets = pairs.map((p, i) => {
+      const r = radiusMap(p.edit.w, p.edit.h), d = data[i], t = new Float32Array(d.dst.length);
+      for (let s = 0; s < d.idx.length; s++) {
+        const f = Math.max(vignetteFactorAt(r[d.idx[s]], vig), 0.2);
+        for (let c = 0; c < 3; c++) t[s * 3 + c] = clamp01(d.dst[s * 3 + c] / f);
+      }
+      return t;
+    });
+    lut = fit(targets);
+    if (converged) break;
+  }
+
+  onStep("Measuring grain", 0.85);
+  let grain = { strength: 0, size: 1 };
+  const area = (p) => (p.full ? p.full.fullWidth * p.full.fullHeight : -1);
+  const big = pairs.reduce((bi, p, i) => (area(p) > area(pairs[bi]) ? i : bi), 0);
+  const fp = pairs[big].full;
+  if (fp) {
+    const model = applyLut(fp.orig, lut);
+    const r = radiusMap(fp.fullWidth, fp.fullHeight, fp.x0, fp.y0, fp.edit.w, fp.edit.h);
+    for (let i = 0; i < r.length; i++) { const f = vignetteFactorAt(r[i], vig); for (let c = 0; c < 3; c++) model.d[i * 3 + c] *= f; }
+    grain = estimateGrainCrop(fp.edit, model, fp.fullWidth);
+  }
+
+  onStep("Scoring", 0.93);
+  const scores = pairs.map((p, i) => {
+    const model = renderFloat(p.orig, lut, vig);
+    const lm = toLab(blurRGB(model, 2.5)), le = toLab(blurRGB(p.edit, 2.5));
+    const d = data[i], N = p.edit.w * p.edit.h, des = [];
+    for (let k = 0; k < N; k++) if (d.valid[k] && d.hold[k]) des.push(deltaE2000(lm[k * 3], lm[k * 3 + 1], lm[k * 3 + 2], le[k * 3], le[k * 3 + 1], le[k * 3 + 2]));
+    const mean = des.reduce((a, b) => a + b, 0) / Math.max(des.length, 1);
+    return { deltaE: Math.round(mean * 100) / 100, p95: Math.round(quantile(des, 0.95) * 100) / 100 };
+  });
+  const deltaE = scores.reduce((a, s) => a + s.deltaE, 0) / scores.length;
+  return { lut, vignette: vig, grain, scores, deltaE: Math.round(deltaE * 100) / 100 };
+}
+
+const DumpCore = {
+  LOOK, rng, luminance, blurPlane, blurRGB, sobelMag, erode, toLab, deltaE2000, identityLut, lutSize, blendLut,
+  lookup, applyLut, writeCube, readCube, fitLut, radiusMap, estimateVignette, estimateGrainCrop, grainField,
+  renderRGBA, renderFloat, fitPairs, clampStrength,
+};
+if (typeof module !== "undefined") module.exports = DumpCore;
+else self.DumpCore = DumpCore;
+
+{
+// ---------- helpers ----------
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const MAX_STRENGTH = 150; // percent
+const WORK_SIDE = 1600;
+const PREVIEW_MAX = 1800;
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+// ---------- workers ----------
+const workerURL = URL.createObjectURL(new Blob([document.getElementById("worker-src").textContent], { type: "text/javascript" }));
+function makeWorker() {
+  const w = new Worker(workerURL), pending = new Map();
+  let seq = 0;
+  w.onmessage = (ev) => {
+    const m = ev.data, p = pending.get(m.id);
+    if (!p) return;
+    if (m.type === "progress") return p.onProgress && p.onProgress(m.text, m.frac);
+    pending.delete(m.id);
+    m.type === "error" ? p.reject(new Error(m.message)) : p.resolve(m);
+  };
+  w.onerror = (e) => { for (const p of pending.values()) p.reject(new Error(e.message || "The worker stopped")); pending.clear(); };
+  return (msg, transfer = [], onProgress) => new Promise((resolve, reject) => {
+    const id = ++seq;
+    pending.set(id, { resolve, reject, onProgress });
+    w.postMessage({ ...msg, id }, transfer);
+  });
+}
+const renderW = makeWorker();
+const fitW = makeWorker();
+
+const lookPayload = (look) => ({ lut: look.lut, vignette: look.vignette, grain: look.grain });
+
+async function renderImageData(imgData, look, strength) {
+  const buf = imgData.data.buffer.slice(0);
+  const r = await renderW({ type: "render", buf, w: imgData.width, h: imgData.height, look: lookPayload(look), strength }, [buf]);
+  return new ImageData(new Uint8ClampedArray(r.buf), imgData.width, imgData.height);
+}
+
+// ---------- image loading ----------
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => resolve({ im, url, w: im.naturalWidth, h: im.naturalHeight });
+    im.onerror = () => { URL.revokeObjectURL(url); reject(new Error(`Couldn't open ${file.name}. Try a JPEG or PNG.`)); };
+    im.src = url;
+  });
+}
+
+function canvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+function ctx2d(c) { return c.getContext("2d", { willReadFrequently: true, colorSpace: "srgb" }) || c.getContext("2d"); }
+
+function drawData(im, w, h, sx = 0, sy = 0, sw, sh) {
+  const c = canvas(w, h), g = ctx2d(c);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  if (sw != null) g.drawImage(im, sx, sy, sw, sh); else g.drawImage(im, 0, 0, w, h);
+  return g.getImageData(0, 0, w, h);
+}
+
+function toFloat(data) {
+  const n = data.width * data.height, d = new Float32Array(n * 3), s = data.data;
+  for (let i = 0; i < n; i++) { d[i * 3] = s[i * 4] / 255; d[i * 3 + 1] = s[i * 4 + 1] / 255; d[i * 3 + 2] = s[i * 4 + 2] / 255; }
+  return { w: data.width, h: data.height, buf: d.buffer };
+}
+
+function fitSize(w, h, max) { const s = Math.min(1, max / Math.max(w, h)); return [Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s))]; }
+
+// ---------- storage ----------
+const DB = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    try {
+      const r = indexedDB.open("dump-studio", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("looks", { keyPath: "id" });
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    } catch (e) { rej(e); }
+  }));
+  const tx = async (mode, fn) => {
+    const db = await open();
+    return new Promise((res, rej) => { const t = db.transaction("looks", mode), s = t.objectStore("looks"), r = fn(s); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); });
+  };
+  return { all: () => tx("readonly", (s) => s.getAll()), put: (v) => tx("readwrite", (s) => s.put(v)), del: (id) => tx("readwrite", (s) => s.delete(id)) };
+})();
+let storageOk = true;
+const memLooks = new Map();
+async function storeLook(look) {
+  const rec = { ...look, lut: look.lut.buffer.slice(0) };
+  if (storageOk) { try { await DB.put(rec); return; } catch { storageOk = false; } }
+  memLooks.set(look.id, look);
+}
+async function removeLook(id) { if (storageOk) { try { await DB.del(id); } catch { /* ignore */ } } memLooks.delete(id); }
+async function loadLooks() {
+  try { return (await DB.all()).map((r) => ({ ...r, lut: new Float32Array(r.lut) })); }
+  catch { storageOk = false; return [...memLooks.values()]; }
+}
+
+// Built-in look (fitted from your 4 VSCO pairs).
+function presetLook() {
+  const P = window.DUMP_PRESET;
+  if (!P) return null;
+  const bin = atob(P.lut16), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const u16 = new Uint16Array(u8.buffer), lut = new Float32Array(u16.length);
+  for (let i = 0; i < u16.length; i++) lut[i] = u16[i] / 65535;
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("dump-studio:preset") || "{}"); } catch { /* none */ }
+  return { id: "preset", builtIn: true, name: saved.name || P.name, lut, vignette: P.vignette, grain: P.grain, strength: saved.strength ?? 1, deltaE: P.deltaE, pairs: P.pairs, created: 0 };
+}
+function savePresetPrefs(look) { try { localStorage.setItem("dump-studio:preset", JSON.stringify({ name: look.name, strength: look.strength })); } catch { /* ignore */ } }
+
+// ---------- saving files ----------
+let dl = null;
+if (window.claude && typeof window.claude.use === "function") window.claude.use("downloads").then((d) => { dl = d; }).catch(() => {});
+async function saveFile(blob, filename) {
+  if (dl) {
+    const ext = filename.split(".").pop().toLowerCase();
+    const name = ["jpg", "jpeg", "png", "txt"].includes(ext) ? filename : filename + ".txt";
+    try { await dl.save({ filename: name, data: blob }); return true; }
+    catch (e) { if (e && e.code === "declined") return false; throw new Error(e && e.message ? e.message : "Saving isn't available here."); }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  return true;
+}
+
+// ---------- state ----------
+const S = { looks: [], lookId: null, strength: 1, photos: [], photoId: null, base: null, shown: null, holding: false, busy: false };
+const curLook = () => S.looks.find((l) => l.id === S.lookId) || null;
+const curPhoto = () => S.photos.find((p) => p.id === S.photoId) || null;
+
+// ---------- look list ----------
+const SW_W = 220, SW_H = 34;
+let swatchBase = null;
+function swatchData() {
+  if (swatchBase) return swatchBase;
+  const c = canvas(SW_W, SW_H), g = ctx2d(c);
+  for (let x = 0; x < SW_W; x++) {
+    const hue = (x / SW_W) * 360;
+    const grad = g.createLinearGradient(0, 0, 0, SW_H);
+    grad.addColorStop(0, `hsl(${hue} 70% 78%)`); grad.addColorStop(0.5, `hsl(${hue} 55% 50%)`); grad.addColorStop(1, `hsl(${hue} 40% 18%)`);
+    g.fillStyle = grad; g.fillRect(x, 0, 1, SW_H);
+  }
+  return (swatchBase = g.getImageData(0, 0, SW_W, SW_H));
+}
+
+function pct(s) { return Math.round(s * 100) + "%"; }
+
+function renderLookList() {
+  const ul = $("#lookList");
+  ul.replaceChildren();
+  if (!S.looks.length) { ul.append(el("li", "muted", "No looks yet. Learn one, or import a .cube file.")); return; }
+  for (const look of S.looks) {
+    const li = el("li", "look");
+    li.setAttribute("aria-current", look.id === S.lookId);
+    li.tabIndex = 0;
+    const cv = canvas(SW_W, SW_H);
+    li.append(cv);
+    renderImageData(swatchData(), { ...look, grain: null, vignette: null }, 1).then((d) => ctx2d(cv).putImageData(d, 0, 0)).catch(() => {});
+    const meta = el("div", "meta");
+    meta.append(el("span", "name", look.name));
+    const bits = [`Opens at ${pct(look.strength)}`];
+    if (look.deltaE != null) bits.push(`match ${look.deltaE.toFixed(2)}`);
+    meta.append(el("span", "sub", bits.join(" · ")));
+    li.append(meta);
+    if (look.id === S.lookId) {
+      const tools = el("div", "tools");
+      const b = (t, fn) => { const x = el("button", "link small", t); x.type = "button"; x.onclick = (e) => { e.stopPropagation(); fn(); }; tools.append(x); };
+      b("Rename", () => renameLook(look));
+      b("Export .cube", () => exportLook(look));
+      if (!look.builtIn) b("Delete", () => deleteLook(look));
+      li.append(tools);
+    }
+    const pick = () => selectLook(look.id);
+    li.onclick = pick;
+    li.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
+    ul.append(li);
+  }
+}
+
+function selectLook(id) {
+  S.lookId = id;
+  const look = curLook();
+  S.strength = look ? look.strength : 1;
+  $("#strength").value = Math.round(S.strength * 100);
+  updateStrengthLabel();
+  renderLookList();
+  refreshPreview();
+}
+
+function renameLook(look) {
+  const li = [...document.querySelectorAll(".look")][S.looks.indexOf(look)];
+  const meta = li.querySelector(".meta"), input = el("input");
+  input.value = look.name; input.maxLength = 60; input.style.cssText = "width:100%;background:#0b0b0a;border:1px solid var(--line);border-radius:6px;padding:6px;font-size:16px";
+  meta.replaceChildren(input); input.focus(); input.select();
+  input.onclick = (e) => e.stopPropagation();
+  const done = async (keep) => {
+    if (keep && input.value.trim()) { look.name = input.value.trim(); look.builtIn ? savePresetPrefs(look) : await storeLook(look); }
+    renderLookList();
+  };
+  input.onkeydown = (e) => { if (e.key === "Enter") done(true); if (e.key === "Escape") done(false); };
+  input.onblur = () => done(true);
+}
+
+async function exportLook(look) {
+  const text = DumpCore.writeCube(look.lut, look.name);
+  const safe = look.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") || "look";
+  try { await saveFile(new Blob([text], { type: "text/plain" }), safe + ".cube"); }
+  catch (e) { editMsg(e.message, true); }
+}
+
+async function deleteLook(look) {
+  const tools = [...document.querySelectorAll(".look")][S.looks.indexOf(look)].querySelector(".tools");
+  tools.replaceChildren(el("span", "sub", "Delete this look?"));
+  const yes = el("button", "link small", "Delete"), no = el("button", "link small", "Keep");
+  yes.onclick = async (e) => { e.stopPropagation(); await removeLook(look.id); S.looks = S.looks.filter((l) => l !== look); selectLook(S.looks[0] ? S.looks[0].id : null); };
+  no.onclick = (e) => { e.stopPropagation(); renderLookList(); };
+  tools.append(yes, no);
+}
+
+$("#importCube").onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    const { lut, title } = DumpCore.readCube(await f.text());
+    const n = DumpCore.lutSize(lut);
+    const look = { id: uid(), name: title || f.name.replace(/\.cube$/i, ""), lut: n === 33 ? lut : resampleLut(lut, n), vignette: null, grain: null, strength: 1, deltaE: null, created: Date.now() };
+    await storeLook(look);
+    S.looks.push(look);
+    selectLook(look.id);
+    editMsg(`Imported ${look.name}.`);
+  } catch (err) { editMsg(err.message, true); }
+};
+
+function resampleLut(lut, n) {
+  const m = 33, out = new Float32Array(m * m * m * 3), o = [0, 0, 0];
+  for (let r = 0; r < m; r++) for (let g = 0; g < m; g++) for (let b = 0; b < m; b++) {
+    DumpCore.lookup(lut, n, r / (m - 1), g / (m - 1), b / (m - 1), o);
+    out.set(o, ((r * m + g) * m + b) * 3);
+  }
+  return out;
+}
+
+// ---------- strength ----------
+function updateStrengthLabel() {
+  $("#strengthOut").textContent = pct(S.strength);
+  const look = curLook(), btn = $("#makeDefault");
+  if (look && Math.round(S.strength * 100) !== Math.round(look.strength * 100)) {
+    btn.hidden = false; btn.textContent = `Make ${pct(S.strength)} this look's default`;
+  } else btn.hidden = true;
+}
+const strengthInput = $("#strength");
+strengthInput.max = MAX_STRENGTH;
+strengthInput.oninput = () => { S.strength = strengthInput.value / 100; updateStrengthLabel(); refreshPreview(); };
+strengthInput.ondblclick = () => { strengthInput.value = 100; strengthInput.oninput(); };
+$("#makeDefault").onclick = async () => {
+  const look = curLook(); if (!look) return;
+  look.strength = S.strength;
+  look.builtIn ? savePresetPrefs(look) : await storeLook(look);
+  updateStrengthLabel(); renderLookList();
+};
+
+// ---------- photos ----------
+function editMsg(t, err = false) { const m = $("#editMsg"); m.textContent = t || ""; m.classList.toggle("err", !!err); }
+
+async function addPhotos(files) {
+  const imgs = [...files].filter((f) => f.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif|avif)$/i.test(f.name));
+  if (!imgs.length) return;
+  for (const f of imgs) {
+    try {
+      const L = await loadImage(f);
+      S.photos.push({ id: uid(), file: f, name: f.name, ...L });
+    } catch (e) { editMsg(e.message, true); }
+  }
+  renderStrip();
+  if (!curPhoto() && S.photos.length) selectPhoto(S.photos[0].id);
+  updateButtons();
+}
+
+function renderStrip() {
+  const strip = $("#strip");
+  strip.replaceChildren();
+  for (const p of S.photos) {
+    const b = el("button", "thumb");
+    b.type = "button"; b.setAttribute("aria-current", p.id === S.photoId); b.setAttribute("aria-label", p.name);
+    const im = el("img"); im.src = p.url; im.alt = ""; b.append(im);
+    const x = el("span", "x", "×"); x.setAttribute("role", "button"); x.setAttribute("aria-label", "Remove " + p.name);
+    x.onclick = (e) => { e.stopPropagation(); removePhoto(p.id); };
+    b.append(x);
+    b.onclick = () => selectPhoto(p.id);
+    strip.append(b);
+  }
+  $("#empty").hidden = S.photos.length > 0;
+}
+
+function removePhoto(id) {
+  const p = S.photos.find((x) => x.id === id);
+  if (p) URL.revokeObjectURL(p.url);
+  S.photos = S.photos.filter((x) => x.id !== id);
+  if (S.photoId === id) {
+    S.photoId = null; S.base = null; S.shown = null;
+    const c = $("#view"); c.width = c.height = 0;
+    if (S.photos.length) selectPhoto(S.photos[0].id);
+  }
+  renderStrip(); updateButtons();
+}
+
+function selectPhoto(id) {
+  S.photoId = id;
+  const p = curPhoto();
+  const v = $("#viewer"), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const max = Math.min(PREVIEW_MAX, Math.round(Math.max(v.clientWidth, v.clientHeight) * dpr) || PREVIEW_MAX);
+  const [w, h] = fitSize(p.w, p.h, max);
+  S.base = drawData(p.im, w, h);
+  S.shown = null;
+  renderStrip();
+  refreshPreview();
+}
+
+let renderTicket = 0, rendering = false, again = false;
+async function refreshPreview() {
+  if (!S.base) return;
+  if (rendering) { again = true; return; }
+  rendering = true;
+  const ticket = ++renderTicket, look = curLook();
+  try {
+    S.shown = look ? await renderImageData(S.base, look, S.strength) : S.base;
+    if (ticket === renderTicket) paint();
+  } catch (e) { editMsg(e.message, true); }
+  rendering = false;
+  if (again) { again = false; refreshPreview(); }
+}
+
+function paint() {
+  const c = $("#view"), d = S.holding || !S.shown ? S.base : S.shown;
+  if (!d) return;
+  if (c.width !== d.width || c.height !== d.height) { c.width = d.width; c.height = d.height; }
+  c.getContext("2d").putImageData(d, 0, 0);
+  const v = $("#viewer"), s = Math.min(v.clientWidth / d.width, v.clientHeight / d.height, 1);
+  c.style.width = d.width * s + "px"; c.style.height = d.height * s + "px";
+  $("#badge").hidden = !(S.holding && curLook());
+}
+window.addEventListener("resize", () => paint());
+
+function hold(on) { S.holding = on; paint(); }
+const viewer = $("#viewer");
+viewer.addEventListener("pointerdown", (e) => { if (S.base && e.button === 0) { viewer.setPointerCapture(e.pointerId); hold(true); } });
+viewer.addEventListener("pointerup", () => hold(false));
+viewer.addEventListener("pointercancel", () => hold(false));
+viewer.addEventListener("keydown", (e) => { if (e.key === " " && S.base) { e.preventDefault(); hold(true); } });
+viewer.addEventListener("keyup", (e) => { if (e.key === " ") hold(false); });
+const hb = $("#holdBtn");
+hb.addEventListener("pointerdown", () => hold(true));
+["pointerup", "pointerleave", "pointercancel"].forEach((t) => hb.addEventListener(t, () => S.holding && hold(false)));
+hb.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); hold(true); } });
+hb.addEventListener("keyup", () => hold(false));
+
+function updateButtons() {
+  const has = S.photos.length > 0, busy = S.busy;
+  $("#saveOne").disabled = !has || busy;
+  $("#saveAll").disabled = S.photos.length < 2 || busy;
+  $("#saveAll").textContent = S.photos.length > 1 ? `Download all ${S.photos.length}` : "Download all";
+  const sh = $("#shareAll");
+  sh.hidden = !(navigator.canShare && navigator.canShare({ files: [new File([new Blob()], "a.jpg", { type: "image/jpeg" })] }));
+  sh.disabled = !has || busy;
+}
+
+const outName = (p) => p.name.replace(/\.[^.]+$/, "") + "_dump.jpg";
+
+async function renderFull(p) {
+  const look = curLook();
+  const data = drawData(p.im, p.w, p.h);
+  const out = look ? await renderImageData(data, look, S.strength) : data;
+  const c = canvas(p.w, p.h);
+  c.getContext("2d").putImageData(out, 0, 0);
+  const blob = await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("Couldn't make the JPEG."))), "image/jpeg", 0.95));
+  c.width = c.height = 0;
+  return blob;
+}
+
+async function exportPhotos(list, mode) {
+  S.busy = true; updateButtons();
+  const files = [];
+  try {
+    for (let i = 0; i < list.length; i++) {
+      editMsg(list.length > 1 ? `Making photo ${i + 1} of ${list.length} at full size…` : "Making the full-size photo…");
+      const blob = await renderFull(list[i]);
+      if (mode === "share") files.push(new File([blob], outName(list[i]), { type: "image/jpeg" }));
+      else if (!(await saveFile(blob, outName(list[i])))) { editMsg("Download cancelled."); return; }
+    }
+    if (mode === "share") { editMsg(""); await navigator.share({ files }); }
+    editMsg(mode === "share" ? "" : list.length > 1 ? `Downloaded ${list.length} photos.` : `Downloaded ${outName(list[0])}.`);
+  } catch (e) {
+    if (e && e.name === "AbortError") editMsg(""); else editMsg((e && e.message) || "Something went wrong.", true);
+  } finally { S.busy = false; updateButtons(); }
+}
+$("#saveOne").onclick = () => curPhoto() && exportPhotos([curPhoto()], "save");
+$("#saveAll").onclick = () => exportPhotos(S.photos, "save");
+$("#shareAll").onclick = () => exportPhotos(S.photos, "share");
+
+$("#pickPhotos").onchange = (e) => { addPhotos(e.target.files); e.target.value = ""; };
+$("#pickMore").onchange = (e) => { addPhotos(e.target.files); e.target.value = ""; };
+
+function dropZone(node, onFiles) {
+  node.addEventListener("dragover", (e) => { e.preventDefault(); node.classList.add("drag"); });
+  node.addEventListener("dragleave", () => node.classList.remove("drag"));
+  node.addEventListener("drop", (e) => { e.preventDefault(); node.classList.remove("drag"); onFiles(e.dataTransfer.files); });
+}
+dropZone(viewer, addPhotos);
+
+// ---------- tabs ----------
+function showView(v) {
+  document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.view === v));
+  $("#edit").hidden = v !== "edit"; $("#learn").hidden = v !== "learn";
+  if (v === "edit") paint();
+}
+document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => showView(b.dataset.view)));
+
+// ---------- Learn a look ----------
+const L = { pairs: [], result: null, work: null };
+const EDIT_HINT = /(^|[\s_\-.()])(vsco|edit|edited|after|graded|export)([\s_\-.()]|$)/i;
+const ORIG_HINT = /(^|[\s_\-.()])(orig|original|before|raw)([\s_\-.()]|$)/i;
+const stemKey = (n) => n.replace(/\.[^.]+$/, "").toLowerCase().replace(/[\s_\-.()]*(vsco|edit|edited|after|graded|export|orig|original|before|raw|copy|\d{1}\))[\s_\-.()]*/g, "").replace(/[\s_\-.()]+$/g, "");
+
+async function fingerprint(rec) {
+  const d = drawData(rec.im, 24, 24), v = new Float32Array(576);
+  let s = 0;
+  for (let i = 0; i < 576; i++) { v[i] = d.data[i * 4] * 0.2126 + d.data[i * 4 + 1] * 0.7152 + d.data[i * 4 + 2] * 0.0722; s += v[i]; }
+  const m = s / 576; let s2 = 0;
+  for (let i = 0; i < 576; i++) { v[i] -= m; s2 += v[i] * v[i]; }
+  const sd = Math.sqrt(s2 / 576) || 1;
+  for (let i = 0; i < 576; i++) v[i] /= sd;
+  return v;
+}
+const corr = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s / a.length; };
+
+function orderPair(a, b) {
+  // Return [original, edit]
+  const ae = EDIT_HINT.test(a.name), be = EDIT_HINT.test(b.name), ao = ORIG_HINT.test(a.name), bo = ORIG_HINT.test(b.name);
+  if (ae && !be) return [b, a]; if (be && !ae) return [a, b];
+  if (ao && !bo) return [a, b]; if (bo && !ao) return [b, a];
+  return (a.file.lastModified || 0) <= (b.file.lastModified || 0) ? [a, b] : [b, a];
+}
+
+async function addPairFiles(files) {
+  const imgs = [...files].filter((f) => f.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));
+  const recs = [];
+  for (const f of imgs) {
+    try { const r = await loadImage(f); recs.push({ file: f, name: f.name, ...r }); }
+    catch (e) { learnMsg(e.message, true); }
+  }
+  // Fill empty slots first.
+  const pool = [...recs];
+  // 1) pair by file name
+  const byKey = new Map();
+  for (const r of pool) { const k = stemKey(r.name); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(r); }
+  const used = new Set();
+  for (const group of byKey.values()) if (group.length === 2) {
+    const [o, e] = orderPair(group[0], group[1]);
+    L.pairs.push({ id: uid(), orig: o, edit: e }); used.add(o); used.add(e);
+  }
+  // 2) pair the rest by what's in them
+  const rest = pool.filter((r) => !used.has(r));
+  for (const r of rest) r.fp = await fingerprint(r);
+  const cand = [];
+  for (let i = 0; i < rest.length; i++) for (let j = i + 1; j < rest.length; j++) {
+    const a = rest[i], b = rest[j];
+    if (Math.abs(a.w / a.h - b.w / b.h) > 0.02) continue;
+    cand.push([corr(a.fp, b.fp), a, b]);
+  }
+  cand.sort((x, y) => y[0] - x[0]);
+  for (const [c, a, b] of cand) {
+    if (c < 0.75 || used.has(a) || used.has(b)) continue;
+    const [o, e] = orderPair(a, b);
+    L.pairs.push({ id: uid(), orig: o, edit: e }); used.add(a); used.add(b);
+  }
+  // 3) leftovers: drop into open slots, or start a pair with an empty slot
+  for (const r of rest.filter((x) => !used.has(x))) {
+    const open = L.pairs.find((p) => !p.orig || !p.edit);
+    if (open) { if (!open.orig) open.orig = r; else open.edit = r; }
+    else L.pairs.push({ id: uid(), orig: EDIT_HINT.test(r.name) ? null : r, edit: EDIT_HINT.test(r.name) ? r : null });
+  }
+  L.result = null; $("#result").hidden = true;
+  renderPairs();
+}
+
+function slotEl(pair, key, label) {
+  const rec = pair[key], s = el("label", "slot");
+  const im = el("div", "im");
+  if (rec) { const i = el("img"); i.src = rec.url; i.alt = ""; im.append(i); } else im.textContent = "+";
+  const t = el("div", "t");
+  t.append(el("span", "k", label), el("span", "f", rec ? rec.name : "Pick a photo"));
+  const inp = el("input"); inp.type = "file"; inp.accept = "image/*"; inp.hidden = true;
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    try { pair[key] = { file: f, name: f.name, ...(await loadImage(f)) }; L.result = null; $("#result").hidden = true; renderPairs(); }
+    catch (e) { learnMsg(e.message, true); }
+  };
+  s.append(im, t, inp);
+  return s;
+}
+
+function renderPairs() {
+  const box = $("#pairs");
+  box.replaceChildren();
+  for (const p of L.pairs) {
+    const row = el("div", "pair");
+    row.append(slotEl(p, "orig", "Original"), slotEl(p, "edit", "Your edit"));
+    const ops = el("div", "ops");
+    const sw = el("button", "link small", "Swap"); sw.type = "button";
+    sw.onclick = () => { [p.orig, p.edit] = [p.edit, p.orig]; L.result = null; $("#result").hidden = true; renderPairs(); };
+    const rm = el("button", "link small", "Remove"); rm.type = "button";
+    rm.onclick = () => { L.pairs = L.pairs.filter((x) => x !== p); L.result = null; $("#result").hidden = true; renderPairs(); };
+    ops.append(sw, rm);
+    row.append(ops);
+    if (p.orig && p.edit && Math.abs(p.orig.w / p.orig.h - p.edit.w / p.edit.h) > 0.01)
+      row.append(el("p", "warn", "These two aren't the same shape. Cropped edits don't work here yet, so export the edit uncropped."));
+    box.append(row);
+  }
+  const add = el("button", "link", "+ Add a pair by hand"); add.type = "button";
+  add.onclick = () => { L.pairs.push({ id: uid(), orig: null, edit: null }); renderPairs(); };
+  box.append(add);
+  const ready = L.pairs.filter(pairReady);
+  $("#learnBtn").disabled = !ready.length || L.busy;
+  $("#pairCount").textContent = ready.length ? `${ready.length} pair${ready.length > 1 ? "s" : ""} ready` : "";
+}
+const pairReady = (p) => p.orig && p.edit && Math.abs(p.orig.w / p.orig.h - p.edit.w / p.edit.h) <= 0.01;
+
+function learnMsg(t, err = false) { const m = $("#learnMsg"); m.textContent = t || ""; m.classList.toggle("err", !!err); }
+function progress(text, frac) { $("#progress").hidden = false; $("#progText").textContent = text; $("#progBar").style.width = Math.round(frac * 100) + "%"; }
+
+function preparePair(p) {
+  const E = p.edit, O = p.orig;
+  const [w, h] = fitSize(E.w, E.h, WORK_SIDE);
+  const ed = drawData(E.im, w, h), od = drawData(O.im, w, h);
+  // Same photo? correlation of the two luma images
+  const fa = new Float32Array(w * h), fb = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) { fa[i] = ed.data[i * 4 + 1]; fb[i] = od.data[i * 4 + 1]; }
+  const W = E.w, H = E.h, cs = Math.min(1024, W, H), x0 = Math.floor((W - cs) / 2), y0 = Math.floor((H - cs) / 2);
+  const ec = drawData(E.im, cs, cs, -x0, -y0, W, H);
+  const oc = drawData(O.im, cs, cs, -x0, -y0, W, H);
+  return {
+    msg: { orig: toFloat(od), edit: toFloat(ed), full: { orig: toFloat(oc), edit: toFloat(ec), fullWidth: W, fullHeight: H, x0, y0 } },
+    same: pearson(fa, fb), work: { w, h, orig: od, edit: ed },
+  };
+}
+function pearson(a, b) {
+  let ma = 0, mb = 0; for (let i = 0; i < a.length; i++) { ma += a[i]; mb += b[i]; } ma /= a.length; mb /= b.length;
+  let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < a.length; i += 7) { const x = a[i] - ma, y = b[i] - mb; sab += x * y; saa += x * x; sbb += y * y; }
+  return sab / Math.sqrt(saa * sbb || 1);
+}
+
+$("#learnBtn").onclick = async () => {
+  const ready = L.pairs.filter(pairReady);
+  if (!ready.length) return;
+  L.busy = true; renderPairs(); learnMsg(""); $("#result").hidden = true;
+  try {
+    progress("Lining up your photos", 0.02);
+    const prepped = [];
+    for (let i = 0; i < ready.length; i++) {
+      await new Promise((r) => setTimeout(r, 0));
+      const pp = preparePair(ready[i]);
+      if (pp.same < 0.5) throw new Error(`${ready[i].orig.name} and ${ready[i].edit.name} don't look like the same photo. Swap or fix that pair and try again.`);
+      prepped.push(pp);
+    }
+    const transfer = [];
+    for (const p of prepped) { transfer.push(p.msg.orig.buf, p.msg.edit.buf, p.msg.full.orig.buf, p.msg.full.edit.buf); }
+    const r = await fitW({ type: "fit", pairs: prepped.map((p) => p.msg) }, transfer, progress);
+    L.result = { ...r.result, lut: new Float32Array(r.result.lut), pairs: ready, work: prepped.map((p) => p.work) };
+    progress("Done", 1);
+    await showResult();
+  } catch (e) { learnMsg(e.message, true); }
+  finally { L.busy = false; $("#progress").hidden = true; renderPairs(); }
+};
+
+function scoreWords(de) {
+  if (de < 1) return ["Practically the same as your edits", "Most people can't see a difference under 1."];
+  if (de < 2) return ["Very close to your edits", "Side by side, you might spot small shifts in a few colors."];
+  if (de < 3.5) return ["Close to your edits", "Adding more pairs with different light should help."];
+  return ["A rough match", "Your edits may vary a lot from photo to photo. More pairs, or pairs edited the same way, will help."];
+}
+
+async function showResult() {
+  const R = L.result, [head, text] = scoreWords(R.deltaE);
+  $("#scoreNum").textContent = R.deltaE.toFixed(2);
+  $("#scoreHead").textContent = head;
+  $("#scoreText").textContent = `${text} The number is the average color difference from your edits on spots it didn't learn from (lower is better).`;
+  const box = $("#compares"); box.replaceChildren();
+  const look = { lut: R.lut, vignette: R.vignette, grain: R.grain };
+  for (let i = 0; i < R.pairs.length; i++) {
+    const p = R.pairs[i], wk = R.work[i], sc = R.scores[i];
+    const [tw, th] = fitSize(wk.w, wk.h, 520);
+    const small = (d) => { const c = canvas(wk.w, wk.h); c.getContext("2d").putImageData(d, 0, 0); const s = canvas(tw, th), g = s.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, tw, th); return s; };
+    const eC = small(wk.edit);
+    const base = ctx2d(small(wk.orig)).getImageData(0, 0, tw, th);
+    const mC = canvas(tw, th);
+    renderImageData(base, look, 1).then((d) => mC.getContext("2d").putImageData(d, 0, 0));
+    const card = el("figure", "cmp"); card.style.margin = "0";
+    const imgs = el("div", "imgs"); imgs.append(eC, mC);
+    eC.style.aspectRatio = mC.style.aspectRatio = `${tw}/${th}`;
+    const cap = el("figcaption", "cap");
+    const left = el("span"); left.append(el("b", null, p.edit.name)); left.append(document.createTextNode(" · yours, then the look"));
+    cap.append(left, el("span", null, sc.deltaE.toFixed(2)));
+    card.append(imgs, cap);
+    box.append(card);
+  }
+  $("#result").hidden = false;
+  $("#lookName").focus();
+}
+
+$("#saveLook").onclick = async () => {
+  const R = L.result; if (!R) return;
+  const look = { id: uid(), name: $("#lookName").value.trim() || "My look", lut: R.lut, vignette: R.vignette, grain: R.grain, strength: 1, deltaE: R.deltaE, created: Date.now() };
+  await storeLook(look);
+  S.looks.push(look);
+  selectLook(look.id);
+  learnMsg(storageOk ? "" : "Saved for now. This browser won't keep it after you close the page.");
+  showView("edit");
+  editMsg(`Saved ${look.name}. Add photos to try it.`);
+};
+
+$("#pickPairs").onchange = (e) => { addPairFiles(e.target.files); e.target.value = ""; };
+dropZone($("#pairDrop"), addPairFiles);
+$("#pairDrop").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#pickPairs").click(); } };
+
+// ---------- start ----------
+(async () => {
+  const preset = presetLook();
+  const saved = (await loadLooks()).sort((a, b) => a.created - b.created);
+  S.looks = [...(preset ? [preset] : []), ...saved];
+  renderLookList(); renderPairs(); renderStrip(); updateButtons();
+  selectLook(S.looks[0] ? S.looks[0].id : null);
+})();
+}
+</script>
+</body>
+</html>
