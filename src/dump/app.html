@@ -4,8 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dump Studio</title>
-<meta name="claude:search" content="Dump Studio is a photo look editor that learns a color grade from before-and-after pairs and applies it to new photos. You drop original and edited photos to learn a look, then adjust its strength with a slider and download the results. A Carousel tab turns a batch of photos and videos into Instagram carousel slides, grouping them into moments, picking the best part of each video, laying them out as mosaic, grid, polaroid or film strip, and exporting numbered JPG and MP4 slides. It has a dark darkroom-style interface with a large photo preview, a looks list and a strength slider. Similar to a LUT maker or a VSCO-style filter app.">
+<meta name="claude:search" content="Dump Studio is a photo look editor that learns a color grade from before-and-after pairs and applies it to new photos. You drop original and edited photos to create a look, then adjust its strength with a slider and download the results. A Carousel tab turns a batch of photos and videos into Instagram carousel slides, grouping them into moments, picking the best part of each video, laying them out as mosaic, grid, polaroid or film strip, and exporting numbered JPG and MP4 slides. It has a dark darkroom-style interface with a large photo preview, a looks list and a strength slider. Similar to a LUT maker or a VSCO-style filter app.">
 <meta name="robots" content="noindex">
+<meta name="description" content="Create a look from a few before-and-after edits, then turn a pile of photos and videos into an Instagram carousel. Free, and your photos never leave your device.">
+<meta name="theme-color" content="#121211">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22p%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2362b1d3%22/%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23ce9770%22/%3E%3Cstop%20offset%3D%22.75%22%20stop-color%3D%22%23e97228%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d03b23%22/%3E%20%3C/linearGradient%3E%20%3C/defs%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23121211%22/%3E%20%3Crect%20x%3D%2215%22%20y%3D%2213%22%20width%3D%2228%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22%233a3834%22%20transform%3D%22rotate%28-12%2029%2030%29%22/%3E%20%3Crect%20x%3D%2221%22%20y%3D%2216%22%20width%3D%2228%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22%23f3f0ea%22%20transform%3D%22rotate%288%2035%2033%29%22/%3E%20%3Crect%20x%3D%2224%22%20y%3D%2219%22%20width%3D%2222%22%20height%3D%2222%22%20rx%3D%222%22%20fill%3D%22url%28%23p%29%22%20transform%3D%22rotate%288%2035%2033%29%22/%3E%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2226%22%20r%3D%224%22%20fill%3D%22%23fff3e0%22%20opacity%3D%22.9%22%20transform%3D%22rotate%288%2035%2033%29%22/%3E%20%3C/svg%3E">
+<link rel="apple-touch-icon" href="/dump/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dump Studio">
+<meta property="og:title" content="Dump Studio: your look, your dump">
+<meta property="og:description" content="Create a look from a few before-and-after edits, then turn a pile of photos and videos into an Instagram carousel. Free, and your photos never leave your device.">
+<meta property="og:url" content="https://dump.traviszane.com/">
+<meta property="og:image" content="https://dump.traviszane.com/dump/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dump Studio: Your look. Your dump. Three photo carousel slides fanned out on a dark background.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dump Studio: your look, your dump">
+<meta name="twitter:image" content="https://dump.traviszane.com/dump/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap">
 <style>:root{color-scheme:dark;--bg:#121211;--panel:#1c1c1a;--line:#2e2d2a;--ink:#f3f0ea;--mut:#a29e95;--acc:#ff6a3d;--acc-ink:#1a0e08;--ok:#7fd49a}
@@ -21,7 +37,8 @@ p{margin:0}
 .muted{color:var(--mut)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(16px,3vw,28px);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .brand{font-weight:800;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
-.dot{width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:0 0 18px var(--acc)}
+/* the dot is the owner's look: its tomato red, warm orange, skin and pool blue (sampled from the LUT) */
+.dot{width:14px;height:14px;border-radius:50%;background:conic-gradient(from 200deg,#d03b23,#e97228,#ce9770,#62b1d3,#2797c9,#d03b23);box-shadow:-4px 0 14px rgba(208,59,35,.5),4px 0 14px rgba(39,151,201,.45)}
 .tabs{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:999px}
 .tabs button{border:0;background:none;padding:9px 16px;border-radius:999px;cursor:pointer;min-height:40px;color:var(--mut);font-weight:600}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
@@ -188,6 +205,8 @@ select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 }
 .page-wrap{max-width:820px;width:100%;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:20px}
 .about p{font-size:18px;max-width:62ch}
+.about .by{color:var(--mut);margin-top:8px}
+.about .by a{color:var(--ink);text-decoration-color:var(--acc);text-underline-offset:3px}
 .lib-list,.adm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .lib-item,.adm-item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .lib-item .meta,.adm-item .meta{display:flex;flex-direction:column;gap:2px;flex:1}
@@ -209,9 +228,9 @@ button.primary.small,button.ghost.small{min-height:36px;padding:0 12px;font-size
 <header class="top">
   <div class="brand"><span class="dot"></span>Dump Studio</div>
   <nav class="tabs" role="tablist">
-    <button role="tab" data-view="edit" aria-selected="true">Edit photos</button>
+    <button role="tab" data-view="edit" aria-selected="true">Edit Photos</button>
     <button role="tab" data-view="dump" aria-selected="false">Carousel</button>
-    <button role="tab" data-view="learn" aria-selected="false">Learn a look</button>
+    <button role="tab" data-view="learn" aria-selected="false">Create a Look</button>
     <button role="tab" data-view="library" aria-selected="false" hidden>Library</button>
     <button role="tab" data-view="about" aria-selected="false">About</button>
   </nav>
@@ -356,7 +375,7 @@ button.primary.small,button.ghost.small{min-height:36px;padding:0 12px;font-size
   <section id="learn" class="view" hidden>
     <div class="learn-wrap">
       <div class="learn-intro">
-        <h1>Teach it a look</h1>
+        <h1>Create a Look</h1>
         <p>Drop a few photos before and after your VSCO edit. Four pairs with different light work well. I pair them up by name or by what's in them, then learn the colors, corner shading and grain.</p>
       </div>
 
@@ -368,7 +387,7 @@ button.primary.small,button.ghost.small{min-height:36px;padding:0 12px;font-size
       <div id="pairs" class="pairs"></div>
 
       <div class="learn-actions">
-        <button id="learnBtn" class="primary" disabled>Learn this look</button>
+        <button id="learnBtn" class="primary" disabled>Create this look</button>
         <span id="pairCount" class="muted"></span>
       </div>
       <div id="progress" class="progress" hidden>
@@ -410,7 +429,8 @@ button.primary.small,button.ghost.small{min-height:36px;padding:0 12px;font-size
       <h1>About</h1>
       <p>Every so often I sit on my floor with four hundred photos from a trip and try to turn them into a little zine for Instagram. A photo dump, but make it a magazine (it is still a photo dump). I built Dump Studio for exactly that night, so I could stop editing the same sunset in VSCO forty times.</p>
       <p>The look it opens with is mine. I spent way too long curating my &ldquo;style&rdquo; so the colors pop&mdash;tomato reds, swimming-pool blues, skin that looks like it just got back from somewhere warm. Use it, push the slider past 100%, make it weird.</p>
-      <p>Or teach it your own. Drop in a few photos from before and after you edit them, and it learns the look. Your looks save on your device, and you can export them as .cube files. If you want, share one to the library: I&rsquo;ll look at it, probably gasp, and approve it. Your photos never leave your phone or laptop. Not even to me.</p>
+      <p>Or create your own. Drop in a few photos from before and after you edit them, and it learns the look. Your looks save on your device, and you can export them as .cube files. If you want, share one to the library: I&rsquo;ll look at it, probably gasp, and approve it. Your photos never leave your phone or laptop. Not even to me.</p>
+      <p class="by">By <a href="https://traviszane.com">Travis Zane</a></p>
     </div>
   </section>
 
@@ -2908,7 +2928,7 @@ function renderLibrary(msg, err) {
   const ul = $("#libList");
   ul.replaceChildren();
   if (!LIB.looks) { ul.append(el("li", "muted", "The library didn't load. Check your connection and refresh.")); }
-  else if (!LIB.looks.length) ul.append(el("li", "muted", "Nothing here yet. Learn a look and share it to be the first."));
+  else if (!LIB.looks.length) ul.append(el("li", "muted", "Nothing here yet. Create a look and share it to be the first."));
   for (const x of LIB.looks || []) {
     const li = el("li", "lib-item"), meta = el("div", "meta");
     meta.append(el("span", "name", x.name), el("span", "sub", x.by ? "by " + x.by : "anonymous"));
@@ -2933,7 +2953,7 @@ async function addFromLibrary(x) {
   await storeLook(look);
   S.looks.push(look);
   selectLook(look.id);
-  renderLibrary(`Added ${look.name}. It's saved on this device. Open Edit photos to try it.`);
+  renderLibrary(`Added ${look.name}. It's saved on this device. Open Edit Photos to try it.`);
 }
 
 // Share one of your looks. It waits for Travis to approve it.
@@ -3085,7 +3105,7 @@ function pct(s) { return Math.round(s * 100) + "%"; }
 function renderLookList() {
   const ul = $("#lookList");
   ul.replaceChildren();
-  if (!S.looks.length) { ul.append(el("li", "muted", "No looks yet. Learn one, or import a .cube file.")); return; }
+  if (!S.looks.length) { ul.append(el("li", "muted", "No looks yet. Create one, or import a .cube file.")); return; }
   for (const look of S.looks) {
     const li = el("li", "look");
     li.setAttribute("aria-current", look.id === S.lookId);
@@ -3370,7 +3390,7 @@ document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => {
 const fromHash = () => { if (location.hash === "#admin") showView("admin"); };
 window.addEventListener("hashchange", fromHash);
 
-// ---------- Learn a look ----------
+// ---------- Create a Look ----------
 const L = { pairs: [], result: null, work: null };
 const EDIT_HINT = /(^|[\s_\-.()])(vsco|edit|edited|after|graded|export)([\s_\-.()]|$)/i;
 const ORIG_HINT = /(^|[\s_\-.()])(orig|original|before|raw)([\s_\-.()]|$)/i;
