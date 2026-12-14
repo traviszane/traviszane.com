@@ -36,13 +36,14 @@ const STRIPE = ["sage", "lavender", "tomato", "apricot", "cobalt", "sunflower"] 
 
 const CSS = `
 :root{--paper:#ece1cd;--paper-2:#e2d5be;--card:#fcf6eb;--ink:#2b2622;--ink-soft:#6d6257;--line:#d3cabb;--accent:#c9392f;--on-accent:#fbf8f2;--shadow:43,38,34;
---sage:#93a88c;--lavender:#b1a3d9;--tomato:#c9392f;--apricot:#e89a6e;--cobalt:#3e74c4;--sunflower:#e9c547;--pink:#f1bfcb;--mint:#a9cdb0}
+--sage:#93a88c;--lavender:#b1a3d9;--tomato:#c9392f;--apricot:#e89a6e;--cobalt:#3e74c4;--sunflower:#e9c547;--pink:#f1bfcb;--mint:#a9cdb0;--holly:#4d7a55}
 *{box-sizing:border-box}
 html{background:var(--paper)}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;color:var(--ink);font:400 17px/1.65 Figtree,system-ui,-apple-system,sans-serif;background:var(--paper);background-image:${TEXTURE};-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}
 h1,h2,h3{font-family:Gloock,Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
 .dot{color:var(--accent)}
+.dot2{display:inline-block;width:.18em;height:.18em;margin-left:.05em;border-radius:50%;background:linear-gradient(135deg,var(--tomato) 50%,var(--holly) 50%);vertical-align:.01em}
 .wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 22px}
 .top{display:flex;justify-content:space-between;align-items:center;padding:22px 0 8px;font-size:15px}
 .top a{color:var(--ink-soft);text-decoration:none}.top a:hover{color:var(--ink)}
@@ -124,7 +125,7 @@ ${o.script ? `<script>${o.script}</script>` : ""}
 }
 
 const topBar = (opts: { back?: boolean } = {}) => `<div class="wrap"><nav class="top">
-  ${opts.back ? `<a href="/">← All our cards</a>` : `<a class="brand" href="/">Holiday Cards<span class="dot">.</span></a>`}
+  ${opts.back ? `<a href="/">← All our cards</a>` : `<a class="brand" href="/">Holiday Cards<span class="dot2" role="img" aria-label="."></span></a>`}
   <a class="close" href="/logout">Close cards</a>
 </nav></div>`;
 
@@ -220,7 +221,7 @@ const HUB_CSS = `
 export function renderHubPage(o: { origin: string; cards: Card[] }): string {
   const items = o.cards
     .map(
-      (c) => `<li><a href="/${c.year}">
+      (c) => `<li><a href="/${c.year}" target="_blank" rel="noopener">
     <div class="photo sheet lift"><div class="img"><img src="${coverThumb(c.year)}" alt="Cover of our ${c.year} card" loading="lazy"></div><div class="stripe" aria-hidden="true">${STRIPE.map(() => "<i></i>").join("")}</div></div>
     <p class="year">${c.year}<span class="dot">.</span></p>
     <p class="note">${esc(c.description)}</p>
@@ -237,8 +238,7 @@ export function renderHubPage(o: { origin: string; cards: Card[] }): string {
     body: `${topBar()}
 <main class="wrap">
   <header class="intro">
-    <p class="eyebrow">Travis &amp; Mijael</p>
-    <h1>Holiday Cards<span class="dot">.</span><a class="by" href="https://traviszane.com">by Travis Zane</a></h1>
+    <h1>Travis &amp; Mijael’s<br>Holiday Cards<span class="dot2" role="img" aria-label="."></span><a class="by" href="https://traviszane.com" target="_blank" rel="noopener">by Travis Zane</a></h1>
     <p>Every year Travis &amp; Mijael make a holiday card. Read them at your leisure!</p>
   </header>
   <div class="hub-things">${THINGS}</div>
@@ -301,6 +301,17 @@ const arrow = (d: string) =>
   `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" marker-end="url(#fa)"/>`;
 const svg = (label: string, inner: string) =>
   `<svg viewBox="0 0 120 80" role="img" aria-label="${esc(label)}" width="100%"><defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>${inner}</svg>`;
+
+/** Spanish words for the "Print & fold your own" section, shown when the viewer is set to ES. */
+const STEPS_ES: { title: string; body: string }[] = [
+  { title: "Imprímelo", body: "Imprime por un solo lado al 100 % / tamaño real, en horizontal. Verás 8 paneles: 4 a lo ancho y 2 a lo alto, con la fila de arriba de cabeza." },
+  { title: "Dóblalo a lo largo", body: "Dóblalo a la mitad a lo largo (el borde de arriba con el de abajo), marca bien el doblez y desdóblalo." },
+  { title: "Dóblalo a lo ancho, dos veces", body: "Dóblalo a la mitad a lo ancho y luego otra vez a la mitad. Marca bien los dos dobleces y desdóblalo por completo." },
+  { title: "Corta el centro", body: "Vuelve a doblarlo a la mitad a lo ancho. Desde el borde doblado, corta por el doblez del centro y detente en la siguiente línea de doblez (un panel hacia adentro)." },
+  { title: "Empuja hasta formar una cruz", body: "Ábrelo, dóblalo otra vez a lo largo y empuja los dos extremos hacia el centro para que la abertura forme una cruz (+)." },
+  { title: "Aplánalo en un librito", body: "Dobla las páginas hasta formar un librito con la portada al frente. Marca bien el lomo y listo." },
+];
+const PRINT_NAME_ES: Record<CardLang, string> = { en: "Inglés", es: "Español" };
 
 const STEPS: { title: string; body: string; art: string }[] = [
   {
@@ -370,6 +381,10 @@ export function renderCardPage(o: { origin: string; card: Card; manifest: ZineMa
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
   const ratio = (m.width / m.height).toFixed(4);
   const prints = langs.filter((l) => card.print?.[l]);
+  // English and Spanish side by side; the viewer shows the one that matches its EN/ES switch.
+  const hasEs = langs.includes("es");
+  const bi = (en: string, es: string) =>
+    hasEs ? `<span data-l="en">${en}</span><span data-l="es" lang="es" hidden>${es}</span>` : en;
   return shell({
     title: ogTitle(card),
     origin: o.origin,
@@ -399,7 +414,7 @@ export function renderCardPage(o: { origin: string; card: Card; manifest: ZineMa
       <button type="button" class="ghost side" data-next aria-label="Next page">›</button>
     </div>
     <div class="under"><button type="button" class="ghost" data-prev aria-label="Previous page" disabled>‹</button><span data-count>1 / ${m.pageCount}</span><button type="button" class="ghost" data-next aria-label="Next page">›</button></div>
-    <p class="hint">Use ← → to turn the pages</p>
+    <p class="hint">${bi("Use ← → to turn the pages", "Usa ← → para pasar las páginas")}</p>
     <noscript><div class="pages">${Array.from({ length: m.pageCount }, (_, i) => `<img src="${pagePath(card.year, langs[0]!, i + 1, m.version)}" alt="Page ${i + 1}">`).join("")}</div></noscript>
   </section>
   <script type="application/json" id="zine-data">${json}</script>
@@ -407,11 +422,11 @@ export function renderCardPage(o: { origin: string; card: Card; manifest: ZineMa
   ${
     prints.length
       ? `<section class="print" aria-labelledby="pf">
-    <p class="eyebrow" style="margin:0">Make your own</p>
-    <h2 id="pf">Print &amp; fold your own</h2>
-    <p class="lede">One sheet of paper, one snip, and you've got a pocket-sized copy. Download the print file, then follow the steps.</p>
-    <div class="dl">${prints.map((l) => `<a class="btn" href="${printPdf(card.year, l)}" download>↓ ${PRINT_NAME[l]} · ${esc(card.print![l]!)}</a>`).join("")}</div>
-    <ol class="steps">${STEPS.map((s, i) => `<li><div class="art">${s.art}</div><p class="n eyebrow">Step ${i + 1}</p><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`).join("")}</ol>
+    <p class="eyebrow" style="margin:0">${bi("Make your own", "Hazlo tú")}</p>
+    <h2 id="pf">${bi("Print &amp; fold your own", "Imprime y dobla el tuyo")}</h2>
+    <p class="lede">${bi("One sheet of paper, one snip, and you've got a pocket-sized copy. Download the print file, then follow the steps.", "Una hoja de papel, un corte y tendrás una copia de bolsillo. Descarga el archivo para imprimir y sigue los pasos.")}</p>
+    <div class="dl">${prints.map((l) => `<a class="btn" href="${printPdf(card.year, l)}" download><span>↓ ${bi(PRINT_NAME[l], PRINT_NAME_ES[l])} · ${esc(card.print![l]!)}</span></a>`).join("")}</div>
+    <ol class="steps">${STEPS.map((s, i) => `<li><div class="art">${s.art}</div><p class="n eyebrow">${bi(`Step ${i + 1}`, `Paso ${i + 1}`)}</p><h3>${bi(esc(s.title), esc(STEPS_ES[i]!.title))}</h3><p>${bi(esc(s.body), esc(STEPS_ES[i]!.body))}</p></li>`).join("")}</ol>
   </section>`
       : ""
   }
