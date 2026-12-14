@@ -48,6 +48,8 @@ interface CardsEnv {
   CARDS_KV?: KVLike;
   CARDS_PASSWORD?: string;
   CARDS_COOKIE_SECRET?: string;
+  /** wrangler.jsonc version_metadata: the deployed Worker version, part of every edge-cache key. */
+  CF_VERSION_METADATA?: { id?: string };
 }
 
 /** Nitro (cloudflare-module preset) keeps the Worker env on globalThis.__env__ and copies string vars to process.env. */
@@ -230,7 +232,13 @@ const EDGE_TTL = 6 * 60 * 60;
  */
 const SITE_EDGE_TTL = 60;
 const edgeCache = () => (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
-const edgeKey = (key: string) => new Request(`https://${CARDS_HOST}/__r2-cache/${key}`);
+/**
+ * The key carries the deployed Worker version, so `bun run card-deploy` starts a fresh cache:
+ * anything uploaded before a deploy (hub thumbnail, zine pages, manifest) shows right after it.
+ */
+let cacheGen = "";
+const edgeKey = (key: string) =>
+  new Request(`https://${CARDS_HOST}/__r2-cache/${cacheGen ? `${cacheGen}/` : ""}${key}`);
 
 async function readR2(
   bucket: R2BucketLike | undefined,
@@ -393,6 +401,7 @@ export async function handleCards(request: Request, env: unknown): Promise<Respo
   }
 
   const e = cardsEnv(request, env);
+  cacheGen = encodeURIComponent(e.CF_VERSION_METADATA?.id ?? "");
 
   // Public social image: the only card asset served without the password.
   const og = /^\/og\/(\d{4})\.png$/.exec(path);

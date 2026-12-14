@@ -46,4 +46,4 @@ curl -s -o /dev/null -w '%{http_code}\n' https://cards.traviszane.com/files/2026
 
 ## Costs
 
-R2's free tier is 10 GB storage, 1M writes and 10M reads a month; a card is about 9 MB. The Worker keeps every R2 file in Cloudflare's edge cache for 6 hours (after the password check), so even heavy traffic reads the bucket only a few times per file per day. Side effect: after you rebuild a zine card, the change can take up to 6 hours to appear everywhere. Site cards (like 2026) are cached for 1 minute only, so their edits show within about a minute.
+R2's free tier is 10 GB storage, 1M writes and 10M reads a month; a card is about 9 MB. The Worker keeps every R2 file in Cloudflare's edge cache for 6 hours (after the password check), so even heavy traffic reads the bucket only a few times per file per day. The cache is keyed by the deployed Worker version, so `bun run card-deploy` after a rebuild makes a zine card (and the hub thumbnail) show right away; without a deploy it can take up to 6 hours. Site cards (like 2026) are cached for 1 minute only, so their edits show within about a minute.

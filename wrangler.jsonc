@@ -25,6 +25,8 @@
   "r2_buckets": [{ "binding": "CARDS_BUCKET", "bucket_name": "tz-cards" }],
   // Wrong-password counters per IP (5 tries / 10 min, then a 10 min wait).
   "kv_namespaces": [{ "binding": "CARDS_KV", "id": "19e0ea7124bf466cb74c28d4abf477db" }],
+  // The deployed version's id: the cards edge cache is keyed by it, so each deploy refreshes it.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   // Secrets (set with `npx wrangler secret put`, never in this file): CARDS_PASSWORD, CARDS_COOKIE_SECRET,
   // DUMP_PASSWORD (Dump Studio's library admin; looks in R2 under dump/library/ in the same bucket)
 }
