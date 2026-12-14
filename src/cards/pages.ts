@@ -221,7 +221,7 @@ const HUB_CSS = `
 export function renderHubPage(o: { origin: string; cards: Card[] }): string {
   const items = o.cards
     .map(
-      (c) => `<li><a href="/${c.year}" target="_blank" rel="noopener">
+      (c) => `<li><a href="/${c.year}">
     <div class="photo sheet lift"><div class="img"><img src="${coverThumb(c.year)}" alt="Cover of our ${c.year} card" loading="lazy"></div><div class="stripe" aria-hidden="true">${STRIPE.map(() => "<i></i>").join("")}</div></div>
     <p class="year">${c.year}<span class="dot">.</span></p>
     <p class="note">${esc(c.description)}</p>
