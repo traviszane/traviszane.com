@@ -60,6 +60,7 @@ export const VIEWER_JS = String.raw`(function () {
     prevs.forEach(function (b) { b.disabled = i === 0; });
     nexts.forEach(function (b) { b.disabled = i === vs.length - 1; });
     langBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang)); });
+    document.querySelectorAll("[data-l]").forEach(function (e) { e.hidden = e.getAttribute("data-l") !== lang; });
     preload(vs[i + 1]); preload(vs[i - 1]);
   }
   function go(step) {
