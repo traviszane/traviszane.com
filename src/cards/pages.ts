@@ -42,7 +42,6 @@ html{background:var(--paper)}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;color:var(--ink);font:400 17px/1.65 Figtree,system-ui,-apple-system,sans-serif;background:var(--paper);background-image:${TEXTURE};-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}
 h1,h2,h3{font-family:Gloock,Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
-.dot{color:var(--accent)}
 .dot2{display:inline-block;width:.18em;height:.18em;margin-left:.05em;border-radius:50%;background:linear-gradient(135deg,var(--tomato) 50%,var(--holly) 50%);vertical-align:.01em}
 .wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 22px}
 .top{display:flex;justify-content:space-between;align-items:center;padding:22px 0 8px;font-size:15px}
@@ -223,7 +222,7 @@ export function renderHubPage(o: { origin: string; cards: Card[] }): string {
     .map(
       (c) => `<li><a href="/${c.year}">
     <div class="photo sheet lift"><div class="img"><img src="${coverThumb(c.year)}" alt="Cover of our ${c.year} card" loading="lazy"></div><div class="stripe" aria-hidden="true">${STRIPE.map(() => "<i></i>").join("")}</div></div>
-    <p class="year">${c.year}<span class="dot">.</span></p>
+    <p class="year">${c.year}<span class="dot2" role="img" aria-label="."></span></p>
     <p class="note">${esc(c.description)}</p>
   </a></li>`,
     )
@@ -396,7 +395,7 @@ export function renderCardPage(o: { origin: string; card: Card; manifest: ZineMa
     body: `${topBar({ back: true })}
 <main class="wrap">
   <header class="head">
-    <h1>${esc(card.title)}<span class="dot">.</span></h1>
+    <h1>${esc(card.title)}<span class="dot2" role="img" aria-label="."></span></h1>
     <p>${esc(card.description)}</p>
   </header>
 
