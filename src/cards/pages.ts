@@ -66,7 +66,7 @@ ${STRIPE.map((c, i) => `.stripe i:nth-child(${i + 1}){background:var(--${c})}`).
 @keyframes bob{50%{transform:translateY(-5px)}}
 @keyframes wiggle{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 footer.foot{margin-top:auto;padding:56px 0 30px;text-align:center;color:var(--ink-soft);font-size:14px}
-footer.foot .stripe{width:120px;height:6px;margin:0 auto 12px;border-radius:3px;overflow:hidden}
+footer.foot .squiggle{display:block;margin:0 auto 12px;overflow:visible}
 `;
 
 // Six little drawings on their color bars (also on the 2026 card).
@@ -128,7 +128,12 @@ const topBar = (opts: { back?: boolean } = {}) => `<div class="wrap"><nav class=
   <a class="close" href="/logout">Close cards</a>
 </nav></div>`;
 
-const footer = `<footer class="foot"><div class="stripe" aria-hidden="true">${STRIPE.map(() => "<i></i>").join("")}</div>with love, ${esc(CARD_FROM)}</footer>`;
+/** A hand-drawn wave in the six card colours, so the sign-off doesn't repeat the colour bars above it. */
+const SQUIGGLE_STOPS = STRIPE.map((c, i) =>
+  [i, i + 1].map((n) => `<stop offset="${(n / STRIPE.length).toFixed(3)}" style="stop-color:var(--${c})"/>`).join(""),
+).join("");
+const SQUIGGLE = `<svg class="squiggle" viewBox="0 0 132 12" width="132" height="12" aria-hidden="true" focusable="false"><defs><linearGradient id="sq-c" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="126" y2="0">${SQUIGGLE_STOPS}</linearGradient></defs><path d="M6 6q5 -5 10 0${"t10 0".repeat(11)}" fill="none" stroke="url(#sq-c)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const footer = `<footer class="foot">${SQUIGGLE}with love, ${esc(CARD_FROM)}</footer>`;
 
 // ── Gate ──────────────────────────────────────────────────────────────────────
 
