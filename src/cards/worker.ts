@@ -223,10 +223,20 @@ function gate(
  * password check (the public social image aside), so caching never exposes a gated file.
  */
 const EDGE_TTL = 6 * 60 * 60;
+/**
+ * Site cards (like 2026) keep getting edits, so their files stay in the edge cache for a
+ * minute only: a new upload shows within about a minute. Each file is still read from R2 at
+ * most once a minute per location, which stays far inside the free tier for a card's traffic.
+ */
+const SITE_EDGE_TTL = 60;
 const edgeCache = () => (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
 const edgeKey = (key: string) => new Request(`https://${CARDS_HOST}/__r2-cache/${key}`);
 
-async function readR2(bucket: R2BucketLike | undefined, key: string): Promise<Response | null> {
+async function readR2(
+  bucket: R2BucketLike | undefined,
+  key: string,
+  ttl: number = EDGE_TTL,
+): Promise<Response | null> {
   const cache = edgeCache();
   const ck = edgeKey(key);
   const hit = cache ? await cache.match(ck).catch(() => undefined) : undefined;
@@ -239,7 +249,7 @@ async function readR2(bucket: R2BucketLike | undefined, key: string): Promise<Re
       "Content-Type": obj.httpMetadata?.contentType || typeOf(key),
       "Content-Length": String(obj.size),
       ...(obj.httpEtag ? { ETag: obj.httpEtag } : {}),
-      "Cache-Control": `public, max-age=${EDGE_TTL}`,
+      "Cache-Control": `public, max-age=${ttl}`,
     },
   });
   if (!cache) return res;
@@ -304,13 +314,14 @@ async function serveR2(
   key: string,
   cache: string,
   extra: Record<string, string> = {},
+  ttl: number = EDGE_TTL,
 ) {
   const range = request.method === "GET" ? parseRange(request.headers.get("Range")) : null;
   if (range && bucket) {
     const partial = await serveRange(bucket, key, range, cache, extra);
     if (partial !== undefined) return partial;
   }
-  const src = await readR2(bucket, key);
+  const src = await readR2(bucket, key, ttl);
   if (!src) return null;
   const etag = src.headers.get("ETag");
   if (etag && request.headers.get("If-None-Match") === etag) {
@@ -466,14 +477,21 @@ async function serveSite(
   }
   if (key === "" || key.endsWith("/")) key += "index.html";
   if (!safeKey(key)) return text("Not found", 404);
+  // Files with a content hash in their name never change; everything else revalidates
+  // (ETag → 304), so a returning visitor sees a new upload on the next load.
   const cacheFor = (k: string) =>
-    k.endsWith(".html")
-      ? "private, no-cache"
-      : /[.-][A-Za-z0-9_-]{8,}\.[a-z0-9]+$/.test(k)
-        ? "private, max-age=31536000, immutable"
-        : "private, max-age=3600";
+    /[.-][A-Za-z0-9_-]{8,}\.[a-z0-9]+$/.test(k) && !k.endsWith(".html")
+      ? "private, max-age=31536000, immutable"
+      : "private, no-cache";
   const base = `cards/${card.year}/site/`;
-  const direct = await serveR2(request, e.CARDS_BUCKET, base + key, cacheFor(key));
+  const direct = await serveR2(
+    request,
+    e.CARDS_BUCKET,
+    base + key,
+    cacheFor(key),
+    {},
+    SITE_EDGE_TTL,
+  );
   if (direct) return direct;
   // folder/index.html, then the SPA fallback for client-side routes (paths without a file extension)
   if (!extOf(key)) {
@@ -482,9 +500,18 @@ async function serveSite(
       e.CARDS_BUCKET,
       `${base}${key}/index.html`,
       "private, no-cache",
+      {},
+      SITE_EDGE_TTL,
     );
     if (nested) return nested;
-    const spa = await serveR2(request, e.CARDS_BUCKET, `${base}index.html`, "private, no-cache");
+    const spa = await serveR2(
+      request,
+      e.CARDS_BUCKET,
+      `${base}index.html`,
+      "private, no-cache",
+      {},
+      SITE_EDGE_TTL,
+    );
     if (spa) return spa;
   }
   return text("Not found", 404);
