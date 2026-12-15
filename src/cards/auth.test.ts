@@ -202,3 +202,33 @@ describe("video byte ranges", () => {
     expect(await whole!.text()).toBe("0123456789");
   });
 });
+
+describe("site-card caching", () => {
+  test("a ?v= address is kept for good; a plain one revalidates", async () => {
+    const bucket = {
+      async get(key: string) {
+        if (key !== "cards/2026/site/media/a.jpg") return null;
+        return {
+          body: new Response("img").body!,
+          httpEtag: '"e"',
+          size: 3,
+          httpMetadata: { contentType: "image/jpeg" },
+          json: async () => ({}) as never,
+        };
+      },
+    };
+    const env = { CARDS_BUCKET: bucket, CARDS_COOKIE_SECRET: "s" };
+    const cookie = `tz_cards=${await signSession("s")}`;
+    const get = (q: string) =>
+      handleCards(
+        new Request("https://cards.traviszane.com/2026/media/a.jpg" + q, { headers: { Cookie: cookie } }),
+        env,
+      );
+    const versioned = await get("?v=20261215141343");
+    expect(versioned?.status).toBe(200);
+    expect(versioned?.headers.get("Cache-Control")).toBe("private, max-age=31536000, immutable");
+    for (const q of ["", "?v=bad/value"]) {
+      expect((await get(q))?.headers.get("Cache-Control")).toBe("private, no-cache");
+    }
+  });
+});

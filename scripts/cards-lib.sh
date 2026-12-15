@@ -39,18 +39,29 @@ content_type() {
 }
 
 # r2_put <local file> <key in bucket>
+# Each try gets 2 minutes and a stuck or failed upload is tried 3 times: a single upload can
+# hang for good on a flaky connection, which once left a card half-published.
 r2_put() {
-  (cd "$REPO_ROOT" && npx --no-install wrangler r2 object put "$CARDS_BUCKET_NAME/$2" \
-    --file "$1" --content-type "$(content_type "$1")" "--$CARDS_R2" >/dev/null) \
-    || die "upload failed: $2"
-  echo "  ↑ $2"
+  local try limit=()
+  command -v timeout >/dev/null && limit=(timeout 120)
+  for try in 1 2 3; do
+    if (cd "$REPO_ROOT" && "${limit[@]}" npx --no-install wrangler r2 object put "$CARDS_BUCKET_NAME/$2" \
+      --file "$1" --content-type "$(content_type "$1")" "--$CARDS_R2" >/dev/null 2>&1); then
+      echo "  ↑ $2"; return 0
+    fi
+    echo "  … retrying $2 ($try)" >&2
+  done
+  die "upload failed: $2"
 }
 
 # r2_put_dir <local dir> <key prefix>
+# HTML goes last: a page only points at new files once they are all in the bucket, so a
+# visitor never gets a new page with old (or missing) scripts, styles or photos.
 r2_put_dir() {
   local dir="$1" prefix="$2" f rel
   while IFS= read -r -d '' f; do
     rel="${f#"$dir"/}"
     r2_put "$f" "$prefix$rel"
-  done < <(find "$dir" -type f ! -name '.DS_Store' -print0 | sort -z)
+  done < <(find "$dir" -type f ! -name '.DS_Store' ! -name '*.html' -print0 | sort -z; \
+           find "$dir" -type f -name '*.html' -print0 | sort -z)
 }
