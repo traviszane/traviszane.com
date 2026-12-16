@@ -71,6 +71,7 @@ ${STRIPE.map((c, i) => `.stripe i:nth-child(${i + 1}){background:var(--${c})}`).
 @keyframes bob{50%{transform:translateY(-5px)}}
 @keyframes wiggle{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 footer.foot{margin-top:auto;padding:56px 0 30px;text-align:center;color:var(--ink-soft);font-size:14px}
+footer.foot .copy{display:block;margin-top:10px;font-size:10px;letter-spacing:.04em;opacity:.4}
 footer.foot .squiggle{display:block;margin:0 auto 12px;overflow:visible}
 `;
 
@@ -145,7 +146,7 @@ const SQUIGGLE_STOPS = STRIPE.map((c, i) =>
   [i, i + 1].map((n) => `<stop offset="${(n / STRIPE.length).toFixed(3)}" style="stop-color:var(--${c})"/>`).join(""),
 ).join("");
 const SQUIGGLE = `<svg class="squiggle" viewBox="0 0 132 12" width="132" height="12" aria-hidden="true" focusable="false"><defs><linearGradient id="sq-c" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="126" y2="0">${SQUIGGLE_STOPS}</linearGradient></defs><path d="M6 6q5 -5 10 0${"t10 0".repeat(11)}" fill="none" stroke="url(#sq-c)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const footer = `<footer class="foot">${SQUIGGLE}${tr("with love, Travis (& Mijael)", "con amor, Travis (y Mijael)", "愛をこめて、Travis（& Mijael）")}</footer>`;
+const footer = `<footer class="foot">${SQUIGGLE}${tr("with love, Travis (& Mijael)", "con amor, Travis (y Mijael)", "愛をこめて、Travis（& Mijael）")}<small class="copy">© 2026 Travis Zane</small></footer>`;
 
 // ── Gate ──────────────────────────────────────────────────────────────────────
 
@@ -225,6 +226,7 @@ const HUB_CSS = `
 .intro h1{font-size:clamp(44px,8vw,76px)}
 .by{font:500 12px/1 Figtree,sans-serif;letter-spacing:.02em;color:var(--ink-soft);text-decoration:none;margin-left:10px;white-space:nowrap;vertical-align:.35em}.by:hover{color:var(--ink);text-decoration:underline}
 .intro p{margin:14px 0 0;font-size:19px;color:var(--ink-soft)}
+.intro p.fine{margin:6px 0 0;font-size:13px;letter-spacing:.01em}
 .hub-things{max-width:560px;margin:0 0 40px}
 .grid{list-style:none;margin:0;padding:0;display:grid;gap:36px 28px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .grid a{display:block;color:inherit;text-decoration:none}
@@ -302,7 +304,8 @@ export function renderHubPage(o: { origin: string; cards: Card[]; authed: boolea
 <main class="wrap">
   <header class="intro">
     <h1>${tr("Travis & Mijael’s", "Las tarjetas navideñas", "TravisとMijaelの")}<br>${tr("Holiday Cards", "de Travis y Mijael", "ホリデーカード")}<span class="dot2" role="img" aria-label="."></span><a class="by" href="https://traviszane.com" target="_blank" rel="noopener">${tr("by Travis Zane", "por Travis Zane", "Travis Zane作")}</a></h1>
-    <p>${tr("Every year Travis & Mijael make a holiday card. Read them at your leisure!", "Cada año, Travis y Mijael hacen una tarjeta navideña. ¡Léanlas con calma!", "TravisとMijaelは毎年ホリデーカードを作っています。ゆっくり読んでね！")}</p>
+    <p>${tr("Every year Travis (& Mijael...)* create a custom holiday card. Read them at your leisure!", "Cada año, Travis (y Mijael...)* crea una tarjeta navideña hecha a mano. ¡Léanlas con calma!", "毎年Travis（& Mijael…）*がオリジナルのホリデーカードを作っています。ゆっくり読んでね！")}</p>
+    <p class="fine">${tr("*If any physical labor is involved", "*Si hay que hacer algún trabajo físico", "*体を動かす作業があるときだけ")}</p>
   </header>
   <div class="hub-things">${THINGS}</div>
   <ul class="grid">${items}</ul>
