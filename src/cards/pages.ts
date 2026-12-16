@@ -299,7 +299,7 @@ const ABOUT_PS_JA = "P.S. パスワードはすべてのカード共通なので
 /** Spanish and Japanese for each card's one-line description (cards.json holds the English). */
 const DESC_I18N: Record<string, [string, string]> = {
   "2026": ["Una carta probablemente demasiado larga, con texto interactivo y contenido multimedia dinámico.", "たぶん長すぎる手紙。インタラクティブなテキストと、動く写真や動画付き。"],
-  "2025": ["Un pequeño zine impreso que mandamos a familia y amigos (con la opción, siempre vigente, de reimprimirlo y doblarlo tú mismo).", "家族や友達に送った小さなプリントZINE（いつでも印刷し直して自分で折れるオプション付き）。"],
+  "2025": ["Un pequeño zine impreso que enviamos por correo a familia y amigos (con la opción, siempre vigente, de reimprimirlo y doblarlo tú mismo).", "家族や友達に郵送した小さなプリントZINE（いつでも印刷し直して自分で折れるオプション付き）。"],
 };
 const desc = (c: Card) => {
   const t = DESC_I18N[String(c.year)];
