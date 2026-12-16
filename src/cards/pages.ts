@@ -50,7 +50,8 @@ h1,h2,h3{font-family:Gloock,Georgia,serif;font-weight:400;letter-spacing:-.01em;
 .top .nav-l{display:flex;gap:18px}
 .top .nav-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .langs{display:inline-flex;padding:3px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line)}
-.langs button{border:0;background:none;color:var(--ink-soft);font:600 13px/1 Figtree,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer}
+.langs button{border:0;background:none;color:var(--ink-soft);font:600 13px/1 Figtree,sans-serif;padding:8px 0;min-width:42px;text-align:center;border-radius:999px;cursor:pointer}
+.langs button[data-lang=ja]{padding-right:6px}
 .langs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(var(--shadow),.18)}
 .top .close{font:600 12px/1 Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;border:1.5px solid var(--line);border-radius:999px;padding:9px 14px}.top .close:hover{border-color:var(--ink)}
 .brand{font-family:Gloock,Georgia,serif;color:var(--ink)!important;font-size:20px;line-height:1.2;white-space:nowrap}
@@ -360,7 +361,8 @@ const CARD_CSS = `
 .where{margin:0;font-weight:700}.where span{font-weight:400;color:var(--ink-soft)}
 .tools{display:flex;gap:10px;align-items:center}
 .langs{display:inline-flex;padding:3px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line)}
-.langs button{border:0;background:none;color:var(--ink-soft);font:600 14px/1 Figtree,sans-serif;padding:9px 14px;border-radius:999px;cursor:pointer}
+.langs button{border:0;background:none;color:var(--ink-soft);font:600 14px/1 Figtree,sans-serif;padding:9px 0;min-width:48px;text-align:center;border-radius:999px;cursor:pointer}
+.langs button[data-lang=ja]{padding-right:6px}
 .langs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(var(--shadow),.18)}
 .stage{display:flex;align-items:center;justify-content:center;gap:18px}
 .book{display:flex;filter:drop-shadow(0 22px 26px rgba(var(--shadow),.28))}
