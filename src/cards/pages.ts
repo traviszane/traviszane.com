@@ -53,7 +53,13 @@ h1,h2,h3{font-family:Gloock,Georgia,serif;font-weight:400;letter-spacing:-.01em;
 .langs button{border:0;background:none;color:var(--ink-soft);font:600 13px/1 Figtree,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer}
 .langs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(var(--shadow),.18)}
 .top .close{font:600 12px/1 Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;border:1.5px solid var(--line);border-radius:999px;padding:9px 14px}.top .close:hover{border-color:var(--ink)}
-.brand{font-family:Gloock,Georgia,serif;color:var(--ink)!important;font-size:20px;line-height:1.2}.brand .b-red,.brand .b-green{white-space:nowrap}.brand .b-red{color:#9e4330}.brand .b-green{color:#3f6a47}
+.brand{font-family:Gloock,Georgia,serif;color:var(--ink)!important;font-size:20px;line-height:1.2;white-space:nowrap}
+.brand .morph{display:inline-grid;position:relative;vertical-align:bottom}.brand .w-hol,.brand .w-liv{grid-area:1/1;white-space:nowrap}
+.brand .w-hol{color:#9e4330;visibility:hidden}.brand .w-liv{color:#3f6a47}.brand .lh,.brand .ll{display:inline-block}.brand .fz{display:none}
+@media (prefers-reduced-motion:no-preference){.brand.play .w-hol{visibility:visible}.brand.play .lh{animation:foam-out .7s cubic-bezier(.4,0,.6,1) calc(.7s + var(--i) * 60ms) both}.brand.play .ll{animation:crystal-in .9s cubic-bezier(.2,.8,.2,1) calc(1.05s + var(--i) * 70ms) both}.brand.play .w-liv .dot2{animation:crystal-in .9s cubic-bezier(.2,.8,.2,1) 1.5s both}.brand.play .fz{display:block;position:absolute;left:var(--x);top:50%;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);pointer-events:none;animation:fizz 1.1s ease-out var(--d) both}}
+@keyframes foam-out{0%{opacity:1;transform:none;filter:none;color:#9e4330}45%{color:var(--apricot)}100%{opacity:0;transform:translateY(-.35em) scale(.4);filter:blur(3px);color:var(--sunflower)}}
+@keyframes crystal-in{0%{opacity:0;transform:translateY(.25em) scale(1.4);filter:blur(5px);color:var(--sunflower)}55%{opacity:1;color:var(--sage)}100%{opacity:1;transform:none;filter:none;color:#3f6a47}}
+@keyframes fizz{0%{opacity:0;transform:translateY(.2em) scale(.3)}25%{opacity:.85}100%{opacity:0;transform:translate(var(--dx),-.9em) scale(1)}}
 .eyebrow{font:600 12px/1.4 Figtree,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;background:var(--ink);color:var(--card);font:600 15px/1 Figtree,sans-serif;padding:14px 24px;text-decoration:none;cursor:pointer}
@@ -132,8 +138,18 @@ ${o.script ? `<script>${o.script}</script>` : ""}
 </html>`;
 }
 
+/** "happy holidays" foams into "happy living": plays on load, on hover, on a tap and when it scrolls back into view (BRAND_JS). Reduced motion: "happy living" still. */
+const letters = (w: string, cls: string) => [...w].map((ch, i) => `<span class="${cls}" style="--i:${i}">${ch}</span>`).join("");
+const FIZZ = [
+  ["4%", ".22em", "var(--tomato)", ".85s", "-.1em"], ["18%", ".16em", "var(--sunflower)", ".95s", ".15em"], ["32%", ".26em", "var(--lavender)", "1s", "-.05em"],
+  ["48%", ".18em", "var(--apricot)", "1.08s", ".2em"], ["62%", ".24em", "var(--sage)", "1.15s", "-.15em"], ["78%", ".15em", "var(--cobalt)", "1.22s", ".1em"],
+  ["90%", ".2em", "var(--pink)", "1.3s", "-.08em"],
+].map(([x, sz, c, d, dx]) => `<i class="fz" style="--x:${x};--s:${sz};--c:${c};--d:${d};--dx:${dx}"></i>`).join("");
+const BRAND = `<a class="brand play" href="/" aria-label="happy holidays, happy living"><span aria-hidden="true">happy <span class="morph"><span class="w-hol">${letters("holidays", "lh")}</span><span class="w-liv">${letters("living", "ll")}<span class="dot2"></span></span>${FIZZ}</span></span></a>`;
+const BRAND_JS = `(function(){var b=document.querySelector(".brand");if(!b||!window.matchMedia||!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;var busy=true,t=setTimeout(function(){busy=false},2700),seen=true;function play(){if(busy)return;busy=true;b.classList.remove("play");void b.offsetWidth;b.classList.add("play");clearTimeout(t);t=setTimeout(function(){busy=false},2700)}b.addEventListener("mouseenter",play);b.addEventListener("click",function(e){if(location.pathname==="/"){e.preventDefault();play()}});if("IntersectionObserver"in window)new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!seen)play();seen=e.isIntersecting})}).observe(b)})();`;
+
 const topBar = (opts: { back?: boolean; authed?: boolean; langs?: boolean } = {}) => `<div class="wrap"><nav class="top">
-  ${opts.back ? `<span class="nav-l"><a href="/">← All holiday cards</a><a href="/#about">About</a></span>` : `<a class="brand" href="/"><span class="b-red">happy holidays,</span> <span class="b-green">happy living</span><span class="dot2" role="img" aria-label="."></span></a>`}
+  ${opts.back ? `<span class="nav-l"><a href="/">← All holiday cards</a><a href="/#about">About</a></span>` : `${BRAND}`}
   <span class="nav-r">${opts.langs ? LANG_PICKER : ""}${opts.authed === false ? "" : `<a class="close" href="/logout">${tr("Close cards", "Cerrar tarjetas", "カードを閉じる")}</a>`}</span>
 </nav></div>`;
 
@@ -258,15 +274,15 @@ html,body{overflow-x:clip}
 
 /** About the cards, in Travis's words (shown on the hub, which is public). */
 const ABOUT = [
-  "Holiday cards are a tradition that I saw my mom, her friends, and our family exchange ever since I was a kid. I loved getting to peek into the lives of the relatives we saw every now and then, placing the faces of my cousins and aunts in little collages, and watching the inside of our front door become a tapestry of letters from people around the country (and sometimes the globe!). In a world where everything is fast, shared on social media, and updated on the daily, there is something precious and lasting about creating a card meant solely for the people in your life, and doing so once a year. So...This is me carrying on the torch for my generation! However, since I am obsessive over the things I create, I wanted to make each holiday card a little art project for myself, combining the things I love most: sometimes print, sometimes design, sometimes video, sometimes code, sometimes (insert a new passion or hobby): every year will be different!",
+  "Holiday cards are a tradition that I saw my mom, her friends, and our family exchange ever since I was a kid. I loved getting to peek into the lives of the relatives we saw every now and then, placing the faces of my cousins and aunts in little collages, and watching the inside of our front door become a tapestry of letters from people around the country (and sometimes the globe!). In a world where everything is fast, shared on social media, and updated on the daily, there is something precious and lasting about creating a card meant solely for the people in your life, and doing so once a year. So...This is me carrying on the torch! However, since I am obsessive over the things I create, I wanted to make each holiday card a little art project for myself, combining the things I love most: sometimes print, sometimes design, sometimes video, sometimes code, sometimes (insert a new passion or hobby). Every year will be different!",
 ];
 const ABOUT_PS = "P.S. The password is global for all cards, so feel free to view the ones from previous years as well.";
 const ABOUT_ES = [
-  "Las tarjetas navideñas son una tradición que vi a mi mamá, a sus amigas y a nuestra familia intercambiar desde que era niño. Me encantaba asomarme a la vida de los parientes que veíamos de vez en cuando, acomodar las caras de mis primos y tías en pequeños collages, y ver cómo el interior de nuestra puerta se convertía en un tapiz de cartas de gente de todo el país (¡y a veces del mundo!). En un mundo donde todo es rápido, se comparte en redes sociales y se actualiza a diario, hay algo precioso y duradero en crear una tarjeta pensada solo para las personas de tu vida, y hacerlo una vez al año. Así que... ¡aquí estoy, llevando la antorcha por mi generación! Pero como me obsesiono con las cosas que creo, quise que cada tarjeta navideña fuera un pequeño proyecto de arte para mí, combinando lo que más me gusta: a veces impresión, a veces diseño, a veces video, a veces código, a veces (inserta aquí una nueva pasión o pasatiempo): ¡cada año será distinto!",
+  "Las tarjetas navideñas son una tradición que vi a mi mamá, a sus amigas y a nuestra familia intercambiar desde que era niño. Me encantaba asomarme a la vida de los parientes que veíamos de vez en cuando, acomodar las caras de mis primos y tías en pequeños collages, y ver cómo el interior de nuestra puerta se convertía en un tapiz de cartas de gente de todo el país (¡y a veces del mundo!). En un mundo donde todo es rápido, se comparte en redes sociales y se actualiza a diario, hay algo precioso y duradero en crear una tarjeta pensada solo para las personas de tu vida, y hacerlo una vez al año. Así que... ¡aquí estoy, llevando la antorcha! Pero como me obsesiono con las cosas que creo, quise que cada tarjeta navideña fuera un pequeño proyecto de arte para mí, combinando lo que más me gusta: a veces impresión, a veces diseño, a veces video, a veces código, a veces (inserta aquí una nueva pasión o pasatiempo). ¡Cada año será distinto!",
 ];
 const ABOUT_PS_ES = "P.D. La contraseña es la misma para todas las tarjetas, así que siéntanse libres de ver también las de años anteriores.";
 const ABOUT_JA = [
-  "ホリデーカードは、子どものころから母や母の友だち、そして家族が送り合っているのを見てきた伝統です。ときどきしか会えない親戚の暮らしをのぞいたり、いとこやおばさんたちの顔を小さなコラージュにしたり、玄関のドアの内側が国じゅう（ときには世界じゅう！）から届いた手紙でタペストリーのようになっていくのを眺めたりするのが大好きでした。なんでも速くて、SNSでシェアされて、毎日更新される世の中で、自分の大切な人たちのためだけに年に一度カードを作ることには、かけがえのない、長く残るものがあると思います。というわけで……これは、僕の世代としてそのバトンを受け継ぐ試みです！ ただ、作るものにはとことんこだわってしまうので、毎年のホリデーカードを自分のための小さなアートプロジェクトにすることにしました。好きなものを組み合わせて、あるときは印刷、あるときはデザイン、あるときは映像、あるときはコード、あるときは（新しい情熱や趣味をここに）。毎年ちがうものになります！",
+  "ホリデーカードは、子どものころから母や母の友だち、そして家族が送り合っているのを見てきた伝統です。ときどきしか会えない親戚の暮らしをのぞいたり、いとこやおばさんたちの顔を小さなコラージュにしたり、玄関のドアの内側が国じゅう（ときには世界じゅう！）から届いた手紙でタペストリーのようになっていくのを眺めたりするのが大好きでした。なんでも速くて、SNSでシェアされて、毎日更新される世の中で、自分の大切な人たちのためだけに年に一度カードを作ることには、かけがえのない、長く残るものがあると思います。というわけで……これは、僕がそのバトンを受け継ぐ試みです！ ただ、作るものにはとことんこだわってしまうので、毎年のホリデーカードを自分のための小さなアートプロジェクトにすることにしました。好きなものを組み合わせて、あるときは印刷、あるときはデザイン、あるときは映像、あるときはコード、あるときは（新しい情熱や趣味をここに）。毎年ちがうものになります！",
 ];
 const ABOUT_PS_JA = "P.S. パスワードはすべてのカード共通なので、過去のカードもぜひ見てみてね。";
 /** Spanish and Japanese for each card's one-line description (cards.json holds the English). */
@@ -302,7 +318,7 @@ export function renderHubPage(o: { origin: string; cards: Card[]; authed: boolea
     description: `Every year ${CARD_FROM} make a holiday card.`,
     ogImage: o.cards[0]?.ogImage,
     extraCss: HUB_CSS,
-    script: HUB_LANG_JS,
+    script: HUB_LANG_JS + BRAND_JS,
     body: `${topBar({ authed: o.authed, langs: true })}
 <main class="wrap">
   <header class="intro">
