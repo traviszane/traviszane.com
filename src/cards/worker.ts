@@ -423,7 +423,7 @@ export async function handleCards(request: Request, env: unknown): Promise<Respo
   );
   // The hub is public (which cards exist, and the About section); opening a card asks for the password.
   if (path === "/")
-    return html(request, renderHubPage({ origin: url.origin, cards: listedCards, authed }));
+    return html(request, renderHubPage({ origin: url.origin, cards: listedCards, authed, v: e.CF_VERSION_METADATA?.id }));
 
   if (!authed) {
     if (wantsPage(request, path))

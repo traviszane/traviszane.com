@@ -168,6 +168,8 @@ const tr = (en: string, es: string, ja: string) =>
   `<span data-en="${esc(en)}" data-es="${esc(es)}" data-ja="${esc(ja)}">${esc(en)}</span>`;
 const LANG_PICKER = `<span class="langs" role="group" aria-label="Language / Idioma / 言語"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button><button type="button" data-lang="ja" aria-pressed="false" lang="ja">JA</button></span>`;
 /** Same storage key as the 2026 card, so a language picked here carries into the card. */
+/** Lines the hub footnote's right edge up with the end of the subtitle's last line: on load, when fonts arrive, on resize and when the language changes. */
+const FINE_JS = `(function(){var p=document.querySelector(".intro .sub");if(!p)return;var s=p.querySelector("span[data-en]"),f=p.querySelector(".fine");if(!s||!f)return;function w(n){var r=document.createRange();r.selectNodeContents(n);return r}var h=document.querySelector(".intro h1"),by=h&&h.querySelector(".by"),dot=h&&h.querySelector(".dot2");function byFit(){if(!by||!dot)return;by.classList.remove("alone");if(by.getBoundingClientRect().top>dot.getBoundingClientRect().bottom-2)by.classList.add("alone")}function fit(){byFit();var rs=w(s).getClientRects();if(!rs.length)return;var last=rs[rs.length-1],pr=f.getBoundingClientRect(),fw=w(f).getBoundingClientRect().width;f.style.paddingRight=Math.max(0,Math.min(pr.right-last.right,pr.width-fw))+"px"}fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);addEventListener("resize",fit);new MutationObserver(fit).observe(s,{childList:true,characterData:true,subtree:true});if(h)new MutationObserver(fit).observe(h,{childList:true,characterData:true,subtree:true})})();`;
 const HUB_LANG_JS = `(function(){var K="card2026-lang",L="en";try{L=localStorage.getItem(K)||(navigator.language||"").slice(0,2).toLowerCase()}catch(e){}var q=/[?&]lang=(en|es|ja)\\b/i.exec(location.search);if(q)L=q[1].toLowerCase();if(!/^(en|es|ja)$/.test(L))L="en";function set(l,save){L=l;document.documentElement.lang=l;document.querySelectorAll("[data-en]").forEach(function(e){e.textContent=e.getAttribute("data-"+l)});document.querySelectorAll(".langs button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-lang")===l))});if(save)try{localStorage.setItem(K,l)}catch(e){}}document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){set(b.getAttribute("data-lang"),true)})});if(L!=="en")set(L,false)})();`;
 
 /** A hand-drawn wave in the six card colours, so the sign-off doesn't repeat the colour bars above it. */
@@ -254,9 +256,14 @@ const HUB_CSS = `
 .intro{padding:34px 0 34px;max-width:680px}
 .intro h1{font-size:clamp(44px,8vw,76px)}
 .by{font:500 12px/1 Figtree,sans-serif;letter-spacing:.02em;color:var(--ink-soft);text-decoration:none;margin-left:10px;white-space:nowrap;vertical-align:.35em}.by:hover{color:var(--ink);text-decoration:underline}
-.intro p{margin:14px 0 0;font-size:19px;color:var(--ink-soft);display:flow-root}
-/* the footnote sits at the right edge of the subtitle, on the last line when it fits, else right under it */
-.intro .fine{float:right;margin-left:16px;font-size:12px;line-height:inherit;letter-spacing:.01em;opacity:.85;white-space:nowrap}
+.intro{max-width:none}
+.intro h1{max-width:680px}
+/* when "by Travis Zane" doesn't fit after the title, it sits flush left right under it (FINE_JS adds .alone) */
+.intro .by.alone{display:block;width:max-content;margin:12px 0 0;vertical-align:0;line-height:1.2}
+/* the subtitle uses the full width (one line on desktop and tablets) and balances its lines when it has to wrap, so no word sits alone */
+.intro p{margin:14px 0 0;font-size:19px;color:var(--ink-soft);text-wrap:balance}
+/* the footnote goes under the subtitle and ends where the subtitle's last line ends (FINE_JS measures it) */
+.intro .fine{display:block;text-align:right;margin-top:2px;font-size:12px;line-height:1.4;letter-spacing:.01em;opacity:.85;white-space:nowrap}
 .hub-things{max-width:560px;margin:0 0 40px}
 .grid{list-style:none;margin:0;padding:0;display:grid;gap:36px 28px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .grid a{display:block;color:inherit;text-decoration:none}
@@ -311,11 +318,13 @@ const desc = (c: Card) => {
  * Opening a card asks for the password (one password and one sign-in for every card).
  * Logged out, the tiles show each card's public social image, never the gated cover.
  */
-export function renderHubPage(o: { origin: string; cards: Card[]; authed: boolean }): string {
+export function renderHubPage(o: { origin: string; cards: Card[]; authed: boolean; v?: string }): string {
+  // public pictures carry the deployed version, so a new social image shows right after `card-deploy` instead of an hour later from browser caches
+  const ogSrc = (src?: string) => (src && o.v ? `${src}?v=${encodeURIComponent(o.v.slice(0, 8))}` : src);
   const items = o.cards
     .map(
       (c) => `<li><a href="/${c.year}">
-    <div class="photo sheet lift${o.authed ? "" : " og"}"><div class="img"><img src="${o.authed ? coverThumb(c.year) : esc(c.ogImage)}" alt="Cover of our ${c.year} card" loading="lazy"></div><div class="stripe" aria-hidden="true">${STRIPE.map(() => "<i></i>").join("")}</div></div>
+    <div class="photo sheet lift${o.authed ? "" : " og"}"><div class="img"><img src="${o.authed ? coverThumb(c.year) : esc(ogSrc(c.ogImage) ?? "")}" alt="Cover of our ${c.year} card" loading="lazy"></div><div class="stripe" aria-hidden="true">${STRIPE.map(() => "<i></i>").join("")}</div></div>
     <p class="year">${c.year}<span class="dot2" role="img" aria-label="."></span></p>
     <p class="note">${desc(c)}</p>${o.authed ? "" : `
     <p class="lock">${LOCK}${tr("Password required", "Requiere contraseña", "パスワード必須")}</p>`}
@@ -329,12 +338,12 @@ export function renderHubPage(o: { origin: string; cards: Card[]; authed: boolea
     description: `Every year ${CARD_FROM} make a holiday card.`,
     ogImage: o.cards[0]?.ogImage,
     extraCss: HUB_CSS,
-    script: HUB_LANG_JS + BRAND_JS,
+    script: HUB_LANG_JS + BRAND_JS + FINE_JS,
     body: `${topBar({ authed: o.authed, langs: true })}
 <main class="wrap">
   <header class="intro">
     <h1>${tr("Travis & Mijael’s", "Las tarjetas navideñas", "TravisとMijaelの")}<br>${tr("Holiday Cards", "de Travis y Mijael", "ホリデーカード")}<span class="dot2" role="img" aria-label="."></span><a class="by" href="https://traviszane.com" target="_blank" rel="noopener">${tr("by Travis Zane", "por Travis Zane", "Travis Zane作")}</a></h1>
-    <p>${tr("Every year Travis (& Mijael...)* create a custom holiday card. Read them at your leisure!", "Cada año, Travis (y Mijael...)* crea una tarjeta navideña hecha a mano. ¡Léanlas con calma!", "毎年Travis（& Mijael…）*がオリジナルのホリデーカードを作っています。ゆっくり読んでね！")} <small class="fine">${tr("*If any physical labor is involved", "*Si hay que hacer algún trabajo físico", "*体を動かす作業があるときだけ")}</small></p>
+    <p class="sub">${tr("Every year Travis (& Mijael...)* create a custom holiday card. Read them at your leisure!", "Cada año, Travis (y Mijael...)* crea una tarjeta navideña hecha a mano. ¡Léanlas con calma!", "毎年Travis（& Mijael…）*がオリジナルのホリデーカードを作っています。ゆっくり読んでね！")} <small class="fine">${tr("*If any physical labor is involved", "*Si hay que hacer algún trabajo físico", "*体を動かす作業があるときだけ")}</small></p>
   </header>
   <div class="hub-things">${THINGS}</div>
   <ul class="grid">${items}</ul>
