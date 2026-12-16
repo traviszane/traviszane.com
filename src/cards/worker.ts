@@ -244,9 +244,10 @@ async function readR2(
   bucket: R2BucketLike | undefined,
   key: string,
   ttl: number = EDGE_TTL,
+  variant = "",
 ): Promise<Response | null> {
   const cache = edgeCache();
-  const ck = edgeKey(key);
+  const ck = edgeKey(key + variant);
   const hit = cache ? await cache.match(ck).catch(() => undefined) : undefined;
   if (hit) return hit;
   if (!bucket) return null;
@@ -323,13 +324,14 @@ async function serveR2(
   cache: string,
   extra: Record<string, string> = {},
   ttl: number = EDGE_TTL,
+  variant = "",
 ) {
   const range = request.method === "GET" ? parseRange(request.headers.get("Range")) : null;
   if (range && bucket) {
     const partial = await serveRange(bucket, key, range, cache, extra);
     if (partial !== undefined) return partial;
   }
-  const src = await readR2(bucket, key, ttl);
+  const src = await readR2(bucket, key, ttl, variant);
   if (!src) return null;
   const etag = src.headers.get("ETag");
   if (etag && request.headers.get("If-None-Match") === etag) {
@@ -495,14 +497,20 @@ async function serveSite(
     /[.-][A-Za-z0-9_-]{8,}\.[a-z0-9]+$/.test(k) && !k.endsWith(".html")
       ? "private, max-age=31536000, immutable"
       : "private, no-cache";
+  // An address with ?v=<publish version> (stamped by the card's build) is a new address on
+  // every publish, so browsers keep it for good and the edge cache keeps it for EDGE_TTL under
+  // that version: repeat views and popups skip the trip to the server and to R2.
+  const v = url.searchParams.get("v") ?? "";
+  const versioned = /^[A-Za-z0-9]{1,40}$/.test(v) && !key.endsWith(".html");
   const base = `cards/${card.year}/site/`;
   const direct = await serveR2(
     request,
     e.CARDS_BUCKET,
     base + key,
-    cacheFor(key),
+    versioned ? "private, max-age=31536000, immutable" : cacheFor(key),
     {},
-    SITE_EDGE_TTL,
+    versioned ? EDGE_TTL : SITE_EDGE_TTL,
+    versioned ? `?v=${v}` : "",
   );
   if (direct) return direct;
   // folder/index.html, then the SPA fallback for client-side routes (paths without a file extension)
