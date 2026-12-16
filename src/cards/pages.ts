@@ -123,9 +123,9 @@ ${o.script ? `<script>${o.script}</script>` : ""}
 </html>`;
 }
 
-const topBar = (opts: { back?: boolean } = {}) => `<div class="wrap"><nav class="top">
+const topBar = (opts: { back?: boolean; authed?: boolean } = {}) => `<div class="wrap"><nav class="top">
   ${opts.back ? `<a href="/">← All our cards</a>` : `<a class="brand" href="/">Holiday Cards<span class="dot2" role="img" aria-label="."></span></a>`}
-  <a class="close" href="/logout">Close cards</a>
+  ${opts.authed === false ? "" : `<a class="close" href="/logout">Close cards</a>`}
 </nav></div>`;
 
 /** A hand-drawn wave in the six card colours, so the sign-off doesn't repeat the colour bars above it. */
@@ -149,6 +149,8 @@ export interface GateOptions {
 
 const GATE_CSS = `
 main.gate{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 18px 20px}
+.gate .back{position:absolute;top:18px;left:22px;color:var(--ink-soft);text-decoration:none;font-weight:600;font-size:15px}.gate .back:hover{color:var(--ink);text-decoration:underline}
+main.gate{position:relative;padding-top:64px}
 .door{width:100%;max-width:460px}
 .door .sheet{padding:38px 34px 32px;text-align:center}
 .hello{margin:0 0 12px;font-weight:600;font-size:15px;color:var(--ink-soft);letter-spacing:.01em}
@@ -185,6 +187,7 @@ export function renderGatePage(o: GateOptions): string {
     ogImage: og?.ogImage,
     extraCss: GATE_CSS,
     body: `<main class="gate">
+  <a class="back" href="/">← All our cards</a>
   <div class="door">
     ${THINGS}
     <form class="sheet" method="post" action="/login">
@@ -220,15 +223,34 @@ const HUB_CSS = `
 .grid a:hover .photo{transform:translateY(-4px) rotate(-.6deg)}
 .year{margin:16px 0 0;font-family:Gloock,Georgia,serif;font-size:36px;line-height:1}
 .note{margin:6px 0 0;color:var(--ink-soft)}
+.photo.og .img{aspect-ratio:1200/630}
+.lock{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:14px;font-weight:600;color:var(--ink-soft)}
+.about{margin:72px 0 0;max-width:720px;padding:28px 30px 30px}
+.about h2{font-size:clamp(32px,5vw,44px);margin:0 0 12px}
+.about p{margin:0 0 14px;font-size:18px;line-height:1.6}
+.about .ps{margin:0;color:var(--ink-soft);font-size:16px}
+@media (max-width:600px){.about{padding:22px 20px 24px;margin-top:56px}.about p{font-size:17px}}
 `;
 
-export function renderHubPage(o: { origin: string; cards: Card[] }): string {
+/** About the cards, in Travis's words (shown on the hub, which is public). */
+const ABOUT = [
+  "Holiday cards are a tradition that I saw my mom, her friends, and our family exchange ever since I was a kid. I loved getting to peek into the lives of the relatives we saw every now and then, placing the faces of my cousins and aunts in little collages, and watching the inside of our front door become a tapestry of letters from people around the country (and sometimes the globe!). In a world where everything is fast, shared on social media, and updated on the daily, there is something precious and lasting about creating a card meant solely for the people in your life, and doing so once a year. So...This is me carrying on the torch for my generation! However, since I am obsessive over the things I create, I wanted to make each holiday card a little art project for myself, combining the things I love most: sometimes print, sometimes design, sometimes video, sometimes code, sometimes (insert a new passion or hobby): every year will be different!",
+];
+const ABOUT_PS = "P.S. The password is global for all cards, so feel free to view the previous ones as well.";
+
+/**
+ * The hub is public: anyone can see which cards exist and read the About section.
+ * Opening a card asks for the password (one password and one sign-in for every card).
+ * Logged out, the tiles show each card's public social image, never the gated cover.
+ */
+export function renderHubPage(o: { origin: string; cards: Card[]; authed: boolean }): string {
   const items = o.cards
     .map(
       (c) => `<li><a href="/${c.year}">
-    <div class="photo sheet lift"><div class="img"><img src="${coverThumb(c.year)}" alt="Cover of our ${c.year} card" loading="lazy"></div><div class="stripe" aria-hidden="true">${STRIPE.map(() => "<i></i>").join("")}</div></div>
+    <div class="photo sheet lift${o.authed ? "" : " og"}"><div class="img"><img src="${o.authed ? coverThumb(c.year) : esc(c.ogImage)}" alt="Cover of our ${c.year} card" loading="lazy"></div><div class="stripe" aria-hidden="true">${STRIPE.map(() => "<i></i>").join("")}</div></div>
     <p class="year">${c.year}<span class="dot2" role="img" aria-label="."></span></p>
-    <p class="note">${esc(c.description)}</p>
+    <p class="note">${esc(c.description)}</p>${o.authed ? "" : `
+    <p class="lock">${LOCK}Needs the password</p>`}
   </a></li>`,
     )
     .join("\n");
@@ -239,7 +261,7 @@ export function renderHubPage(o: { origin: string; cards: Card[] }): string {
     description: `Every year ${CARD_FROM} make a holiday card.`,
     ogImage: o.cards[0]?.ogImage,
     extraCss: HUB_CSS,
-    body: `${topBar()}
+    body: `${topBar({ authed: o.authed })}
 <main class="wrap">
   <header class="intro">
     <h1>Travis &amp; Mijael’s<br>Holiday Cards<span class="dot2" role="img" aria-label="."></span><a class="by" href="https://traviszane.com" target="_blank" rel="noopener">by Travis Zane</a></h1>
@@ -247,10 +269,17 @@ export function renderHubPage(o: { origin: string; cards: Card[] }): string {
   </header>
   <div class="hub-things">${THINGS}</div>
   <ul class="grid">${items}</ul>
+  <section class="about sheet" aria-labelledby="about-h">
+    <h2 id="about-h">About<span class="dot2" role="img" aria-label="."></span></h2>
+    ${ABOUT.map((p) => `<p>${esc(p)}</p>`).join("\n    ")}
+    <p class="ps">${esc(ABOUT_PS)}</p>
+  </section>
 </main>
 ${footer}`,
   });
 }
+
+const LOCK = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="currentColor" stroke="none"/><path d="M5.2 7V5.2a2.8 2.8 0 0 1 5.6 0V7"/></svg>`;
 
 // ── Zine card page ────────────────────────────────────────────────────────────
 
