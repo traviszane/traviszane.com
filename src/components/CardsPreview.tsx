@@ -1,7 +1,8 @@
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { FooterPopover } from "@/components/FooterPopover";
 
-// Footer "Cards" link (after "Prints"): hovering shows a small festive preview of the holiday cards site;
-// clicking or tapping goes to cards.traviszane.com, which asks for the password. Nothing private here.
+// Footer "Cards" (after "Prints"): a small festive popup about the holiday cards. Hover (mouse), click, tap or
+// Enter opens it (see FooterPopover); the popup links to cards.traviszane.com, which asks for the password.
+// Nothing private here.
 const CARDS_URL = "https://cards.traviszane.com";
 
 const Icon = ({ children, label }: { children: React.ReactNode; label: string }) => (
@@ -21,12 +22,9 @@ const ICONS = [
 
 export function CardsPreview({ className = "", side = "top" }: { className?: string; side?: "top" | "bottom" }) {
   return (
-    <HoverCard openDelay={150} closeDelay={150}>
-      <HoverCardTrigger asChild>
-        <a href={CARDS_URL} className={className}>Cards</a>
-      </HoverCardTrigger>
-      <HoverCardContent side={side} sideOffset={10} className="w-[300px] rounded-md border-border bg-card/95 p-4 backdrop-blur-sm">
-        <a href={CARDS_URL} className="group block normal-case tracking-normal">
+    <FooterPopover label="Cards" className={className} side={side}>
+      {(close) => (
+        <a href={CARDS_URL} onClick={close} className="group block normal-case tracking-normal">
           <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-primary">◆ Holiday cards</p>
           <div className="mt-3 flex items-center justify-between text-foreground/80" aria-hidden="true">
             {ICONS}
@@ -40,7 +38,7 @@ export function CardsPreview({ className = "", side = "top" }: { className?: str
             <span className="text-foreground transition-colors group-hover:text-primary whitespace-nowrap">Open the cards →</span>
           </p>
         </a>
-      </HoverCardContent>
-    </HoverCard>
+      )}
+    </FooterPopover>
   );
 }

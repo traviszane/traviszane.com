@@ -1,21 +1,18 @@
 import { Link } from "@tanstack/react-router";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { FooterPopover } from "@/components/FooterPopover";
 import { prints, PRINT_TIERS } from "@/data/prints";
 
-// Footer "Prints" link: hovering shows a small preview (three photos, sizes, starting price); clicking or tapping
-// goes to /prints. It's a preview with nothing to fill in, so it simply closes when the mouse leaves.
+// Footer "Prints": a popup with three photos, a line about the prints and the starting price. Hover (mouse),
+// click, tap or Enter opens it (see FooterPopover); the popup itself links to /prints.
 const PICKS = ["tokyo-dance", "throne", "the-after"];
 const from = Math.min(...Object.values(PRINT_TIERS).map((t) => t.printOnly.usd));
 
 export function PrintsPreview({ className = "", side = "top" }: { className?: string; side?: "top" | "bottom" }) {
   const picks = PICKS.map((id) => prints.find((p) => p.id === id)!).filter(Boolean);
   return (
-    <HoverCard openDelay={150} closeDelay={150}>
-      <HoverCardTrigger asChild>
-        <Link to="/prints" className={className}>Prints</Link>
-      </HoverCardTrigger>
-      <HoverCardContent side={side} sideOffset={10} className="w-[300px] rounded-md border-border bg-card/95 p-4 backdrop-blur-sm">
-        <Link to="/prints" className="group block normal-case tracking-normal">
+    <FooterPopover label="Prints" className={className} side={side}>
+      {(close) => (
+        <Link to="/prints" onClick={close} className="group block normal-case tracking-normal">
           <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-primary">◆ Photography</p>
           <div className="mt-3 grid grid-cols-3 gap-1.5">
             {picks.map((p) => (
@@ -31,7 +28,7 @@ export function PrintsPreview({ className = "", side = "top" }: { className?: st
             <span className="text-foreground transition-colors group-hover:text-primary">See all prints →</span>
           </p>
         </Link>
-      </HoverCardContent>
-    </HoverCard>
+      )}
+    </FooterPopover>
   );
 }
