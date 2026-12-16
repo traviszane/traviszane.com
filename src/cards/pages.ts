@@ -55,10 +55,10 @@ h1,h2,h3{font-family:Gloock,Georgia,serif;font-weight:400;letter-spacing:-.01em;
 .top .close{font:600 12px/1 Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;border:1.5px solid var(--line);border-radius:999px;padding:9px 14px}.top .close:hover{border-color:var(--ink)}
 .brand{font-family:Gloock,Georgia,serif;color:var(--ink)!important;font-size:20px;line-height:1.2;white-space:nowrap}
 .brand .morph{display:inline-grid;position:relative;vertical-align:bottom}.brand .w-hol,.brand .w-liv{grid-area:1/1;white-space:nowrap}
-.brand .w-hol{color:#9e4330;visibility:hidden}.brand .w-liv{color:#3f6a47}.brand .lh,.brand .ll{display:inline-block}.brand .fz{display:none}
-@media (prefers-reduced-motion:no-preference){.brand.play .w-hol{visibility:visible}.brand.play .lh{animation:foam-out .7s cubic-bezier(.4,0,.6,1) calc(.7s + var(--i) * 60ms) both}.brand.play .ll{animation:crystal-in .9s cubic-bezier(.2,.8,.2,1) calc(1.05s + var(--i) * 70ms) both}.brand.play .w-liv .dot2{animation:crystal-in .9s cubic-bezier(.2,.8,.2,1) 1.5s both}.brand.play .fz{display:block;position:absolute;left:var(--x);top:50%;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);pointer-events:none;animation:fizz 1.1s ease-out var(--d) both}}
-@keyframes foam-out{0%{opacity:1;transform:none;filter:none;color:#9e4330}45%{color:var(--apricot)}100%{opacity:0;transform:translateY(-.35em) scale(.4);filter:blur(3px);color:var(--sunflower)}}
-@keyframes crystal-in{0%{opacity:0;transform:translateY(.25em) scale(1.4);filter:blur(5px);color:var(--sunflower)}55%{opacity:1;color:var(--sage)}100%{opacity:1;transform:none;filter:none;color:#3f6a47}}
+.brand .w-hol{visibility:hidden}.brand .lh,.brand .ll{display:inline-block;color:var(--k)}.brand .fz{display:none}
+@media (prefers-reduced-motion:no-preference){.brand.play .w-hol{visibility:visible}.brand.play .lh{animation:foam-out .9s cubic-bezier(.4,0,.6,1) calc(.7s + var(--i) * 60ms) both}.brand.play .ll{animation:crystal-in .9s cubic-bezier(.2,.8,.2,1) calc(1.05s + var(--i) * 70ms) both}.brand.play .w-liv .dot2{animation:crystal-in .9s cubic-bezier(.2,.8,.2,1) 1.5s both}.brand.play .fz{display:block;position:absolute;left:var(--x);top:50%;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);pointer-events:none;animation:fizz 1.1s ease-out var(--d) both}}
+@keyframes foam-out{0%{opacity:1;transform:none;filter:none;color:var(--k)}100%{opacity:0;transform:translateY(-.35em) scale(.4);filter:blur(3px);color:var(--m)}}
+@keyframes crystal-in{0%{opacity:0;transform:translateY(.25em) scale(1.4);filter:blur(5px);color:var(--m)}55%{opacity:1}100%{opacity:1;transform:none;filter:none;color:var(--k)}}
 @keyframes fizz{0%{opacity:0;transform:translateY(.2em) scale(.3)}25%{opacity:.85}100%{opacity:0;transform:translate(var(--dx),-.9em) scale(1)}}
 .eyebrow{font:600 12px/1.4 Figtree,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -139,7 +139,16 @@ ${o.script ? `<script>${o.script}</script>` : ""}
 }
 
 /** "happy holidays" foams into "happy living": plays on load, on hover, on a tap and when it scrolls back into view (BRAND_JS). Reduced motion: "happy living" still. */
-const letters = (w: string, cls: string) => [...w].map((ch, i) => `<span class="${cls}" style="--i:${i}">${ch}</span>`).join("");
+/* Each word runs brick red to moss green, letter by letter (OKLCH steps, all at least 4.7:1 on the paper);
+   --m is the mirrored colour, so while the words swap the colours flow across into each other. */
+const BLEND: Record<number, string[]> = {
+  8: ["#9e4330", "#964b18", "#8b5300", "#7d5a00", "#6e610f", "#5d6625", "#4d6937", "#3f6a47"],
+  6: ["#9e4330", "#924e0c", "#805900", "#6b6214", "#546830", "#3f6a47"],
+};
+const letters = (w: string, cls: string) => {
+  const c = BLEND[w.length];
+  return [...w].map((ch, i) => `<span class="${cls}" style="--i:${i};--k:${c[i]};--m:${c[c.length - 1 - i]}">${ch}</span>`).join("");
+};
 const FIZZ = [
   ["4%", ".22em", "var(--tomato)", ".85s", "-.1em"], ["18%", ".16em", "var(--sunflower)", ".95s", ".15em"], ["32%", ".26em", "var(--lavender)", "1s", "-.05em"],
   ["48%", ".18em", "var(--apricot)", "1.08s", ".2em"], ["62%", ".24em", "var(--sage)", "1.15s", "-.15em"], ["78%", ".15em", "var(--cobalt)", "1.22s", ".1em"],
@@ -244,8 +253,9 @@ const HUB_CSS = `
 .intro{padding:34px 0 34px;max-width:680px}
 .intro h1{font-size:clamp(44px,8vw,76px)}
 .by{font:500 12px/1 Figtree,sans-serif;letter-spacing:.02em;color:var(--ink-soft);text-decoration:none;margin-left:10px;white-space:nowrap;vertical-align:.35em}.by:hover{color:var(--ink);text-decoration:underline}
-.intro p{margin:14px 0 0;font-size:19px;color:var(--ink-soft)}
-.intro .fine{font-size:12px;letter-spacing:.01em;opacity:.85;white-space:nowrap}
+.intro p{margin:14px 0 0;font-size:19px;color:var(--ink-soft);display:flow-root}
+/* the footnote sits at the right edge of the subtitle, on the last line when it fits, else right under it */
+.intro .fine{float:right;margin-left:16px;font-size:12px;line-height:inherit;letter-spacing:.01em;opacity:.85;white-space:nowrap}
 .hub-things{max-width:560px;margin:0 0 40px}
 .grid{list-style:none;margin:0;padding:0;display:grid;gap:36px 28px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .grid a{display:block;color:inherit;text-decoration:none}
