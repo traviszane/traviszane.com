@@ -1,6 +1,6 @@
 # Holiday cards: by hand
 
-cards.traviszane.com is the hub; cards.traviszane.com/<year> is each card. Everything is behind one shared password. Card files live in the private Cloudflare R2 bucket `tz-cards`, never in this (public) repo.
+cards.traviszane.com is the hub; cards.traviszane.com/<year> is each card. The hub page (titles, descriptions, preview pictures, About) is public; every card and its files are behind one shared password, and one sign-in opens them all. Card files live in the private Cloudflare R2 bucket `tz-cards`, never in this (public) repo.
 
 ## Once per computer
 ```bash

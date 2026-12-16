@@ -419,6 +419,10 @@ export async function handleCards(request: Request, env: unknown): Promise<Respo
     readCookie(request.headers.get("Cookie")),
     e.CARDS_COOKIE_SECRET,
   );
+  // The hub is public (which cards exist, and the About section); opening a card asks for the password.
+  if (path === "/")
+    return html(request, renderHubPage({ origin: url.origin, cards: listedCards, authed }));
+
   if (!authed) {
     if (wantsPage(request, path))
       return gate(request, url, {
@@ -428,7 +432,6 @@ export async function handleCards(request: Request, env: unknown): Promise<Respo
   }
 
   // ── Logged in ──
-  if (path === "/") return html(request, renderHubPage({ origin: url.origin, cards: listedCards }));
 
   const file = /^\/files\/(\d{4})\/(.+)$/.exec(path);
   if (file) {
