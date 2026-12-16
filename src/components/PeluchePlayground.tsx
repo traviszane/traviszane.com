@@ -302,9 +302,6 @@ export function PeluchePlayground() {
   const scene = scenes[sceneIdx]!;
   const [prevId, setPrevId] = useState<string | null>(null);
   // "New" places keep their name blurred until it's clicked
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-  useEffect(() => { try { setRevealed(new Set(JSON.parse(localStorage.getItem("peluche-revealed") ?? "[]"))); } catch { /* storage blocked */ } }, []);
-  const reveal = (id: string) => setRevealed((r) => { const n = new Set(r).add(id); try { localStorage.setItem("peluche-revealed", JSON.stringify([...n])); } catch { /* storage blocked */ } return n; });
   const [pos, setPos] = useState<P[]>(() => homes(scenes[0]!));
   // what's under each spot of the current picture (ground / water / tree / sky), read from the image itself
   const [terrain, setTerrain] = useState<{ id: string; map: TerrainMap } | null>(null);
@@ -670,7 +667,7 @@ export function PeluchePlayground() {
   return (
     <main className="min-h-screen bg-background pb-3">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 pt-3">
-        <StageSelect current={scene} onPick={changeScene} t={t} lang={lang} revealed={revealed} />
+        <StageSelect current={scene} onPick={changeScene} t={t} lang={lang} />
         <div className="relative ml-auto flex shrink-0 items-center gap-2 font-mono text-[11px] lowercase">
           <button type="button" aria-expanded={aboutOpen} onClick={() => setAboutOpen((o) => !o)} className={aboutOpen ? "font-bold text-foreground underline underline-offset-4" : "text-muted-foreground hover:text-foreground"}>{t("about")}</button>
           <span aria-hidden className="text-muted-foreground">☷</span>
@@ -699,7 +696,7 @@ export function PeluchePlayground() {
       <div ref={stage} data-night={light.night > 0.5 || undefined} style={{ ["--beat" as string]: `${60 / bpmOf(genre)}s` }} onPointerMove={wake} onPointerDown={wake} className="group @container relative mx-auto mt-2 aspect-[4/3] w-full sm:aspect-[16/10] max-w-6xl sm:max-w-[min(72rem,calc((100dvh-14rem)*1.6))] touch-none select-none overflow-hidden border-y-4 border-foreground sm:border-4">
         {traveling && (
           <div aria-live="polite" className="peluche-fadein pointer-events-none absolute left-1/2 top-1/2 z-[500] -translate-x-1/2 -translate-y-1/2 border-2 border-white/80 bg-neutral-950/85 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-white sm:text-xs">
-            ✈️ {lang === "es" ? "Viajando a" : "Traveling to"} {traveling.section === "new" && !revealed.has(traveling.id) ? "???" : t(traveling.label).split(",").pop()!.trim()}…
+            ✈️ {lang === "es" ? "Viajando a" : "Traveling to"} {t(traveling.label).split(",").pop()!.trim()}…
           </div>
         )}
         {/* each place's day picture with its night picture over it, faded together when you switch places */}
@@ -766,10 +763,8 @@ export function PeluchePlayground() {
             </>);
           })()}
         </div>
-        <h1 className={`pointer-events-none absolute transition-opacity duration-700 ${titleOn || (scene.section === "new" && !revealed.has(scene.id)) ? "opacity-100" : "opacity-0"} left-2 top-2 z-[400] font-mono text-[9px] uppercase tracking-[0.2em] sm:left-3 sm:top-3 sm:text-xs sm:tracking-[0.3em] text-white`}>
-          <span className="peluche-rainbow bg-neutral-950/85 px-2 py-1"><span className="peluche-rainbow-text">{lang === "es" ? "Parque de Peluches" : "Peluche Park"}</span><span className="text-white/50"> · </span>{scene.section === "new" && !revealed.has(scene.id)
-            ? <button type="button" onClick={() => reveal(scene.id)} className="peluche-reveal pointer-events-auto text-white" title={lang === "es" ? "Toca para revelar" : "Click to reveal"} aria-label={lang === "es" ? "Revelar el nombre del lugar" : "Reveal the place name"}><span aria-hidden>{t(scene.label)}</span></button>
-            : <span className="text-white">{t(scene.label)} <span className="normal-case tracking-normal">{flagOf(scene)}</span></span>}</span>
+        <h1 className={`pointer-events-none absolute transition-opacity duration-700 ${titleOn ? "opacity-100" : "opacity-0"} left-2 top-2 z-[400] font-mono text-[9px] uppercase tracking-[0.2em] sm:left-3 sm:top-3 sm:text-xs sm:tracking-[0.3em] text-white`}>
+          <span className="peluche-rainbow bg-neutral-950/85 px-2 py-1"><span className="peluche-rainbow-text">{lang === "es" ? "Parque de Peluches" : "Peluche Park"}</span><span className="text-white/50"> · </span><span className="text-white">{t(scene.label)} <span className="normal-case tracking-normal">{flagOf(scene)}</span></span></span>
         </h1>
         {plushies.map((p, i) => {
           const at = pos[i]!;

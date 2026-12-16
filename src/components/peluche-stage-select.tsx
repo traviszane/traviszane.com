@@ -6,7 +6,7 @@ import { SECTIONS, scenes, thumbOf, flagOf, type Scene } from "@/lib/peluche-sce
 
 const SECTION_ES: Record<string, string> = { New: "Nuevo", "Travel Log": "Bitácora", "???": "???", Home: "Casa" };
 
-export function StageSelect({ current, onPick, t, lang, revealed }: { current: Scene; onPick: (i: number) => void; t: (s: string) => string; lang: string; revealed: Set<string> }) {
+export function StageSelect({ current, onPick, t, lang }: { current: Scene; onPick: (i: number) => void; t: (s: string) => string; lang: string }) {
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState<Scene | null>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -34,7 +34,7 @@ export function StageSelect({ current, onPick, t, lang, revealed }: { current: S
             <div className="flex items-center gap-3 border-b-4 border-foreground px-3 py-2">
               <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">{es ? "Elige tu escenario" : "Select stage"}</span>
               <span aria-live="polite" className="peluche-rainbow min-w-0 flex-1 truncate bg-card px-2 py-1 text-center text-xs uppercase tracking-[0.2em] text-card-foreground sm:text-sm">
-                <span className={shown.section === "new" && !revealed.has(shown.id) ? "inline-block select-none blur-[5px]" : undefined}>{t(shown.label)}</span>{(shown.section !== "new" || revealed.has(shown.id)) && <span className="ml-1.5 normal-case tracking-normal">{flagOf(shown)}</span>}
+                <span>{t(shown.label)}</span><span className="ml-1.5 normal-case tracking-normal">{flagOf(shown)}</span>
               </span>
               <button type="button" onClick={() => setOpen(false)} aria-label={es ? "Cerrar" : "Close"} className="p-1 hover:bg-muted"><X className="size-4" /></button>
             </div>
@@ -52,12 +52,12 @@ export function StageSelect({ current, onPick, t, lang, revealed }: { current: S
                         const isNew = sec.id === "new";
                         return (
                           <li key={s.id} className="relative">
-                            <button type="button" aria-current={here} aria-label={isNew && !revealed.has(s.id) ? (es ? "Lugar sorpresa" : "Surprise place") : t(s.label)}
+                            <button type="button" aria-current={here} aria-label={t(s.label)}
                               onPointerEnter={() => setHover(s)} onFocus={() => setHover(s)}
                               onClick={() => { onPick(i); setOpen(false); }}
                               className={`group/tile relative block aspect-square w-full overflow-hidden border-2 outline-none transition-transform hover:z-10 hover:scale-110 focus-visible:z-10 focus-visible:scale-110 ${isNew ? "peluche-sparkle-border" : here ? "border-primary" : "border-foreground"} ${here ? "ring-4 ring-primary" : ""}`}>
                               <img src={thumbOf(s)} alt="" draggable={false} className={`pixelated size-full object-cover ${isNew && !here ? "saturate-150" : ""}`} />
-                              {(!isNew || revealed.has(s.id)) && <span aria-hidden className="absolute bottom-0.5 right-0.5 text-[13px] leading-none drop-shadow-[0_1px_1px_rgb(0_0_0/0.6)]">{flagOf(s)}</span>}
+                              <span aria-hidden className="absolute bottom-0.5 right-0.5 text-[13px] leading-none drop-shadow-[0_1px_1px_rgb(0_0_0/0.6)]">{flagOf(s)}</span>
                               {isNew && [0, 1, 2].map((k) => <span key={k} aria-hidden className="peluche-tile-spark" style={{ left: `${[14, 72, 40][k]}%`, top: `${[18, 30, 74][k]}%`, animationDelay: `${k * 0.55}s` }} />)}
                             </button>
                           </li>
