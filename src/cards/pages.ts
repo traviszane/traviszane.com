@@ -6,6 +6,7 @@
 import {
   CARD_FROM,
   coverThumb,
+  listedCards,
   ogTitle,
   printPdf,
   type Card,
@@ -52,7 +53,7 @@ h1,h2,h3{font-family:Gloock,Georgia,serif;font-weight:400;letter-spacing:-.01em;
 .langs button{border:0;background:none;color:var(--ink-soft);font:600 13px/1 Figtree,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer}
 .langs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(var(--shadow),.18)}
 .top .close{font:600 12px/1 Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;border:1.5px solid var(--line);border-radius:999px;padding:9px 14px}.top .close:hover{border-color:var(--ink)}
-.brand{font-family:Gloock,Georgia,serif;color:var(--ink)!important;font-size:20px;line-height:1.2}
+.brand{font-family:Gloock,Georgia,serif;color:var(--ink)!important;font-size:20px;line-height:1.2}.brand .b-red,.brand .b-green{white-space:nowrap}.brand .b-red{color:#9e4330}.brand .b-green{color:#3f6a47}
 .eyebrow{font:600 12px/1.4 Figtree,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;background:var(--ink);color:var(--card);font:600 15px/1 Figtree,sans-serif;padding:14px 24px;text-decoration:none;cursor:pointer}
@@ -70,8 +71,10 @@ ${STRIPE.map((c, i) => `.stripe i:nth-child(${i + 1}){background:var(--${c})}`).
 @media (prefers-reduced-motion:no-preference){.thing svg{animation:bob 3.2s ease-in-out infinite}${[2, 3, 4, 5, 6].map((n) => `.thing:nth-child(${n}) svg{animation-delay:-${(n - 1) * 0.5}s}`).join("")}.thing:hover svg{animation:wiggle .5s ease-in-out}.lift{transition:transform .3s cubic-bezier(.2,1,.3,1)}}
 @keyframes bob{50%{transform:translateY(-5px)}}
 @keyframes wiggle{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
-footer.foot{margin-top:auto;padding:56px 0 30px;text-align:center;color:var(--ink-soft);font-size:14px}
-footer.foot .copy{display:block;margin-top:10px;font-size:10px;letter-spacing:.04em;opacity:.4}
+footer.foot{position:relative;margin-top:auto;padding:56px 0 30px;text-align:center;color:var(--ink-soft);font-size:14px;line-height:23px}
+/* © sits at the right end of the sign-off line, barely there; on phones it tucks right under the sign-off */
+footer.foot .copy{position:absolute;right:max(22px,calc((100% - 1120px) / 2 + 22px));bottom:30px;font-size:10px;line-height:23px;letter-spacing:.04em;opacity:.22}
+@media (max-width:700px){footer.foot .copy{position:static;display:block;line-height:14px;margin-top:2px}}
 footer.foot .squiggle{display:block;margin:0 auto 12px;overflow:visible}
 `;
 
@@ -130,7 +133,7 @@ ${o.script ? `<script>${o.script}</script>` : ""}
 }
 
 const topBar = (opts: { back?: boolean; authed?: boolean; langs?: boolean } = {}) => `<div class="wrap"><nav class="top">
-  ${opts.back ? `<span class="nav-l"><a href="/">← All holiday cards</a><a href="/#about">About</a></span>` : `<a class="brand" href="/">happy holidays, happy living<span class="dot2" role="img" aria-label="."></span></a>`}
+  ${opts.back ? `<span class="nav-l"><a href="/">← All holiday cards</a><a href="/#about">About</a></span>` : `<a class="brand" href="/"><span class="b-red">happy holidays,</span> <span class="b-green">happy living</span><span class="dot2" role="img" aria-label="."></span></a>`}
   <span class="nav-r">${opts.langs ? LANG_PICKER : ""}${opts.authed === false ? "" : `<a class="close" href="/logout">${tr("Close cards", "Cerrar tarjetas", "カードを閉じる")}</a>`}</span>
 </nav></div>`;
 
@@ -226,7 +229,7 @@ const HUB_CSS = `
 .intro h1{font-size:clamp(44px,8vw,76px)}
 .by{font:500 12px/1 Figtree,sans-serif;letter-spacing:.02em;color:var(--ink-soft);text-decoration:none;margin-left:10px;white-space:nowrap;vertical-align:.35em}.by:hover{color:var(--ink);text-decoration:underline}
 .intro p{margin:14px 0 0;font-size:19px;color:var(--ink-soft)}
-.intro p.fine{margin:6px 0 0;font-size:13px;letter-spacing:.01em}
+.intro .fine{font-size:12px;letter-spacing:.01em;opacity:.85;white-space:nowrap}
 .hub-things{max-width:560px;margin:0 0 40px}
 .grid{list-style:none;margin:0;padding:0;display:grid;gap:36px 28px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .grid a{display:block;color:inherit;text-decoration:none}
@@ -304,8 +307,7 @@ export function renderHubPage(o: { origin: string; cards: Card[]; authed: boolea
 <main class="wrap">
   <header class="intro">
     <h1>${tr("Travis & Mijael’s", "Las tarjetas navideñas", "TravisとMijaelの")}<br>${tr("Holiday Cards", "de Travis y Mijael", "ホリデーカード")}<span class="dot2" role="img" aria-label="."></span><a class="by" href="https://traviszane.com" target="_blank" rel="noopener">${tr("by Travis Zane", "por Travis Zane", "Travis Zane作")}</a></h1>
-    <p>${tr("Every year Travis (& Mijael...)* create a custom holiday card. Read them at your leisure!", "Cada año, Travis (y Mijael...)* crea una tarjeta navideña hecha a mano. ¡Léanlas con calma!", "毎年Travis（& Mijael…）*がオリジナルのホリデーカードを作っています。ゆっくり読んでね！")}</p>
-    <p class="fine">${tr("*If any physical labor is involved", "*Si hay que hacer algún trabajo físico", "*体を動かす作業があるときだけ")}</p>
+    <p>${tr("Every year Travis (& Mijael...)* create a custom holiday card. Read them at your leisure!", "Cada año, Travis (y Mijael...)* crea una tarjeta navideña hecha a mano. ¡Léanlas con calma!", "毎年Travis（& Mijael…）*がオリジナルのホリデーカードを作っています。ゆっくり読んでね！")} <small class="fine">${tr("*If any physical labor is involved", "*Si hay que hacer algún trabajo físico", "*体を動かす作業があるときだけ")}</small></p>
   </header>
   <div class="hub-things">${THINGS}</div>
   <ul class="grid">${items}</ul>
@@ -440,6 +442,28 @@ const STEPS: { title: string; body: string; art: string }[] = [
 const pagePath = (year: number, lang: CardLang, n: number, v: string) =>
   `/files/${year}/pages/${lang}/${String(n).padStart(2, "0")}.webp?v=${encodeURIComponent(v)}`;
 
+/**
+ * Year links at the end of every card page, from the listed cards in src/data/cards.json:
+ * the newer card on the left ("← 2027"), the older one on the right ("2025 →"). Zine pages get it
+ * here; the Worker adds the same block to a site card's HTML (worker.ts), so a new year needs no
+ * change to older cards.
+ */
+const YEAR_NAV_CSS = `.yr-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:680px;margin:44px auto 6px;padding:0 20px;box-sizing:border-box;font:600 14px/1 Figtree,system-ui,-apple-system,sans-serif}.yr-nav a{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1.5px solid rgba(43,38,34,.16);background:rgba(252,246,235,.72);color:#2b2622;text-decoration:none;letter-spacing:.02em;transition:background-color .2s,border-color .2s}.yr-nav a:hover,.yr-nav a:focus-visible{background:#fcf6eb;border-color:rgba(43,38,34,.4);outline:none}.yr-nav .ar{color:#b5523b}`;
+export function yearNav(year: number, all: Card[] = listedCards): string {
+  const ys = all.map((c) => c.year);
+  const newer = ys.filter((y) => y > year).sort((a, b) => a - b)[0];
+  const older = ys.filter((y) => y < year).sort((a, b) => b - a)[0];
+  if (newer === undefined && older === undefined) return "";
+  const link = (y: number, inner: string) => `<a href="/${y}" aria-label="Holiday card ${y}">${inner}</a>`;
+  const ar = (c: string) => `<span class="ar" aria-hidden="true">${c}</span>`;
+  return `<nav class="yr-nav" aria-label="Other years">${newer !== undefined ? link(newer, `${ar("←")}${newer}`) : "<span></span>"}${older !== undefined ? link(older, `${older}${ar("→")}`) : "<span></span>"}</nav>`;
+}
+/** The nav with its own styles, for pages whose CSS we don't write (site cards). */
+export const yearNavBlock = (year: number, all: Card[] = listedCards) => {
+  const n = yearNav(year, all);
+  return n ? `<style>${YEAR_NAV_CSS}</style>${n}` : "";
+};
+
 export function renderCardPage(o: { origin: string; card: Card; manifest: ZineManifest }): string {
   const { card, manifest: m } = o;
   const langs = card.languages.filter((l) => m.languages.includes(l));
@@ -464,7 +488,7 @@ export function renderCardPage(o: { origin: string; card: Card; manifest: ZineMa
     path: `/${card.year}`,
     description: card.description,
     ogImage: card.ogImage,
-    extraCss: CARD_CSS,
+    extraCss: CARD_CSS + YEAR_NAV_CSS,
     script: VIEWER_JS,
     body: `${topBar({ back: true })}
 <main class="wrap">
@@ -504,6 +528,7 @@ export function renderCardPage(o: { origin: string; card: Card; manifest: ZineMa
       : ""
   }
 </main>
+${yearNav(card.year)}
 ${footer}`,
   });
 }

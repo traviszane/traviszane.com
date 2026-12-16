@@ -13,7 +13,7 @@
 // On the main site, /cards and /cards/* redirect to the cards host (wrangler.jsonc keeps
 // assets.run_worker_first for them).
 import { CARDS_HOST, cardByYear, listedCards, type Card, type ZineManifest } from "./cards";
-import { renderCardPage, renderGatePage, renderHubPage } from "./pages";
+import { renderCardPage, renderGatePage, renderHubPage, yearNavBlock } from "./pages";
 import {
   clearTries,
   clearedCookie,
@@ -474,6 +474,43 @@ const notFound = (request: Request) =>
     ? redirect("/", {}, 302)
     : text("Not found", 404);
 
+/** Short, stable tag for a string (FNV-1a), so an ETag changes when the year links do. */
+const fnv = (str: string) => {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(36);
+};
+
+/**
+ * A site card's HTML gets the year links (newer ← / → older, from cards.json) just before its
+ * footer, so adding next year's card updates this one without re-uploading it. The ETag carries
+ * a tag of the links, so a browser holding last year's copy fetches it again after a deploy.
+ */
+function siteHtmlRequest(request: Request, tag: string): Request {
+  const h = new Headers(request.headers);
+  h.delete("Range");
+  const inm = h.get("If-None-Match");
+  if (inm && tag && inm.endsWith(`${tag}"`)) h.set("If-None-Match", `${inm.slice(0, -tag.length - 1)}"`);
+  else h.delete("If-None-Match");
+  return new Request(request.url, { method: request.method, headers: h });
+}
+async function withYearNav(res: Response, nav: string, tag: string): Promise<Response> {
+  if (!nav) return res;
+  const h = new Headers(res.headers);
+  const etag = h.get("ETag");
+  if (etag) h.set("ETag", etag.replace(/"$/, `${tag}"`));
+  if (res.status !== 200 || !res.body) {
+    h.delete("Content-Length");
+    return new Response(null, { status: res.status, headers: h });
+  }
+  const page = await res.text();
+  let at = page.search(/<footer[\s>]/i);
+  if (at < 0) at = page.lastIndexOf("</body>");
+  const out = at < 0 ? page + nav : `${page.slice(0, at)}${nav}\n${page.slice(at)}`;
+  h.delete("Content-Length");
+  return new Response(out, { status: 200, headers: h });
+}
+
 async function serveSite(
   request: Request,
   url: URL,
@@ -491,6 +528,9 @@ async function serveSite(
   }
   if (key === "" || key.endsWith("/")) key += "index.html";
   if (!safeKey(key)) return text("Not found", 404);
+  const nav = yearNavBlock(card.year);
+  const tag = nav ? `-yn${fnv(nav)}` : "";
+  const htmlReq = nav ? siteHtmlRequest(request, tag) : request;
   // Files with a content hash in their name never change; everything else revalidates
   // (ETag → 304), so a returning visitor sees a new upload on the next load.
   const cacheFor = (k: string) =>
@@ -502,8 +542,9 @@ async function serveSite(
   // index.html never gets a stylesheet the edge still holds from the last upload.
   const v = url.searchParams.get("v");
   const variant = v && /^[A-Za-z0-9._-]{1,40}$/.test(v) ? `?v=${v}` : "";
+  const isHtml = key.endsWith(".html");
   const direct = await serveR2(
-    request,
+    isHtml ? htmlReq : request,
     e.CARDS_BUCKET,
     base + key,
     cacheFor(key),
@@ -511,27 +552,27 @@ async function serveSite(
     SITE_EDGE_TTL,
     variant,
   );
-  if (direct) return direct;
+  if (direct) return isHtml ? withYearNav(direct, nav, tag) : direct;
   // folder/index.html, then the SPA fallback for client-side routes (paths without a file extension)
   if (!extOf(key)) {
     const nested = await serveR2(
-      request,
+      htmlReq,
       e.CARDS_BUCKET,
       `${base}${key}/index.html`,
       "private, no-cache",
       {},
       SITE_EDGE_TTL,
     );
-    if (nested) return nested;
+    if (nested) return withYearNav(nested, nav, tag);
     const spa = await serveR2(
-      request,
+      htmlReq,
       e.CARDS_BUCKET,
       `${base}index.html`,
       "private, no-cache",
       {},
       SITE_EDGE_TTL,
     );
-    if (spa) return spa;
+    if (spa) return withYearNav(spa, nav, tag);
   }
   return text("Not found", 404);
 }

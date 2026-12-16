@@ -64,3 +64,41 @@ describe("public hub", () => {
     expect(await other!.text()).not.toContain('name="password"');
   });
 });
+
+describe("year links", () => {
+  test("each card links to the next newer card on the left and the next older one on the right", async () => {
+    const { yearNav } = await import("./pages");
+    const all = [{ year: 2027 }, { year: 2026 }, { year: 2025 }] as Parameters<typeof yearNav>[1];
+    const mid = yearNav(2026, all);
+    expect(mid.indexOf('href="/2027"')).toBeGreaterThan(-1);
+    expect(mid.indexOf('href="/2027"')).toBeLessThan(mid.indexOf('href="/2025"'));
+    expect(yearNav(2027, all)).not.toContain("/2028");
+    expect(yearNav(2025, all)).not.toContain("2024");
+    expect(yearNav(2025, [{ year: 2025 }] as typeof all)).toBe("");
+  });
+});
+
+describe("site card year links", () => {
+  const page = "<html><body><p>letter</p><footer>cards.traviszane.com · 2026</footer></body></html>";
+  const bucket = {
+    async get(key: string) {
+      if (key !== "cards/2026/site/index.html") return null;
+      return { body: new Response(page).body, size: page.length, httpEtag: '"abc"', httpMetadata: { contentType: "text/html" } };
+    },
+  };
+  test("the 2026 page gets a link to 2025 before its footer, and its ETag follows the links", async () => {
+    const cookie = await signIn();
+    const e = { ...env, CARDS_BUCKET: bucket };
+    const req = (h: Record<string, string> = {}) =>
+      handleCards(new Request("https://cards.traviszane.com/2026/", { headers: { Accept: "text/html", Cookie: cookie, ...h } }), e);
+    const res = await req();
+    expect(res!.status).toBe(200);
+    const body = await res!.text();
+    expect(body).toContain('href="/2025"');
+    expect(body.indexOf('class="yr-nav"')).toBeLessThan(body.indexOf("<footer"));
+    const etag = res!.headers.get("ETag")!;
+    expect(etag).toMatch(/^"abc-yn[0-9a-z]+"$/);
+    expect((await req({ "If-None-Match": etag }))!.status).toBe(304);
+    expect((await req({ "If-None-Match": '"abc"' }))!.status).toBe(200);
+  });
+});
