@@ -6,7 +6,7 @@
       "type": "site",
       "languages": ["en"],
       "ogImage": "/og/2026.png",
-      "description": "A letter wrapping up the year, with interactive text.",
+      "description": "A probably too-long letter with interactive text and dynamic media.",
       "listed": true
     },
     {
@@ -17,7 +17,7 @@
       "pageCount": 8,
       "pageOrder": [8, 1, 2, 3, 4, 5, 6, 7],
       "ogImage": "/og/2025.png",
-      "description": "A little fold-it-yourself zine to close out the year.",
+      "description": "A little print zine sent to family and friends (with the evergreen option to reprint and fold-it-yourself).",
       "print": { "en": "US Letter", "es": "A4" },
       "listed": true
     }
