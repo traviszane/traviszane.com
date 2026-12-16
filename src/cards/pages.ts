@@ -288,7 +288,7 @@ export function renderHubPage(o: { origin: string; cards: Card[]; authed: boolea
     <div class="photo sheet lift${o.authed ? "" : " og"}"><div class="img"><img src="${o.authed ? coverThumb(c.year) : esc(c.ogImage)}" alt="Cover of our ${c.year} card" loading="lazy"></div><div class="stripe" aria-hidden="true">${STRIPE.map(() => "<i></i>").join("")}</div></div>
     <p class="year">${c.year}<span class="dot2" role="img" aria-label="."></span></p>
     <p class="note">${desc(c)}</p>${o.authed ? "" : `
-    <p class="lock">${LOCK}${tr("Needs the password", "Necesita la contraseña", "パスワードが必要です")}</p>`}
+    <p class="lock">${LOCK}${tr("Password required", "Requiere contraseña", "パスワード必須")}</p>`}
   </a></li>`,
     )
     .join("\n");
