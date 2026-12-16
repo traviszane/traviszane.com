@@ -72,7 +72,7 @@ function PrintsPage() {
           <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.35em] text-primary">◆ Photography</p>
           <h1 className="font-display uppercase italic text-4xl md:text-6xl leading-none tracking-tight">Prints</h1>
           <p className="mt-5 text-sm md:text-[15px] leading-relaxed text-foreground/80">
-            Photos from the places and moments I can't stop thinking about, printed in editions of five or one-of-one
+            Photos from the places I can't stop thinking about, printed in editions of five or one-of-one
             originals. Prints can be shipped anywhere in the world or purchased with a custom frame and anti-reflective
             glass for pickup (limited availability).
           </p>

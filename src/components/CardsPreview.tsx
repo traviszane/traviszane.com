@@ -1,7 +1,7 @@
 import { FooterPopover } from "@/components/FooterPopover";
 
 // Footer "Cards" (after "Prints"): a small festive popup about the holiday cards. Hover (mouse), click, tap or
-// Enter opens it (see FooterPopover); the popup links to cards.traviszane.com, which asks for the password.
+// Enter opens it (see FooterPopover); the popup links to cards.traviszane.com in a new tab, which asks for the password.
 // Nothing private here.
 const CARDS_URL = "https://cards.traviszane.com";
 
@@ -24,7 +24,7 @@ export function CardsPreview({ className = "", side = "top" }: { className?: str
   return (
     <FooterPopover label="Cards" className={className} side={side}>
       {(close) => (
-        <a href={CARDS_URL} onClick={close} className="group block normal-case tracking-normal">
+        <a href={CARDS_URL} target="_blank" rel="noopener noreferrer" onClick={close} className="group block normal-case tracking-normal">
           <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-primary">◆ Holiday cards</p>
           <div className="mt-3 flex items-center justify-between text-foreground/80" aria-hidden="true">
             {ICONS}
@@ -35,7 +35,7 @@ export function CardsPreview({ className = "", side = "top" }: { className?: str
           </p>
           <p className="mt-2 flex items-baseline justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
             <span>Password only</span>
-            <span className="text-foreground transition-colors group-hover:text-primary whitespace-nowrap">Open the cards →</span>
+            <span className="text-foreground transition-colors group-hover:text-primary whitespace-nowrap">Open the cards ↗</span>
           </p>
         </a>
       )}

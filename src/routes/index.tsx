@@ -97,16 +97,16 @@ function PortfolioHome() {
           </div>
           <nav className="flex gap-6">
             <NewsletterPopover className="uppercase hover:text-foreground data-[state=open]:text-foreground transition-colors" />
-            <PrintsPreview className="hover:text-foreground data-[state=open]:text-foreground transition-colors" />
             <CardsPreview className="hover:text-foreground data-[state=open]:text-foreground transition-colors" />
+            <PrintsPreview className="hover:text-foreground data-[state=open]:text-foreground transition-colors" />
           </nav>
           <span>© 2026 Travis Zane</span>
         </footer>
         <footer className="relative z-20 mt-3 flex shrink-0 flex-col items-center gap-2 border-t border-border bg-background/70 pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground backdrop-blur-sm md:hidden">
           <nav className="flex items-center justify-center gap-5">
             <NewsletterPopover className="uppercase hover:text-foreground data-[state=open]:text-foreground transition-colors" />
-            <PrintsPreview className="hover:text-foreground data-[state=open]:text-foreground transition-colors" />
             <CardsPreview className="hover:text-foreground data-[state=open]:text-foreground transition-colors" />
+            <PrintsPreview className="hover:text-foreground data-[state=open]:text-foreground transition-colors" />
           </nav>
           <span className="whitespace-nowrap text-center text-[8px] tracking-[0.15em] text-muted-foreground/70">© 2026 Travis Zane</span>
         </footer>
