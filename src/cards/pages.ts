@@ -47,8 +47,12 @@ h1,h2,h3{font-family:Gloock,Georgia,serif;font-weight:400;letter-spacing:-.01em;
 .top{display:flex;justify-content:space-between;align-items:center;padding:22px 0 8px;font-size:15px}
 .top a{color:var(--ink-soft);text-decoration:none}.top a:hover{color:var(--ink)}
 .top .nav-l{display:flex;gap:18px}
+.top .nav-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.langs{display:inline-flex;padding:3px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line)}
+.langs button{border:0;background:none;color:var(--ink-soft);font:600 13px/1 Figtree,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(var(--shadow),.18)}
 .top .close{font:600 12px/1 Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;border:1.5px solid var(--line);border-radius:999px;padding:9px 14px}.top .close:hover{border-color:var(--ink)}
-.brand{font-family:Gloock,Georgia,serif;color:var(--ink)!important;font-size:20px}
+.brand{font-family:Gloock,Georgia,serif;color:var(--ink)!important;font-size:20px;line-height:1.2}
 .eyebrow{font:600 12px/1.4 Figtree,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;background:var(--ink);color:var(--card);font:600 15px/1 Figtree,sans-serif;padding:14px 24px;text-decoration:none;cursor:pointer}
@@ -124,17 +128,24 @@ ${o.script ? `<script>${o.script}</script>` : ""}
 </html>`;
 }
 
-const topBar = (opts: { back?: boolean; authed?: boolean } = {}) => `<div class="wrap"><nav class="top">
-  ${opts.back ? `<span class="nav-l"><a href="/">← All holiday cards</a><a href="/#about">About</a></span>` : `<a class="brand" href="/">Holiday Cards<span class="dot2" role="img" aria-label="."></span></a>`}
-  ${opts.authed === false ? "" : `<a class="close" href="/logout">Close cards</a>`}
+const topBar = (opts: { back?: boolean; authed?: boolean; langs?: boolean } = {}) => `<div class="wrap"><nav class="top">
+  ${opts.back ? `<span class="nav-l"><a href="/">← All holiday cards</a><a href="/#about">About</a></span>` : `<a class="brand" href="/">happy holidays, happy living<span class="dot2" role="img" aria-label="."></span></a>`}
+  <span class="nav-r">${opts.langs ? LANG_PICKER : ""}${opts.authed === false ? "" : `<a class="close" href="/logout">${tr("Close cards", "Cerrar tarjetas", "カードを閉じる")}</a>`}</span>
 </nav></div>`;
+
+/** Text in English, with its Spanish and Japanese for the hub's language picker (HUB_LANG_JS swaps it). */
+const tr = (en: string, es: string, ja: string) =>
+  `<span data-en="${esc(en)}" data-es="${esc(es)}" data-ja="${esc(ja)}">${esc(en)}</span>`;
+const LANG_PICKER = `<span class="langs" role="group" aria-label="Language / Idioma / 言語"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button><button type="button" data-lang="ja" aria-pressed="false" lang="ja">JA</button></span>`;
+/** Same storage key as the 2026 card, so a language picked here carries into the card. */
+const HUB_LANG_JS = `(function(){var K="card2026-lang",L="en";try{L=localStorage.getItem(K)||(navigator.language||"").slice(0,2).toLowerCase()}catch(e){}var q=/[?&]lang=(en|es|ja)\\b/i.exec(location.search);if(q)L=q[1].toLowerCase();if(!/^(en|es|ja)$/.test(L))L="en";function set(l,save){L=l;document.documentElement.lang=l;document.querySelectorAll("[data-en]").forEach(function(e){e.textContent=e.getAttribute("data-"+l)});document.querySelectorAll(".langs button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-lang")===l))});if(save)try{localStorage.setItem(K,l)}catch(e){}}document.querySelectorAll(".langs button").forEach(function(b){b.addEventListener("click",function(){set(b.getAttribute("data-lang"),true)})});if(L!=="en")set(L,false)})();`;
 
 /** A hand-drawn wave in the six card colours, so the sign-off doesn't repeat the colour bars above it. */
 const SQUIGGLE_STOPS = STRIPE.map((c, i) =>
   [i, i + 1].map((n) => `<stop offset="${(n / STRIPE.length).toFixed(3)}" style="stop-color:var(--${c})"/>`).join(""),
 ).join("");
 const SQUIGGLE = `<svg class="squiggle" viewBox="0 0 132 12" width="132" height="12" aria-hidden="true" focusable="false"><defs><linearGradient id="sq-c" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="126" y2="0">${SQUIGGLE_STOPS}</linearGradient></defs><path d="M6 6q5 -5 10 0${"t10 0".repeat(11)}" fill="none" stroke="url(#sq-c)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const footer = `<footer class="foot">${SQUIGGLE}with love, ${esc(CARD_FROM)}</footer>`;
+const footer = `<footer class="foot">${SQUIGGLE}${tr("with love, Travis (& Mijael)", "con amor, Travis (y Mijael)", "愛をこめて、Travis（& Mijael）")}</footer>`;
 
 // ── Gate ──────────────────────────────────────────────────────────────────────
 
@@ -226,11 +237,18 @@ const HUB_CSS = `
 .note{margin:6px 0 0;color:var(--ink-soft)}
 .photo.og .img{aspect-ratio:1200/630}
 .lock{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:14px;font-weight:600;color:var(--ink-soft)}
-.about{margin:72px 0 0;max-width:720px;padding:28px 30px 30px}
+.about-glow{position:relative;margin:72px 0 0}
+.about-glow::before{content:"";position:absolute;inset:-26px;z-index:0;border-radius:44px;pointer-events:none;opacity:.85;filter:blur(30px);
+background:radial-gradient(40% 55% at 6% 18%,var(--sage),transparent 70%),radial-gradient(38% 60% at 32% 100%,var(--apricot),transparent 70%),radial-gradient(42% 55% at 62% 0%,var(--lavender),transparent 70%),radial-gradient(36% 60% at 96% 30%,var(--sunflower),transparent 70%),radial-gradient(40% 60% at 88% 100%,var(--pink),transparent 70%),radial-gradient(34% 50% at 0% 92%,var(--cobalt),transparent 70%);
+background-size:140% 140%;animation:haze 26s ease-in-out infinite alternate}
+@keyframes haze{0%{background-position:0% 0%;transform:scale(1)}50%{background-position:60% 40%;transform:scale(1.015)}100%{background-position:100% 100%;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.about-glow::before{animation:none}}
+html,body{overflow-x:clip}
+.about{position:relative;z-index:1;margin:0;padding:28px 30px 30px}
 .about h2{font-size:clamp(32px,5vw,44px);margin:0 0 12px}
 .about p{margin:0 0 14px;font-size:18px;line-height:1.6}
 .about .ps{margin:0;color:var(--ink-soft);font-size:16px}
-@media (max-width:600px){.about{padding:22px 20px 24px;margin-top:56px}.about p{font-size:17px}}
+@media (max-width:600px){.about{padding:22px 20px 24px}.about-glow{margin-top:56px}.about-glow::before{inset:-16px;filter:blur(18px)}.about p{font-size:17px}}
 `;
 
 /** About the cards, in Travis's words (shown on the hub, which is public). */
@@ -238,6 +256,23 @@ const ABOUT = [
   "Holiday cards are a tradition that I saw my mom, her friends, and our family exchange ever since I was a kid. I loved getting to peek into the lives of the relatives we saw every now and then, placing the faces of my cousins and aunts in little collages, and watching the inside of our front door become a tapestry of letters from people around the country (and sometimes the globe!). In a world where everything is fast, shared on social media, and updated on the daily, there is something precious and lasting about creating a card meant solely for the people in your life, and doing so once a year. So...This is me carrying on the torch for my generation! However, since I am obsessive over the things I create, I wanted to make each holiday card a little art project for myself, combining the things I love most: sometimes print, sometimes design, sometimes video, sometimes code, sometimes (insert a new passion or hobby): every year will be different!",
 ];
 const ABOUT_PS = "P.S. The password is global for all cards, so feel free to view the ones from previous years as well.";
+const ABOUT_ES = [
+  "Las tarjetas navideñas son una tradición que vi a mi mamá, a sus amigas y a nuestra familia intercambiar desde que era niño. Me encantaba asomarme a la vida de los parientes que veíamos de vez en cuando, acomodar las caras de mis primos y tías en pequeños collages, y ver cómo el interior de nuestra puerta se convertía en un tapiz de cartas de gente de todo el país (¡y a veces del mundo!). En un mundo donde todo es rápido, se comparte en redes sociales y se actualiza a diario, hay algo precioso y duradero en crear una tarjeta pensada solo para las personas de tu vida, y hacerlo una vez al año. Así que... ¡aquí estoy, llevando la antorcha por mi generación! Pero como me obsesiono con las cosas que creo, quise que cada tarjeta navideña fuera un pequeño proyecto de arte para mí, combinando lo que más me gusta: a veces impresión, a veces diseño, a veces video, a veces código, a veces (inserta aquí una nueva pasión o pasatiempo): ¡cada año será distinto!",
+];
+const ABOUT_PS_ES = "P.D. La contraseña es la misma para todas las tarjetas, así que siéntanse libres de ver también las de años anteriores.";
+const ABOUT_JA = [
+  "ホリデーカードは、子どものころから母や母の友だち、そして家族が送り合っているのを見てきた伝統です。ときどきしか会えない親戚の暮らしをのぞいたり、いとこやおばさんたちの顔を小さなコラージュにしたり、玄関のドアの内側が国じゅう（ときには世界じゅう！）から届いた手紙でタペストリーのようになっていくのを眺めたりするのが大好きでした。なんでも速くて、SNSでシェアされて、毎日更新される世の中で、自分の大切な人たちのためだけに年に一度カードを作ることには、かけがえのない、長く残るものがあると思います。というわけで……これは、僕の世代としてそのバトンを受け継ぐ試みです！ ただ、作るものにはとことんこだわってしまうので、毎年のホリデーカードを自分のための小さなアートプロジェクトにすることにしました。好きなものを組み合わせて、あるときは印刷、あるときはデザイン、あるときは映像、あるときはコード、あるときは（新しい情熱や趣味をここに）。毎年ちがうものになります！",
+];
+const ABOUT_PS_JA = "P.S. パスワードはすべてのカード共通なので、過去のカードもぜひ見てみてね。";
+/** Spanish and Japanese for each card's one-line description (cards.json holds the English). */
+const DESC_I18N: Record<string, [string, string]> = {
+  "2026": ["Una carta probablemente demasiado larga, con texto interactivo y contenido multimedia dinámico.", "たぶん長すぎる手紙。インタラクティブなテキストと、動く写真や動画付き。"],
+  "2025": ["Un pequeño zine impreso que mandamos a familia y amigos (con la opción, siempre vigente, de reimprimirlo y doblarlo tú mismo).", "家族や友達に送った小さなプリントZINE（いつでも印刷し直して自分で折れるオプション付き）。"],
+};
+const desc = (c: Card) => {
+  const t = DESC_I18N[String(c.year)];
+  return t ? tr(c.description, t[0], t[1]) : esc(c.description);
+};
 
 /**
  * The hub is public: anyone can see which cards exist and read the About section.
@@ -250,8 +285,8 @@ export function renderHubPage(o: { origin: string; cards: Card[]; authed: boolea
       (c) => `<li><a href="/${c.year}">
     <div class="photo sheet lift${o.authed ? "" : " og"}"><div class="img"><img src="${o.authed ? coverThumb(c.year) : esc(c.ogImage)}" alt="Cover of our ${c.year} card" loading="lazy"></div><div class="stripe" aria-hidden="true">${STRIPE.map(() => "<i></i>").join("")}</div></div>
     <p class="year">${c.year}<span class="dot2" role="img" aria-label="."></span></p>
-    <p class="note">${esc(c.description)}</p>${o.authed ? "" : `
-    <p class="lock">${LOCK}Needs the password</p>`}
+    <p class="note">${desc(c)}</p>${o.authed ? "" : `
+    <p class="lock">${LOCK}${tr("Needs the password", "Necesita la contraseña", "パスワードが必要です")}</p>`}
   </a></li>`,
     )
     .join("\n");
@@ -262,19 +297,20 @@ export function renderHubPage(o: { origin: string; cards: Card[]; authed: boolea
     description: `Every year ${CARD_FROM} make a holiday card.`,
     ogImage: o.cards[0]?.ogImage,
     extraCss: HUB_CSS,
-    body: `${topBar({ authed: o.authed })}
+    script: HUB_LANG_JS,
+    body: `${topBar({ authed: o.authed, langs: true })}
 <main class="wrap">
   <header class="intro">
-    <h1>Travis &amp; Mijael’s<br>Holiday Cards<span class="dot2" role="img" aria-label="."></span><a class="by" href="https://traviszane.com" target="_blank" rel="noopener">by Travis Zane</a></h1>
-    <p>Every year Travis &amp; Mijael make a holiday card. Read them at your leisure!</p>
+    <h1>${tr("Travis & Mijael’s", "Las tarjetas navideñas", "TravisとMijaelの")}<br>${tr("Holiday Cards", "de Travis y Mijael", "ホリデーカード")}<span class="dot2" role="img" aria-label="."></span><a class="by" href="https://traviszane.com" target="_blank" rel="noopener">${tr("by Travis Zane", "por Travis Zane", "Travis Zane作")}</a></h1>
+    <p>${tr("Every year Travis & Mijael make a holiday card. Read them at your leisure!", "Cada año, Travis y Mijael hacen una tarjeta navideña. ¡Léanlas con calma!", "TravisとMijaelは毎年ホリデーカードを作っています。ゆっくり読んでね！")}</p>
   </header>
   <div class="hub-things">${THINGS}</div>
   <ul class="grid">${items}</ul>
-  <section class="about sheet" id="about" aria-labelledby="about-h">
-    <h2 id="about-h">About<span class="dot2" role="img" aria-label="."></span></h2>
-    ${ABOUT.map((p) => `<p>${esc(p)}</p>`).join("\n    ")}
-    <p class="ps">${esc(ABOUT_PS)}</p>
-  </section>
+  <div class="about-glow"><section class="about sheet" id="about" aria-labelledby="about-h">
+    <h2 id="about-h">${tr("About", "Acerca de", "このサイトについて")}<span class="dot2" role="img" aria-label="."></span></h2>
+    ${ABOUT.map((p, i) => `<p>${tr(p, ABOUT_ES[i]!, ABOUT_JA[i]!)}</p>`).join("\n    ")}
+    <p class="ps">${tr(ABOUT_PS, ABOUT_PS_ES, ABOUT_PS_JA)}</p>
+  </section></div>
 </main>
 ${footer}`,
   });

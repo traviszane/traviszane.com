@@ -244,9 +244,10 @@ async function readR2(
   bucket: R2BucketLike | undefined,
   key: string,
   ttl: number = EDGE_TTL,
+  variant = "",
 ): Promise<Response | null> {
   const cache = edgeCache();
-  const ck = edgeKey(key);
+  const ck = edgeKey(key + variant);
   const hit = cache ? await cache.match(ck).catch(() => undefined) : undefined;
   if (hit) return hit;
   if (!bucket) return null;
@@ -323,13 +324,14 @@ async function serveR2(
   cache: string,
   extra: Record<string, string> = {},
   ttl: number = EDGE_TTL,
+  variant = "",
 ) {
   const range = request.method === "GET" ? parseRange(request.headers.get("Range")) : null;
   if (range && bucket) {
     const partial = await serveRange(bucket, key, range, cache, extra);
     if (partial !== undefined) return partial;
   }
-  const src = await readR2(bucket, key, ttl);
+  const src = await readR2(bucket, key, ttl, variant);
   if (!src) return null;
   const etag = src.headers.get("ETag");
   if (etag && request.headers.get("If-None-Match") === etag) {
@@ -496,6 +498,10 @@ async function serveSite(
       ? "private, max-age=31536000, immutable"
       : "private, no-cache";
   const base = `cards/${card.year}/site/`;
+  // A new upload stamps a new ?v= on its CSS and JS. Keying the edge copy by it means a fresh
+  // index.html never gets a stylesheet the edge still holds from the last upload.
+  const v = url.searchParams.get("v");
+  const variant = v && /^[A-Za-z0-9._-]{1,40}$/.test(v) ? `?v=${v}` : "";
   const direct = await serveR2(
     request,
     e.CARDS_BUCKET,
@@ -503,6 +509,7 @@ async function serveSite(
     cacheFor(key),
     {},
     SITE_EDGE_TTL,
+    variant,
   );
   if (direct) return direct;
   // folder/index.html, then the SPA fallback for client-side routes (paths without a file extension)
