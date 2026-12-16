@@ -46,6 +46,7 @@ h1,h2,h3{font-family:Gloock,Georgia,serif;font-weight:400;letter-spacing:-.01em;
 .wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 22px}
 .top{display:flex;justify-content:space-between;align-items:center;padding:22px 0 8px;font-size:15px}
 .top a{color:var(--ink-soft);text-decoration:none}.top a:hover{color:var(--ink)}
+.top .nav-l{display:flex;gap:18px}
 .top .close{font:600 12px/1 Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;border:1.5px solid var(--line);border-radius:999px;padding:9px 14px}.top .close:hover{border-color:var(--ink)}
 .brand{font-family:Gloock,Georgia,serif;color:var(--ink)!important;font-size:20px}
 .eyebrow{font:600 12px/1.4 Figtree,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
@@ -124,7 +125,7 @@ ${o.script ? `<script>${o.script}</script>` : ""}
 }
 
 const topBar = (opts: { back?: boolean; authed?: boolean } = {}) => `<div class="wrap"><nav class="top">
-  ${opts.back ? `<a href="/">← All our cards</a>` : `<a class="brand" href="/">Holiday Cards<span class="dot2" role="img" aria-label="."></span></a>`}
+  ${opts.back ? `<span class="nav-l"><a href="/">← All holiday cards</a><a href="/#about">About</a></span>` : `<a class="brand" href="/">Holiday Cards<span class="dot2" role="img" aria-label="."></span></a>`}
   ${opts.authed === false ? "" : `<a class="close" href="/logout">Close cards</a>`}
 </nav></div>`;
 
@@ -149,7 +150,7 @@ export interface GateOptions {
 
 const GATE_CSS = `
 main.gate{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 18px 20px}
-.gate .back{position:absolute;top:18px;left:22px;color:var(--ink-soft);text-decoration:none;font-weight:600;font-size:15px}.gate .back:hover{color:var(--ink);text-decoration:underline}
+.gate .back{position:absolute;top:18px;left:22px;display:flex;gap:18px}.gate .back a{color:var(--ink-soft);text-decoration:none;font-weight:600;font-size:15px}.gate .back a:hover{color:var(--ink);text-decoration:underline}
 main.gate{position:relative;padding-top:64px}
 .door{width:100%;max-width:460px}
 .door .sheet{padding:38px 34px 32px;text-align:center}
@@ -187,7 +188,7 @@ export function renderGatePage(o: GateOptions): string {
     ogImage: og?.ogImage,
     extraCss: GATE_CSS,
     body: `<main class="gate">
-  <a class="back" href="/">← All our cards</a>
+  <span class="back"><a href="/">← All holiday cards</a><a href="/#about">About</a></span>
   <div class="door">
     ${THINGS}
     <form class="sheet" method="post" action="/login">
@@ -269,7 +270,7 @@ export function renderHubPage(o: { origin: string; cards: Card[]; authed: boolea
   </header>
   <div class="hub-things">${THINGS}</div>
   <ul class="grid">${items}</ul>
-  <section class="about sheet" aria-labelledby="about-h">
+  <section class="about sheet" id="about" aria-labelledby="about-h">
     <h2 id="about-h">About<span class="dot2" role="img" aria-label="."></span></h2>
     ${ABOUT.map((p) => `<p>${esc(p)}</p>`).join("\n    ")}
     <p class="ps">${esc(ABOUT_PS)}</p>

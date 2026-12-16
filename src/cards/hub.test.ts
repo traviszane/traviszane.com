@@ -31,6 +31,7 @@ describe("public hub", () => {
     expect(body).toContain('href="/2026"');
     expect(body).toContain("Holiday cards are a tradition");
     expect(body).toContain("P.S. The password is global for all cards");
+    expect(body).toContain('id="about"');
     expect(body).not.toContain("/files/");
     expect(body).not.toContain("Close cards");
     expect(body).not.toContain('name="password"');
@@ -42,6 +43,8 @@ describe("public hub", () => {
     const body = await res!.text();
     expect(body).toContain('name="password"');
     expect(body).toContain('value="/2026?lang=es"');
+    expect(body).toContain("← All holiday cards");
+    expect(body).toContain('href="/#about"');
   });
 
   test("logged out, card files stay locked", async () => {
