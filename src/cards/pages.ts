@@ -237,7 +237,7 @@ const HUB_CSS = `
 const ABOUT = [
   "Holiday cards are a tradition that I saw my mom, her friends, and our family exchange ever since I was a kid. I loved getting to peek into the lives of the relatives we saw every now and then, placing the faces of my cousins and aunts in little collages, and watching the inside of our front door become a tapestry of letters from people around the country (and sometimes the globe!). In a world where everything is fast, shared on social media, and updated on the daily, there is something precious and lasting about creating a card meant solely for the people in your life, and doing so once a year. So...This is me carrying on the torch for my generation! However, since I am obsessive over the things I create, I wanted to make each holiday card a little art project for myself, combining the things I love most: sometimes print, sometimes design, sometimes video, sometimes code, sometimes (insert a new passion or hobby): every year will be different!",
 ];
-const ABOUT_PS = "P.S. The password is global for all cards, so feel free to view the previous ones as well.";
+const ABOUT_PS = "P.S. The password is global for all cards, so feel free to view the ones from previous years as well.";
 
 /**
  * The hub is public: anyone can see which cards exist and read the About section.
