@@ -15,7 +15,7 @@
     • Lines that start with // are notes for you. The card ignores them.
 
   More than one language:
-    A field can be the same in every language:     names: "Sam & Alex",
+    A field can be the same in every language:     names: "(Your Name)",
     or have one version per language:              greeting: { en: "Happy|Holidays!", es: "¡Felices|Fiestas!" },
     If you only want English, set  languages: ["en"]  and you can ignore every  es:  line.
     For a third language, add it the same way:     greeting: { en: "...", es: "...", ja: "ハッピー|ホリデー!" },
@@ -39,7 +39,7 @@ window.CARD = {
   languages: ["en", "es"],
 
   // Who the card is from. Used in the sign-off, the browser tab and the footer.
-  names: { en: "Sam & Alex", es: "Sam y Alex" },
+  names: { en: "(Your Name)", es: "(Tu nombre)" },
 
   // The small number above the greeting. Use "" for none.
   year: "2026",
@@ -67,7 +67,7 @@ window.CARD = {
   playlist: { href: "https://example.com", text: { en: "Lorem ipsum playlist (dolor sit amet)", es: "Lista de lorem ipsum (dolor sit amet)" } },
 
   // The faint line at the bottom right. Leave it out to show "© year names", or use "" for none.
-  // copyright: "© 2026 Sam & Alex",
+  // copyright: "© 2026 (Your Name)",
 
 
   // ─────────────────────────────────────────────────────────────

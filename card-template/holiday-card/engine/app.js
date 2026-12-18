@@ -75,7 +75,7 @@
   var LINK_LANG = ((/[?&#]lang=([a-z]{2,3})\b/i.exec(location.search + location.hash) || [])[1] || "").toLowerCase();
   if (LANGS.indexOf(LINK_LANG) >= 0) { LANG = LINK_LANG; save("lang", LANG); }
   function t(k, v) { var x = (STR[LANG] && STR[LANG][k]) || STR.en[k] || ""; if (v) Object.keys(v).forEach(function (n) { x = x.replace("{" + n + "}", v[n]); }); return x; }
-  /* a field can be the same in every language ("Sam") or one per language ({ en: "Hi", es: "Hola" }) */
+  /* a field can be the same in every language ("(Your Name)") or one per language ({ en: "Hi", es: "Hola" }) */
   function pick(v, lang) {
     if (v == null) return "";
     if (typeof v !== "object" || Array.isArray(v)) return v;
