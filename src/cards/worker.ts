@@ -13,7 +13,7 @@
 // On the main site, /cards and /cards/* redirect to the cards host (wrangler.jsonc keeps
 // assets.run_worker_first for them).
 import { CARDS_HOST, cardByYear, listedCards, type Card, type ZineManifest } from "./cards";
-import { renderCardPage, renderGatePage, renderHubPage, yearNavBlock } from "./pages";
+import { renderCardPage, renderGatePage, renderHubPage, TEMPLATES, templateSamplePath, templateZipName, templateZipPath, yearNavBlock } from "./pages";
 import {
   clearTries,
   clearedCookie,
@@ -416,9 +416,8 @@ export async function handleCards(request: Request, env: unknown): Promise<Respo
   }
 
   // Public: the make-your-own template (sample content only), its live sample and its zip.
-  if (path === "/template") return redirect("/template/", {}, 301);
-  if (path.startsWith("/template/"))
-    return serveTemplate(request, e, path.slice("/template/".length));
+  if (path === "/template" || path.startsWith("/template/"))
+    return serveTemplate(request, e, path.slice("/template".length).replace(/^\//, ""));
 
   if (path === "/login") return request.method === "POST" ? login(request, url, e) : redirect("/");
   if (path === "/logout") return redirect("/", { "Set-Cookie": clearedCookie() });
@@ -475,13 +474,12 @@ export async function handleCards(request: Request, env: unknown): Promise<Respo
   return html(request, renderCardPage({ origin: url.origin, card, manifest }));
 }
 
-/** R2 key of the template's download, and the name it saves under. */
-export const TEMPLATE_ZIP = "holiday-card-template.zip";
-
 /**
- * The make-your-own template: R2 template/site/… is the sample card (placeholder names, lorem
- * ipsum and placeholder photos, nothing private), template/holiday-card-template.zip the download.
- * Public, no password. Uploaded with `bun run card-publish-template`; shows after `card-deploy`.
+ * The make-your-own templates, one per year in TEMPLATES (pages.ts): R2 template/<year>/site/… is
+ * that year's sample card (placeholder names, lorem ipsum and placeholder photos, nothing private),
+ * template/<year>/holiday-card-template-<year>.zip its download. Public, no password. Uploaded
+ * with `YEAR=<year> bun run card-publish-template` (or the Publish workflow); shows after deploy.
+ * The first addresses (/template/, /template/holiday-card-template.zip) redirect to the 2026 ones.
  */
 async function serveTemplate(request: Request, e: CardsEnv, rest: string): Promise<Response> {
   let key: string;
@@ -490,14 +488,26 @@ async function serveTemplate(request: Request, e: CardsEnv, rest: string): Promi
   } catch {
     return text("Not found", 404);
   }
-  if (key === "" || key.endsWith("/")) key += "index.html";
-  if (!safeKey(key)) return text("Not found", 404);
+  const m = /^(\d{4})(?:\/(.*))?$/s.exec(key);
+  if (!m) {
+    // older links, from before each year had its own address
+    if (key === "") return redirect(templateSamplePath(2026), {}, 301);
+    if (key === "holiday-card-template.zip") return redirect(templateZipPath(2026), {}, 301);
+    return text("Not found", 404);
+  }
+  const year = m[1]!;
+  if (!TEMPLATES.some((t) => String(t.year) === year)) return text("Not found", 404);
+  if (m[2] === undefined) return redirect(templateSamplePath(year), {}, 301);
+  let file = m[2];
+  if (file === "" || file.endsWith("/")) file += "index.html";
+  if (!safeKey(file)) return text("Not found", 404);
+  const zip = templateZipName(year);
   const res =
-    key === TEMPLATE_ZIP
-      ? await serveR2(request, e.CARDS_BUCKET, `template/${TEMPLATE_ZIP}`, "public, max-age=300", {
-          "Content-Disposition": `attachment; filename="${TEMPLATE_ZIP}"`,
+    file === zip
+      ? await serveR2(request, e.CARDS_BUCKET, `template/${year}/${zip}`, "public, max-age=300", {
+          "Content-Disposition": `attachment; filename="${zip}"`,
         })
-      : await serveR2(request, e.CARDS_BUCKET, `template/site/${key}`, "public, max-age=300");
+      : await serveR2(request, e.CARDS_BUCKET, `template/${year}/site/${file}`, "public, max-age=300");
   return res ?? text("Not found", 404);
 }
 

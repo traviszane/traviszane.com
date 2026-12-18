@@ -1,8 +1,8 @@
 # Publishes the site from GitHub, so nobody needs a Mac to put a change live.
 #
 # On every push to main: builds and deploys the Worker (same as `bun run card-deploy`).
-# When the push changes card-template/ (or this file), it first uploads the make-your-own template to R2
-# (same as `bun run card-publish-template`).
+# When the push changes card-templates/<year>/ (or this file), it first uploads those years'
+# make-your-own templates to R2 (same as `YEAR=<year> bun run card-publish-template`).
 # "Run workflow" in the Actions tab does both by hand.
 #
 # Needs one repository secret: CLOUDFLARE_API_TOKEN (Settings → Secrets and variables → Actions).
@@ -47,20 +47,26 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      - name: Did the template change?
+      - name: Which templates changed?
         id: template
         run: |
+          all=$(ls -d card-templates/*/ 2>/dev/null | xargs -n1 basename | grep -E '^[0-9]{4}$' | tr '\n' ' ')
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] \
             || ! git rev-parse -q --verify HEAD^ >/dev/null \
-            || git diff --name-only HEAD^ HEAD | grep -qE '^(card-template/|\.github/workflows/publish\.yml)'; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
+            || git diff --name-only HEAD^ HEAD | grep -q '^\.github/workflows/publish\.yml$'; then
+            years="$all"
           else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
+            years=$(git diff --name-only HEAD^ HEAD | sed -nE 's#^card-templates/([0-9]{4})/.*#\1#p' | sort -u | tr '\n' ' ')
           fi
+          echo "years=$years" >> "$GITHUB_OUTPUT"
+          echo "Templates to upload: ${years:-none}"
 
-      - name: Upload the make-your-own template
-        if: steps.template.outputs.changed == 'true'
-        run: bun run card-publish-template
+      - name: Upload the make-your-own templates
+        if: steps.template.outputs.years != ''
+        run: |
+          for y in ${{ steps.template.outputs.years }}; do
+            YEAR="$y" bun run card-publish-template
+          done
 
       - name: Build and deploy
         run: bun run card-deploy

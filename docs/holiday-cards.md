@@ -29,14 +29,16 @@ npx wrangler login
    bun run card-deploy
    ```
 
-## Update the make-your-own template
-The hub's "Make your own" section links to a sample card at cards.traviszane.com/template/ and a zip download. Both are public (no password) and hold sample content only: placeholder names, lorem ipsum and placeholder photos. Its source is `card-template/` in this repo (README.md and holiday-card/).
+## Update the make-your-own templates
+The hub's "Make your own" section shows one glass panel per year's template, two per row. Each year has a sample card at cards.traviszane.com/template/<year>/ and a zip at /template/<year>/holiday-card-template-<year>.zip. Both are public (no password) and hold sample content only: placeholder names, lorem ipsum and placeholder photos. Each year's source is `card-templates/<year>/` in this repo (README.md and holiday-card/).
 
-Merging a change to `main` publishes it: the GitHub workflow `.github/workflows/publish.yml` uploads the template when `card-template/` changed and deploys the site. To do it by hand instead:
+Merging a change to `main` publishes it: the GitHub workflow `.github/workflows/publish.yml` uploads each year's template whose folder changed and deploys the site. To do it by hand instead:
 ```bash
-bun run card-publish-template
+YEAR=2026 bun run card-publish-template
 bun run card-deploy
 ```
+
+To add a year (say 2027): copy the template into `card-templates/2027/`, add a 2027 entry at the top of `TEMPLATES` in `src/cards/pages.ts` (one-line description in English, Spanish and Japanese, three rim colours), and merge.
 
 ### One-time setup for publishing from GitHub
 1. In Cloudflare: My Profile → API Tokens → Create Token → "Edit Cloudflare Workers" template. Under Permissions, add Account → Workers R2 Storage → Edit. Under Zone Resources, pick traviszane.com. Create it and copy the token.
