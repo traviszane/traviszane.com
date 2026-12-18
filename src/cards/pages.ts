@@ -289,7 +289,8 @@ html,body{overflow-x:clip}
 .about .ps{margin:0;color:var(--ink-soft);font-size:16px}
 @media (max-width:600px){.about{padding:22px 20px 24px}.about-glow{margin-top:56px}.about-glow::before{inset:-16px;filter:blur(18px)}.about p{font-size:17px}}
 .make{margin:56px 0 0;padding:28px 30px 30px}
-.make h2{font-size:clamp(32px,5vw,44px);margin:0 0 18px}
+.make h2{font-size:clamp(32px,5vw,44px);margin:0 0 10px}
+.make .credit{max-width:620px;margin:0 0 22px;color:var(--ink-soft)}
 .make .dl{display:flex;flex-wrap:wrap;gap:12px}
 @media (max-width:600px){.make{margin-top:44px;padding:22px 20px 24px}}
 `;
@@ -313,6 +314,7 @@ const ABOUT_PS_JA = "P.S. パスワードはすべてのカード共通なので
  */
 const MAKE_YOUR_OWN = `<section class="make sheet" id="make" aria-labelledby="make-h">
     <h2 id="make-h">${tr("Make your own", "Haz la tuya", "自分で作ろう")}<span class="dot2" role="img" aria-label="."></span></h2>
+    <p class="credit">${tr("I designed this site and card UX myself, but feel free to use the code to create your own version and implement onto your own website! It's all free. ☺", "Diseñé este sitio y la experiencia de la tarjeta yo mismo, pero siéntete libre de usar el código para crear tu propia versión y ponerla en tu propio sitio web. ¡Todo es gratis! ☺", "このサイトとカードのUXは僕が自分でデザインしたものですが、コードは自由に使って、自分だけのバージョンを作って自分のサイトに載せてください！ すべて無料です。☺")}</p>
     <div class="dl"><a class="btn" href="/template/">${tr("See the sample card", "Ver la tarjeta de ejemplo", "サンプルを見る")}</a><a class="btn" href="/template/holiday-card-template.zip" download>${tr("↓ Download the template", "↓ Descargar la plantilla", "↓ テンプレートをダウンロード")}</a></div>
   </section>`;
 /** Spanish and Japanese for each card's one-line description (cards.json holds the English). */

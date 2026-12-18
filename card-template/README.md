@@ -6,7 +6,7 @@ little pop-ups with photos, videos, looping clips, drawings and animations, a
 photo gallery, an English / Spanish / Japanese switch, a font picker, an optional
 playlist button and a colourful squiggle at the end.
 
-Everything in it right now is sample content ("Sam & Alex", lorem ipsum text, placeholder photos)
+Everything in it right now is sample content ("(Your Name)", lorem ipsum text, placeholder photos)
 so you can see how each part works before you make it yours.
 
 You don't need to know how to code. You change one file, add your photos, and
@@ -116,7 +116,7 @@ Pick one. Netlify Drop is the easiest. GitHub Pages takes a few more clicks.
    you claim it, Netlify puts a temporary password on it, so friends can't open
    it yet.
 5. In your new account, under the site's settings, you can change the
-   address to something nicer, like `sam-and-alex-2026.netlify.app`.
+   address to something nicer, like `your-name-2026.netlify.app`.
 
 To update the card later: open the site in your Netlify account, go to
 **Deploys**, and drag the folder onto the drop area there again.
