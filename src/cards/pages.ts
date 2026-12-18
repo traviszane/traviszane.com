@@ -290,9 +290,17 @@ html,body{overflow-x:clip}
 @media (max-width:600px){.about{padding:22px 20px 24px}.about-glow{margin-top:56px}.about-glow::before{inset:-16px;filter:blur(18px)}.about p{font-size:17px}}
 .make{margin:56px 0 0;padding:28px 30px 30px}
 .make h2{font-size:clamp(32px,5vw,44px);margin:0 0 10px}
-.make .credit{max-width:620px;margin:0 0 14px;color:var(--ink-soft)}
-.make .which{max-width:620px;margin:0 0 22px;font-weight:600}
-.make .dl{display:flex;flex-wrap:wrap;gap:12px}
+.make .credit{max-width:620px;margin:0 0 24px;color:var(--ink-soft)}
+.kits{display:grid;gap:22px}
+@media (min-width:860px){.kits.many{grid-template-columns:1fr 1fr}}
+.kit{position:relative;border-radius:24px;padding:1.5px;background:linear-gradient(135deg,var(--c1),var(--c2) 50%,var(--c3));box-shadow:0 18px 40px -22px color-mix(in srgb,var(--c2) 85%,transparent),0 6px 18px -10px color-mix(in srgb,var(--c1) 70%,transparent)}
+.kit-in{position:relative;overflow:hidden;border-radius:22.5px;padding:22px 24px 24px;background:radial-gradient(70% 90% at 0% 0%,color-mix(in srgb,var(--c1) 30%,transparent),transparent 70%),radial-gradient(60% 90% at 100% 100%,color-mix(in srgb,var(--c3) 30%,transparent),transparent 70%),linear-gradient(135deg,color-mix(in srgb,var(--card) 78%,transparent),color-mix(in srgb,var(--c2) 16%,var(--card)));-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.25)}
+.kit-in::after{content:"";position:absolute;inset:0 0 auto;height:46%;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0))}
+.kit-in>*{position:relative;z-index:1}
+.kit-year{display:inline-block;margin:0 0 10px;padding:5px 12px 4px;border-radius:999px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c2) 55%,transparent);font:400 18px/1 Gloock,serif;color:var(--ink)}
+.kit .which{max-width:620px;margin:0 0 18px;font-weight:600}
+.kit .dl{display:flex;flex-wrap:wrap;gap:12px}
+@media (max-width:600px){.kit-in{padding:18px 18px 20px}}
 @media (max-width:600px){.make{margin-top:44px;padding:22px 20px 24px}}
 `;
 
@@ -309,15 +317,39 @@ const ABOUT_JA = [
   "ホリデーカードは、子どものころから母や母の友だち、そして家族が送り合っているのを見てきた伝統です。ときどきしか会えない親戚の暮らしをのぞいたり、いとこやおばさんたちの顔を小さなコラージュにしたり、玄関のドアの内側が国じゅう（ときには世界じゅう！）から届いた手紙でタペストリーのようになっていくのを眺めたりするのが大好きでした。なんでも速くて、SNSでシェアされて、毎日更新される世の中で、自分の大切な人たちのためだけに年に一度カードを作ることには、かけがえのない、長く残るものがあると思います。というわけで……これは、僕がそのバトンを受け継ぐ試みです！ ただ、作るものにはとことんこだわってしまうので、毎年のホリデーカードを自分のための小さなアートプロジェクトにすることにしました。好きなものを組み合わせて、あるときは印刷、あるときはデザイン、あるときは映像、あるときはコード、あるときは（新しい情熱や趣味をここに）。毎年ちがうものになります！",
 ];
 const ABOUT_PS_JA = "P.S. パスワードはすべてのカード共通なので、過去のカードもぜひ見てみてね。";
+type Palette = (typeof STRIPE)[number] | "pink" | "mint" | "holly";
+/**
+ * One downloadable card template per year, newest first; each shows as its own glass "kit" under
+ * "Make your own". To add a year (2027, 2028…): add an entry here with its own sample and zip paths
+ * (and serve them, see serveTemplate in worker.ts), and pick three colours for its glass rim.
+ */
+type TemplateKit = { year: number; what: [en: string, es: string, ja: string]; sample: string; zip: string; colors: [Palette, Palette, Palette] };
+const TEMPLATES: TemplateKit[] = [
+  {
+    year: 2026,
+    what: [
+      "The 2026 card template: a digital letter with interactive highlights and a full media gallery.",
+      "La plantilla de la tarjeta 2026: una carta digital con destacados interactivos y una galería multimedia completa.",
+      "2026年のカードのテンプレート：インタラクティブなハイライトと、写真や動画のギャラリー付きのデジタルレター。",
+    ],
+    sample: "/template/",
+    zip: "/template/holiday-card-template.zip",
+    colors: ["sage", "lavender", "apricot"],
+  },
+];
+const kitHtml = (k: TemplateKit) => `<article class="kit" style="--c1:var(--${k.colors[0]});--c2:var(--${k.colors[1]});--c3:var(--${k.colors[2]})" aria-label="${k.year} card template"><div class="kit-in">
+      <p class="kit-year">${k.year}</p>
+      <p class="which">${tr(...k.what)}</p>
+      <div class="dl"><a class="btn" href="${esc(k.sample)}">${tr(`See the ${k.year} sample card`, `Ver la tarjeta de ejemplo ${k.year}`, `${k.year}年のサンプルを見る`)}</a><a class="btn" href="${esc(k.zip)}" download>${tr(`↓ Download the ${k.year} template`, `↓ Descargar la plantilla ${k.year}`, `↓ ${k.year}年のテンプレートをダウンロード`)}</a></div>
+    </div></article>`;
 /**
  * Make your own: the public template (sample card at /template/, zip download), served by
  * serveTemplate in worker.ts from R2 template/. Needs no password.
  */
 const MAKE_YOUR_OWN = `<section class="make sheet" id="make" aria-labelledby="make-h">
     <h2 id="make-h">${tr("Make your own", "Haz la tuya", "自分で作ろう")}<span class="dot2" role="img" aria-label="."></span></h2>
-    <p class="credit">${tr("I design each card myself and publish the process and/or code behind each one so that anyone can create their own version to send to their family and friends. Feel free to create your own holiday cards based on my templates, evolve them into something of your own, and implement them into your own website. It's all free and open-source! ☺", "Diseño cada tarjeta yo mismo y publico el proceso o el código detrás de cada una para que cualquiera pueda crear su propia versión y enviarla a su familia y amigos. Siéntete libre de crear tus propias tarjetas navideñas a partir de mis plantillas, transformarlas en algo tuyo e integrarlas en tu propio sitio web. ¡Todo es gratis y de código abierto! ☺", "カードは毎年ぜんぶ自分でデザインしていて、だれでも自分のバージョンを作って家族や友だちに送れるように、それぞれの作り方やコードを公開しています。僕のテンプレートをもとに自分のホリデーカードを作ったり、自分らしくアレンジしたり、自分のサイトに組みこんだりしてください。すべて無料のオープンソースです！☺")}</p>
-    <p class="which">${tr("The 2026 card template: a digital letter with interactive highlights and a full media gallery.", "La plantilla de la tarjeta 2026: una carta digital con destacados interactivos y una galería multimedia completa.", "2026年のカードのテンプレート：インタラクティブなハイライトと、写真や動画のギャラリー付きのデジタルレター。")}</p>
-    <div class="dl"><a class="btn" href="/template/">${tr("See the 2026 sample card", "Ver la tarjeta de ejemplo 2026", "2026年のサンプルを見る")}</a><a class="btn" href="/template/holiday-card-template.zip" download>${tr("↓ Download the 2026 template", "↓ Descargar la plantilla 2026", "↓ 2026年のテンプレートをダウンロード")}</a></div>
+    <p class="credit">${tr("I design each card myself and publish the process and/or code behind every one so that anyone can create their own version to send to their family and friends. Feel free to create your own holiday cards based on my templates, evolve them into something of your own, and implement them into your own website. It's all free and open-source! ☺", "Diseño cada tarjeta yo mismo y publico el proceso o el código detrás de cada una para que cualquiera pueda crear su propia versión y enviarla a su familia y amigos. Siéntete libre de crear tus propias tarjetas navideñas a partir de mis plantillas, transformarlas en algo tuyo e integrarlas en tu propio sitio web. ¡Todo es gratis y de código abierto! ☺", "カードは毎年ぜんぶ自分でデザインしていて、だれでも自分のバージョンを作って家族や友だちに送れるように、それぞれの作り方やコードを公開しています。僕のテンプレートをもとに自分のホリデーカードを作ったり、自分らしくアレンジしたり、自分のサイトに組みこんだりしてください。すべて無料のオープンソースです！☺")}</p>
+    <div class="kits${TEMPLATES.length > 1 ? " many" : ""}">${TEMPLATES.map(kitHtml).join("")}</div>
   </section>`;
 /** Spanish and Japanese for each card's one-line description (cards.json holds the English). */
 const DESC_I18N: Record<string, [string, string]> = {
