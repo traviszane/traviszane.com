@@ -127,7 +127,8 @@ describe("make-your-own template", () => {
     const body = await (await get("/"))!.text();
     expect(body).toContain('href="/template/"');
     expect(body).toContain('href="/template/holiday-card-template.zip" download');
-    expect(body).toContain("I designed this site and card UX myself");
+    expect(body).toContain("I design each card myself");
+    expect(body).toContain("The 2026 card template");
   });
 
   test("the sample card and the zip open without the password", async () => {
