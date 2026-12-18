@@ -290,7 +290,8 @@ html,body{overflow-x:clip}
 @media (max-width:600px){.about{padding:22px 20px 24px}.about-glow{margin-top:56px}.about-glow::before{inset:-16px;filter:blur(18px)}.about p{font-size:17px}}
 .make{margin:56px 0 0;padding:28px 30px 30px}
 .make h2{font-size:clamp(32px,5vw,44px);margin:0 0 10px}
-.make .credit{max-width:620px;margin:0 0 22px;color:var(--ink-soft)}
+.make .credit{max-width:620px;margin:0 0 14px;color:var(--ink-soft)}
+.make .which{max-width:620px;margin:0 0 22px;font-weight:600}
 .make .dl{display:flex;flex-wrap:wrap;gap:12px}
 @media (max-width:600px){.make{margin-top:44px;padding:22px 20px 24px}}
 `;
@@ -314,8 +315,9 @@ const ABOUT_PS_JA = "P.S. パスワードはすべてのカード共通なので
  */
 const MAKE_YOUR_OWN = `<section class="make sheet" id="make" aria-labelledby="make-h">
     <h2 id="make-h">${tr("Make your own", "Haz la tuya", "自分で作ろう")}<span class="dot2" role="img" aria-label="."></span></h2>
-    <p class="credit">${tr("I designed this site and card UX myself, but feel free to use the code to create your own version and implement onto your own website! It's all free. ☺", "Diseñé este sitio y la experiencia de la tarjeta yo mismo, pero siéntete libre de usar el código para crear tu propia versión y ponerla en tu propio sitio web. ¡Todo es gratis! ☺", "このサイトとカードのUXは僕が自分でデザインしたものですが、コードは自由に使って、自分だけのバージョンを作って自分のサイトに載せてください！ すべて無料です。☺")}</p>
-    <div class="dl"><a class="btn" href="/template/">${tr("See the sample card", "Ver la tarjeta de ejemplo", "サンプルを見る")}</a><a class="btn" href="/template/holiday-card-template.zip" download>${tr("↓ Download the template", "↓ Descargar la plantilla", "↓ テンプレートをダウンロード")}</a></div>
+    <p class="credit">${tr("I design each card myself and publish the process and/or code behind each one so that anyone can create their own version to send to their family and friends. Feel free to create your own holiday cards based on my templates, evolve them into something of your own, and implement them into your own website. It's all free and open-source! ☺", "Diseño cada tarjeta yo mismo y publico el proceso o el código detrás de cada una para que cualquiera pueda crear su propia versión y enviarla a su familia y amigos. Siéntete libre de crear tus propias tarjetas navideñas a partir de mis plantillas, transformarlas en algo tuyo e integrarlas en tu propio sitio web. ¡Todo es gratis y de código abierto! ☺", "カードは毎年ぜんぶ自分でデザインしていて、だれでも自分のバージョンを作って家族や友だちに送れるように、それぞれの作り方やコードを公開しています。僕のテンプレートをもとに自分のホリデーカードを作ったり、自分らしくアレンジしたり、自分のサイトに組みこんだりしてください。すべて無料のオープンソースです！☺")}</p>
+    <p class="which">${tr("The 2026 card template: a digital letter with interactive highlights and a full media gallery.", "La plantilla de la tarjeta 2026: una carta digital con destacados interactivos y una galería multimedia completa.", "2026年のカードのテンプレート：インタラクティブなハイライトと、写真や動画のギャラリー付きのデジタルレター。")}</p>
+    <div class="dl"><a class="btn" href="/template/">${tr("See the 2026 sample card", "Ver la tarjeta de ejemplo 2026", "2026年のサンプルを見る")}</a><a class="btn" href="/template/holiday-card-template.zip" download>${tr("↓ Download the 2026 template", "↓ Descargar la plantilla 2026", "↓ 2026年のテンプレートをダウンロード")}</a></div>
   </section>`;
 /** Spanish and Japanese for each card's one-line description (cards.json holds the English). */
 const DESC_I18N: Record<string, [string, string]> = {
