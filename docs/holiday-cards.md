@@ -30,11 +30,17 @@ npx wrangler login
    ```
 
 ## Update the make-your-own template
-The hub's "Make your own" section links to a sample card at cards.traviszane.com/template/ and a zip download. Both are public (no password) and hold sample content only: placeholder names, lorem ipsum and placeholder photos. Its source is `card-template/` in this repo (README.md and holiday-card/). After changing it:
+The hub's "Make your own" section links to a sample card at cards.traviszane.com/template/ and a zip download. Both are public (no password) and hold sample content only: placeholder names, lorem ipsum and placeholder photos. Its source is `card-template/` in this repo (README.md and holiday-card/).
+
+Merging a change to `main` publishes it: the GitHub workflow `.github/workflows/publish.yml` uploads the template when `card-template/` changed and deploys the site. To do it by hand instead:
 ```bash
 bun run card-publish-template
 bun run card-deploy
 ```
+
+### One-time setup for publishing from GitHub
+1. In Cloudflare: My Profile → API Tokens → Create Token → "Edit Cloudflare Workers" template. Under Permissions, add Account → Workers R2 Storage → Edit. Under Zone Resources, pick traviszane.com. Create it and copy the token.
+2. In GitHub: this repo → Settings → Secrets and variables → Actions → New repository secret. Name `CLOUDFLARE_API_TOKEN`, paste the token, save.
 
 ## Change the password
 ```bash
