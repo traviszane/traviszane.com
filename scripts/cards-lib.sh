@@ -33,7 +33,7 @@ content_type() {
     ico) echo "image/x-icon" ;; pdf) echo "application/pdf" ;; mp3) echo "audio/mpeg" ;; m4a) echo "audio/mp4" ;;
     ogg) echo "audio/ogg" ;; wav) echo "audio/wav" ;; mp4) echo "video/mp4" ;; webm) echo "video/webm" ;;
     woff) echo "font/woff" ;; woff2) echo "font/woff2" ;; ttf) echo "font/ttf" ;; wasm) echo "application/wasm" ;;
-    glb) echo "model/gltf-binary" ;; gltf) echo "model/gltf+json" ;; webmanifest) echo "application/manifest+json" ;;
+    zip) echo "application/zip" ;; glb) echo "model/gltf-binary" ;; gltf) echo "model/gltf+json" ;; webmanifest) echo "application/manifest+json" ;;
     *) echo "application/octet-stream" ;;
   esac
 }

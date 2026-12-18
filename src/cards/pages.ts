@@ -288,6 +288,10 @@ html,body{overflow-x:clip}
 .about p{margin:0 0 14px;font-size:18px;line-height:1.6}
 .about .ps{margin:0;color:var(--ink-soft);font-size:16px}
 @media (max-width:600px){.about{padding:22px 20px 24px}.about-glow{margin-top:56px}.about-glow::before{inset:-16px;filter:blur(18px)}.about p{font-size:17px}}
+.make{margin:56px 0 0;padding:28px 30px 30px}
+.make h2{font-size:clamp(32px,5vw,44px);margin:0 0 18px}
+.make .dl{display:flex;flex-wrap:wrap;gap:12px}
+@media (max-width:600px){.make{margin-top:44px;padding:22px 20px 24px}}
 `;
 
 /** About the cards, in Travis's words (shown on the hub, which is public). */
@@ -303,6 +307,14 @@ const ABOUT_JA = [
   "ホリデーカードは、子どものころから母や母の友だち、そして家族が送り合っているのを見てきた伝統です。ときどきしか会えない親戚の暮らしをのぞいたり、いとこやおばさんたちの顔を小さなコラージュにしたり、玄関のドアの内側が国じゅう（ときには世界じゅう！）から届いた手紙でタペストリーのようになっていくのを眺めたりするのが大好きでした。なんでも速くて、SNSでシェアされて、毎日更新される世の中で、自分の大切な人たちのためだけに年に一度カードを作ることには、かけがえのない、長く残るものがあると思います。というわけで……これは、僕がそのバトンを受け継ぐ試みです！ ただ、作るものにはとことんこだわってしまうので、毎年のホリデーカードを自分のための小さなアートプロジェクトにすることにしました。好きなものを組み合わせて、あるときは印刷、あるときはデザイン、あるときは映像、あるときはコード、あるときは（新しい情熱や趣味をここに）。毎年ちがうものになります！",
 ];
 const ABOUT_PS_JA = "P.S. パスワードはすべてのカード共通なので、過去のカードもぜひ見てみてね。";
+/**
+ * Make your own: the public template (sample card at /template/, zip download), served by
+ * serveTemplate in worker.ts from R2 template/. Needs no password.
+ */
+const MAKE_YOUR_OWN = `<section class="make sheet" id="make" aria-labelledby="make-h">
+    <h2 id="make-h">${tr("Make your own", "Haz la tuya", "自分で作ろう")}<span class="dot2" role="img" aria-label="."></span></h2>
+    <div class="dl"><a class="btn" href="/template/">${tr("See the sample card", "Ver la tarjeta de ejemplo", "サンプルを見る")}</a><a class="btn" href="/template/holiday-card-template.zip" download>${tr("↓ Download the template", "↓ Descargar la plantilla", "↓ テンプレートをダウンロード")}</a></div>
+  </section>`;
 /** Spanish and Japanese for each card's one-line description (cards.json holds the English). */
 const DESC_I18N: Record<string, [string, string]> = {
   "2026": ["Una carta probablemente demasiado larga, con texto interactivo y contenido multimedia dinámico.", "たぶん長すぎる手紙。インタラクティブなテキストと、動く写真や動画付き。"],
@@ -352,6 +364,7 @@ export function renderHubPage(o: { origin: string; cards: Card[]; authed: boolea
     ${ABOUT.map((p, i) => `<p>${tr(p, ABOUT_ES[i]!, ABOUT_JA[i]!)}</p>`).join("\n    ")}
     <p class="ps">${tr(ABOUT_PS, ABOUT_PS_ES, ABOUT_PS_JA)}</p>
   </section></div>
+  ${MAKE_YOUR_OWN}
 </main>
 ${footer}`,
   });

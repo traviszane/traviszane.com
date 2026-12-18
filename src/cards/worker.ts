@@ -108,6 +108,7 @@ const TYPES: Record<string, string> = {
   woff2: "font/woff2",
   ttf: "font/ttf",
   wasm: "application/wasm",
+  zip: "application/zip",
   glb: "model/gltf-binary",
   gltf: "model/gltf+json",
   webmanifest: "application/manifest+json",
@@ -414,6 +415,11 @@ export async function handleCards(request: Request, env: unknown): Promise<Respo
     return res ?? text("Not found", 404);
   }
 
+  // Public: the make-your-own template (sample content only), its live sample and its zip.
+  if (path === "/template") return redirect("/template/", {}, 301);
+  if (path.startsWith("/template/"))
+    return serveTemplate(request, e, path.slice("/template/".length));
+
   if (path === "/login") return request.method === "POST" ? login(request, url, e) : redirect("/");
   if (path === "/logout") return redirect("/", { "Set-Cookie": clearedCookie() });
 
@@ -467,6 +473,32 @@ export async function handleCards(request: Request, env: unknown): Promise<Respo
   const manifest = src ? ((await src.json()) as ZineManifest) : undefined;
   if (!manifest) return text("This card hasn't been uploaded yet.", 503);
   return html(request, renderCardPage({ origin: url.origin, card, manifest }));
+}
+
+/** R2 key of the template's download, and the name it saves under. */
+export const TEMPLATE_ZIP = "holiday-card-template.zip";
+
+/**
+ * The make-your-own template: R2 template/site/… is the sample card (placeholder names, lorem
+ * ipsum and placeholder photos, nothing private), template/holiday-card-template.zip the download.
+ * Public, no password. Uploaded with `bun run card-publish-template`; shows after `card-deploy`.
+ */
+async function serveTemplate(request: Request, e: CardsEnv, rest: string): Promise<Response> {
+  let key: string;
+  try {
+    key = decodeURIComponent(rest);
+  } catch {
+    return text("Not found", 404);
+  }
+  if (key === "" || key.endsWith("/")) key += "index.html";
+  if (!safeKey(key)) return text("Not found", 404);
+  const res =
+    key === TEMPLATE_ZIP
+      ? await serveR2(request, e.CARDS_BUCKET, `template/${TEMPLATE_ZIP}`, "public, max-age=300", {
+          "Content-Disposition": `attachment; filename="${TEMPLATE_ZIP}"`,
+        })
+      : await serveR2(request, e.CARDS_BUCKET, `template/site/${key}`, "public, max-age=300");
+  return res ?? text("Not found", 404);
 }
 
 const notFound = (request: Request) =>

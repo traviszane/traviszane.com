@@ -13,6 +13,7 @@
     "test": "bun test src",
     "card-build": "bash scripts/build-card.sh \"$YEAR\" \"$SRC\" \"${ORDER:-}\"",
     "card-publish-site": "bash scripts/publish-site-card.sh \"$YEAR\" \"$DIST\" \"${COVER:-}\"",
+    "card-publish-template": "bash scripts/publish-card-template.sh \"$SRC\"",
     "card-deploy": "vite build && wrangler deploy"
   },
   "dependencies": {
