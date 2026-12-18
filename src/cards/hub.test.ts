@@ -102,3 +102,59 @@ describe("site card year links", () => {
     expect((await req({ "If-None-Match": '"abc"' }))!.status).toBe(200);
   });
 });
+
+describe("make-your-own template", () => {
+  const files: Record<string, string> = {
+    "template/site/index.html": "<html><body>sample card</body></html>",
+    "template/site/engine/app.js": "/* engine */",
+    "template/holiday-card-template.zip": "PK-zip",
+  };
+  const bucket = {
+    async get(key: string) {
+      const v = files[key];
+      if (v === undefined) return null;
+      return { body: new Response(v).body, size: v.length, httpEtag: '"t"', httpMetadata: {} };
+    },
+  };
+  const e = { ...env, CARDS_BUCKET: bucket };
+  const open = (path: string) =>
+    handleCards(
+      new Request(`https://cards.traviszane.com${path}`, { headers: { Accept: "*/*" } }),
+      e,
+    );
+
+  test("the hub links to the sample card and the download", async () => {
+    const body = await (await get("/"))!.text();
+    expect(body).toContain('href="/template/"');
+    expect(body).toContain('href="/template/holiday-card-template.zip" download');
+  });
+
+  test("the sample card and the zip open without the password", async () => {
+    const page = await open("/template/");
+    expect(page!.status).toBe(200);
+    expect(page!.headers.get("Content-Type")).toContain("text/html");
+    expect(page!.headers.get("X-Robots-Tag")).toContain("noindex");
+    expect(await page!.text()).toContain("sample card");
+    const js = await open("/template/engine/app.js");
+    expect(js!.status).toBe(200);
+    expect(js!.headers.get("Content-Type")).toContain("javascript");
+    const zip = await open("/template/holiday-card-template.zip");
+    expect(zip!.status).toBe(200);
+    expect(zip!.headers.get("Content-Type")).toBe("application/zip");
+    expect(zip!.headers.get("Content-Disposition")).toContain(
+      'filename="holiday-card-template.zip"',
+    );
+  });
+
+  test("it reaches nothing outside template/", async () => {
+    expect((await open("/template"))!.headers.get("Location")).toBe("/template/");
+    for (const p of [
+      "/template/..%2fcards%2f2026%2fmanifest.json",
+      "/template/.%2e/og/2026.png",
+      "/template/missing.js",
+    ])
+      expect((await open(p))!.status).toBe(404);
+    // a plain ../ is resolved by the URL itself, so it leaves /template/ and meets the password
+    expect((await open("/template/../files/2026/cover.webp"))!.status).toBe(401);
+  });
+});

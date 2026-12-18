@@ -29,6 +29,13 @@ npx wrangler login
    bun run card-deploy
    ```
 
+## Update the make-your-own template
+The hub's "Make your own" section links to a sample card at cards.traviszane.com/template/ and a zip download. Both are public (no password) and hold sample content only: placeholder names, lorem ipsum and placeholder photos. Its source is `card-template/` in this repo (README.md and holiday-card/). After changing it:
+```bash
+bun run card-publish-template
+bun run card-deploy
+```
+
 ## Change the password
 ```bash
 npx wrangler secret put CARDS_PASSWORD
