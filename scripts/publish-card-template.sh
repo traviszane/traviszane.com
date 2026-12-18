@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # Upload the make-your-own holiday card template (public, no password).
 #
-#   scripts/publish-card-template.sh <template-folder>
-#   e.g. scripts/publish-card-template.sh ~/Projects/holiday-cards/template
+#   scripts/publish-card-template.sh [template-folder]   (default: card-template/ in this repo)
 #
-# <template-folder> holds README.md and holiday-card/ (the sample card: placeholder names,
+# The template folder holds README.md and holiday-card/ (the sample card: placeholder names,
 # lorem ipsum and placeholder photos only, never anything private). This zips both into
 # holiday-card-template.zip and uploads to R2 tz-cards:
 #   template/site/…                       the sample card, at cards.traviszane.com/template/
@@ -13,9 +12,9 @@
 set -euo pipefail
 source "$(dirname "$0")/cards-lib.sh"
 
-SRC="${1:-}"
+SRC="${1:-$REPO_ROOT/card-template}"
 [[ -f "$SRC/README.md" && -f "$SRC/holiday-card/index.html" && -f "$SRC/holiday-card/my-card.js" ]] \
-  || die "usage: scripts/publish-card-template.sh <folder with README.md and holiday-card/>"
+  || die "usage: scripts/publish-card-template.sh [folder with README.md and holiday-card/]"
 need zip
 SRC="$(cd "$SRC" && pwd)"
 
