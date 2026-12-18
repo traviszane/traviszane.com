@@ -41,6 +41,8 @@ Password-protected holiday cards at cards.traviszane.com: hub at /, one card per
   `YEAR=2026 DIST=/path/to/dist COVER=/path/to/cover.png bun run card-publish-site`, then `bun run card-deploy`.
 - Check: logged out, `curl -s -o /dev/null -w '%{http_code}' https://cards.traviszane.com/files/2026/cover.webp` must print 401.
 
+**Publish from GitHub.** .github/workflows/publish.yml runs on every push to main: it uploads card-template/ to R2 when that folder changed (`card-publish-template`), then runs `card-deploy`. It needs the repo secret CLOUDFLARE_API_TOKEN (optionally CLOUDFLARE_ACCOUNT_ID). Private card files for a year still go up from the Mac. Why: the owner wants changes to go live without running commands on the Mac.
+
 **Rotate the password.** From the repo folder: `npx wrangler secret put CARDS_PASSWORD` (type the new one when asked). To also log everyone out, `npx wrangler secret put CARDS_COOKIE_SECRET` with a new random value (e.g. from `openssl rand -base64 48`). Secrets take effect immediately; no deploy needed.
 
 **Tools.** macOS: `brew install poppler ghostscript webp librsvg node`. wrangler is pinned in package.json devDependencies, so `npx wrangler` uses the same version everywhere. Local testing: `bun run build`, then `npx wrangler dev --env-file <file with test CARDS_PASSWORD / CARDS_COOKIE_SECRET>` and open http://cards.localhost:8787 (files uploaded with `CARDS_R2=local`). Keep card sources in ~/Projects/holiday-cards, not ~/Documents: macOS blocks agents from Documents, and the owner wants every project's work reachable from any tool (Claude Code, Duet, Antigravity…).
