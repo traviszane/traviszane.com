@@ -1,7 +1,7 @@
 # Publishes the site from GitHub, so nobody needs a Mac to put a change live.
 #
 # On every push to main: builds and deploys the Worker (same as `bun run card-deploy`).
-# When the push changes card-template/, it first uploads the make-your-own template to R2
+# When the push changes card-template/ (or this file), it first uploads the make-your-own template to R2
 # (same as `bun run card-publish-template`).
 # "Run workflow" in the Actions tab does both by hand.
 #
@@ -52,7 +52,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] \
             || ! git rev-parse -q --verify HEAD^ >/dev/null \
-            || git diff --name-only HEAD^ HEAD | grep -q '^card-template/'; then
+            || git diff --name-only HEAD^ HEAD | grep -qE '^(card-template/|\.github/workflows/publish\.yml)'; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
