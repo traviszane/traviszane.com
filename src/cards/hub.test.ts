@@ -105,9 +105,9 @@ describe("site card year links", () => {
 
 describe("make-your-own template", () => {
   const files: Record<string, string> = {
-    "template/site/index.html": "<html><body>sample card</body></html>",
-    "template/site/engine/app.js": "/* engine */",
-    "template/holiday-card-template.zip": "PK-zip",
+    "template/2026/site/index.html": "<html><body>sample card</body></html>",
+    "template/2026/site/engine/app.js": "/* engine */",
+    "template/2026/holiday-card-template-2026.zip": "PK-zip",
   };
   const bucket = {
     async get(key: string) {
@@ -123,37 +123,53 @@ describe("make-your-own template", () => {
       e,
     );
 
-  test("the hub links to the sample card and the download", async () => {
+  test("the hub shows the 2026 kit with its sample card and download", async () => {
     const body = await (await get("/"))!.text();
-    expect(body).toContain('href="/template/"');
-    expect(body).toContain('href="/template/holiday-card-template.zip" download');
+    expect(body).toContain('class="kit"');
+    expect(body).toContain('href="/template/2026/"');
+    expect(body).toContain('href="/template/2026/holiday-card-template-2026.zip" download');
+    expect(body).toContain("Sample Card");
     expect(body).toContain("I design each card myself");
-    expect(body).toContain("The 2026 card template");
+    expect(body).toContain("A digital letter with interactive highlights and a full media gallery.");
   });
 
   test("the sample card and the zip open without the password", async () => {
-    const page = await open("/template/");
+    const page = await open("/template/2026/");
     expect(page!.status).toBe(200);
     expect(page!.headers.get("Content-Type")).toContain("text/html");
     expect(page!.headers.get("X-Robots-Tag")).toContain("noindex");
     expect(await page!.text()).toContain("sample card");
-    const js = await open("/template/engine/app.js");
+    const js = await open("/template/2026/engine/app.js");
     expect(js!.status).toBe(200);
     expect(js!.headers.get("Content-Type")).toContain("javascript");
-    const zip = await open("/template/holiday-card-template.zip");
+    const zip = await open("/template/2026/holiday-card-template-2026.zip");
     expect(zip!.status).toBe(200);
     expect(zip!.headers.get("Content-Type")).toBe("application/zip");
     expect(zip!.headers.get("Content-Disposition")).toContain(
-      'filename="holiday-card-template.zip"',
+      'filename="holiday-card-template-2026.zip"',
     );
   });
 
-  test("it reaches nothing outside template/", async () => {
-    expect((await open("/template"))!.headers.get("Location")).toBe("/template/");
+  test("the first addresses move to the 2026 ones", async () => {
+    for (const [from, to] of [
+      ["/template", "/template/2026/"],
+      ["/template/", "/template/2026/"],
+      ["/template/2026", "/template/2026/"],
+      ["/template/holiday-card-template.zip", "/template/2026/holiday-card-template-2026.zip"],
+    ]) {
+      const res = await open(from!);
+      expect(res!.status).toBe(301);
+      expect(res!.headers.get("Location")).toBe(to!);
+    }
+  });
+
+  test("it reaches nothing outside template/<year>/", async () => {
     for (const p of [
-      "/template/..%2fcards%2f2026%2fmanifest.json",
-      "/template/.%2e/og/2026.png",
-      "/template/missing.js",
+      "/template/2026/..%2f..%2fcards%2f2026%2fmanifest.json",
+      "/template/2026/.%2e/og/2026.png",
+      "/template/2026/missing.js",
+      "/template/2025/",
+      "/template/engine/app.js",
     ])
       expect((await open(p))!.status).toBe(404);
     // a plain ../ is resolved by the URL itself, so it leaves /template/ and meets the password
