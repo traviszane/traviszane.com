@@ -191,7 +191,7 @@ button.danger{color:#ff9b85}
 .field .link{align-self:flex-start}
 select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px;font:inherit;font-size:16px;font-weight:400;width:100%}
 select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.check{flex-direction:row;align-items:center;gap:10px;font-weight:500;cursor:pointer;min-height:32px}
+.check,.field .check{flex-direction:row;align-items:center;gap:10px;font-weight:500;cursor:pointer;min-height:32px}
 .check input{width:20px;height:20px;accent-color:var(--acc)}
 .colors{display:flex;gap:8px;margin-top:6px}
 .colors input{width:44px;height:36px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px;cursor:pointer}
@@ -340,7 +340,7 @@ button.primary.small,button.ghost.small{min-height:36px;padding:0 12px;font-size
         <h1>Your camera roll, as a carousel</h1>
         <p>Drop in a whole batch of photos and videos. I sort them by when they were taken, keep shots from the same moment together, pick the best part of each video, and lay them out as up to 20 collage slides for Instagram.</p>
         <label class="primary btn-label">Pick photos and videos<input id="dPick" type="file" accept="image/*,video/*" multiple hidden></label>
-        <p class="muted small">or drop them anywhere here. They stay on this device.</p>
+        <p class="muted small">or drop them anywhere here. They stay on this device, and your carousel is kept here until you start over.</p>
       </div>
       <div id="dumpStage" hidden>
         <div class="dump-bar">
@@ -405,6 +405,8 @@ button.primary.small,button.ghost.small{min-height:36px;padding:0 12px;font-size
         <div class="row"><label for="dClip">Video clips up to</label><output id="dClipOut">10 s</output></div>
         <input id="dClip" type="range" min="2" max="60" step="1" value="10">
         <p class="muted small">Each video uses its best part. Videos on one slide play for the same length.</p>
+        <label class="check"><input id="dSound" type="checkbox"> Keep the sound</label>
+        <p id="dSoundNote" class="muted small">If a slide has more than one video, you hear the biggest.</p>
       </div>
       <label class="check"><input id="dCaption" type="checkbox"> Show the date on each slide</label>
       <div class="field">
@@ -426,7 +428,7 @@ button.primary.small,button.ghost.small{min-height:36px;padding:0 12px;font-size
     <div class="learn-wrap">
       <div class="learn-intro">
         <h1>Create a Look</h1>
-        <p>Drop a few photos before and after your VSCO edit. Four pairs with different light work well. I pair them up by name or by what's in them, then learn the colors, corner shading and grain.</p>
+        <p>Drop a few photos before and after your VSCO edit. Four pairs with different light work well. Cropped or straightened edits are fine. I pair them up by name or by what's in them, then learn the colors, corner shading and grain.</p>
       </div>
 
       <div id="pairDrop" class="drop" tabindex="0">
@@ -1181,7 +1183,313 @@ const DumpCore = {
 if (typeof module !== "undefined") module.exports = DumpCore;
 else self.DumpCore = DumpCore;
 
-// Web Worker: fits looks and renders photos off the main thread. core.js is prepended at build.
+// Lines up an original photo with its cropped, straightened or rotated edit (the browser's
+// counterpart of src/dump_studio/looks/align.py). Features (a small SIFT) on contrast-equalized
+// luma + RANSAC give a first transform; small patches all over the frame then refine it.
+// No DOM, so Node tests run it. Images are {w, h, d: Float32Array} with luma 0..1.
+// Transforms are [a, b, tx, c, d, ty]: edit = (a x + b y + tx, c x + d y + ty), in pixels with
+// pixel centers at .5 (the same convention as a canvas).
+const Align = (() => {
+  function gaussian(sigma) {
+    const r = Math.max(1, Math.ceil(sigma * 3)), k = new Float32Array(2 * r + 1);
+    let s = 0;
+    for (let i = -r; i <= r; i++) s += k[i + r] = Math.exp(-(i * i) / (2 * sigma * sigma));
+    for (let i = 0; i < k.length; i++) k[i] /= s;
+    return k;
+  }
+  function blur(im, sigma) {
+    const { w, h, d } = im, k = gaussian(sigma), r = k.length >> 1, t = new Float32Array(w * h), out = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0, o = y * w; x < w; x++) {
+      let s = 0;
+      for (let i = -r; i <= r; i++) { const q = x + i; s += k[i + r] * d[o + (q < 0 ? 0 : q >= w ? w - 1 : q)]; }
+      t[o + x] = s;
+    }
+    for (let y = 0; y < h; y++) {
+      const o = y * w;
+      for (let i = -r; i <= r; i++) {
+        const q = y + i, p = (q < 0 ? 0 : q >= h ? h - 1 : q) * w, kk = k[i + r];
+        for (let x = 0; x < w; x++) out[o + x] += kk * t[p + x];
+      }
+    }
+    return { w, h, d: out };
+  }
+  const at = (im, x, y) => { // bilinear, x and y in pixel indexes
+    const { w, h, d } = im;
+    x = x < 0 ? 0 : x > w - 1 ? w - 1 : x; y = y < 0 ? 0 : y > h - 1 ? h - 1 : y;
+    const x0 = Math.min(x | 0, w - 2), y0 = Math.min(y | 0, h - 2), fx = x - x0, fy = y - y0, i = y0 * w + x0;
+    return (d[i] * (1 - fx) + d[i + 1] * fx) * (1 - fy) + (d[i + w] * (1 - fx) + d[i + w + 1] * fx) * fy;
+  };
+  /** Shrink to at most `side` on the long edge. */
+  function shrink(im, side) {
+    const s = side / Math.max(im.w, im.h);
+    if (s >= 1) return im;
+    const w = Math.max(16, Math.round(im.w * s)), h = Math.max(16, Math.round(im.h * s)), b = blur(im, 0.5 / s), d = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d[y * w + x] = at(b, ((x + 0.5) * im.w) / w - 0.5, ((y + 0.5) * im.h) / h - 0.5);
+    return { w, h, d };
+  }
+  /** Even out local contrast, so the color grade matters less. */
+  function equalize(im) {
+    const n = im.w * im.h, m = blur(im, 16), sq = new Float32Array(n), out = new Float32Array(n);
+    for (let i = 0; i < n; i++) sq[i] = im.d[i] * im.d[i];
+    const v = blur({ w: im.w, h: im.h, d: sq }, 16);
+    for (let i = 0; i < n; i++) out[i] = (im.d[i] - m.d[i]) / (Math.sqrt(Math.max(0, v.d[i] - m.d[i] * m.d[i])) + 0.04);
+    return { w: im.w, h: im.h, d: out };
+  }
+
+  // ---------- features ----------
+  const S = 3, SIGMA = 1.6;
+  function features(gray, side = 900, most = 1500) {
+    const small = shrink(gray, side), kx = gray.w / small.w, ky = gray.h / small.h;
+    let base = blur(equalize(small), Math.sqrt(SIGMA * SIGMA - 0.25));
+    const found = [];
+    for (let oct = 0; Math.min(base.w, base.h) >= 32; oct++) {
+      const { w, h } = base, G = [base], D = [];
+      for (let s = 1; s < S + 3; s++) G.push(blur(G[s - 1], SIGMA * Math.sqrt(2 ** ((2 * s) / S) - 2 ** ((2 * (s - 1)) / S))));
+      for (let s = 0; s < S + 2; s++) { const a = G[s].d, b = G[s + 1].d, d = new Float32Array(w * h); for (let i = 0; i < d.length; i++) d[i] = b[i] - a[i]; D.push(d); }
+      for (let s = 1; s <= S; s++) {
+        const d = D[s];
+        for (let y = 6; y < h - 6; y++) for (let x = 6; x < w - 6; x++) {
+          const i = y * w + x, v = d[i], av = Math.abs(v);
+          if (av < 0.04) continue;
+          let peak = true;
+          for (let ds = -1; ds <= 1 && peak; ds++) for (let dy = -1; dy <= 1 && peak; dy++) for (let dx = -1; dx <= 1; dx++) {
+            if (!ds && !dy && !dx) continue;
+            const q = D[s + ds][i + dy * w + dx];
+            if (v > 0 ? q >= v : q <= v) { peak = false; break; }
+          }
+          if (!peak) continue;
+          const xx = d[i + 1] + d[i - 1] - 2 * v, yy = d[i + w] + d[i - w] - 2 * v, xy = (d[i + w + 1] - d[i + w - 1] - d[i - w + 1] + d[i - w - 1]) / 4;
+          const tr = xx + yy, det = xx * yy - xy * xy;
+          if (det <= 0 || (tr * tr) / det > 12.1) continue; // an edge, not a corner or blob
+          const clip = (o) => Math.max(-0.5, Math.min(0.5, o));
+          found.push({ g: G[s], x, y, ox: clip((d[i - 1] - d[i + 1]) / (2 * xx)), oy: clip((d[i - w] - d[i + w]) / (2 * yy)), sig: SIGMA * 2 ** (s / S), k: 2 ** oct, r: av });
+        }
+      }
+      const src = G[S], nw = w >> 1, nh = h >> 1, d = new Float32Array(nw * nh);
+      for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) d[y * nw + x] = src.d[y * 2 * w + x * 2];
+      base = { w: nw, h: nh, d };
+    }
+    found.sort((a, b) => b.r - a.r);
+    const pts = [], desc = [];
+    for (const f of found.slice(0, most)) for (const ang of angles(f)) {
+      pts.push([((f.x + f.ox) * f.k + 0.5) * kx, ((f.y + f.oy) * f.k + 0.5) * ky]);
+      desc.push(describe(f, ang));
+    }
+    return { pts, desc };
+  }
+  function angles(f) {
+    const { w, h, d } = f.g, H = new Float32Array(36), sg = 1.5 * f.sig, r = Math.round(3 * sg);
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      const x = f.x + dx, y = f.y + dy;
+      if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) continue;
+      const i = y * w + x, gx = d[i + 1] - d[i - 1], gy = d[i + w] - d[i - w];
+      const b = Math.floor(((Math.atan2(gy, gx) / (2 * Math.PI) + 1) % 1) * 36) % 36;
+      H[b] += Math.hypot(gx, gy) * Math.exp(-(dx * dx + dy * dy) / (2 * sg * sg));
+    }
+    let A = H;
+    for (let t = 0; t < 2; t++) A = A.map((v, i) => (A[(i + 35) % 36] + v + A[(i + 1) % 36]) / 3);
+    const top = Math.max(...A), out = [];
+    for (let i = 0; i < 36; i++) {
+      const l = A[(i + 35) % 36], c = A[i], n = A[(i + 1) % 36];
+      if (c > l && c >= n && c >= 0.8 * top) out.push(((i + 0.5 + (l - n) / (2 * (l - 2 * c + n))) / 36) * 2 * Math.PI);
+    }
+    return out.slice(0, 2);
+  }
+  function describe(f, ang) {
+    const { w, h, d } = f.g, co = Math.cos(ang), si = Math.sin(ang), cell = 3 * f.sig, r = Math.round(cell * 3.6), V = new Float32Array(128);
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      const x = f.x + dx, y = f.y + dy;
+      if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) continue;
+      const u = (co * (dx - f.ox) + si * (dy - f.oy)) / cell, v = (-si * (dx - f.ox) + co * (dy - f.oy)) / cell, bx = u + 1.5, by = v + 1.5;
+      if (bx <= -1 || by <= -1 || bx >= 4 || by >= 4) continue;
+      const i = y * w + x, gx = d[i + 1] - d[i - 1], gy = d[i + w] - d[i - w];
+      const bo = (((Math.atan2(gy, gx) - ang) / (2 * Math.PI) + 2) % 1) * 8, m = Math.hypot(gx, gy) * Math.exp(-(u * u + v * v) / 8);
+      const x0 = Math.floor(bx), y0 = Math.floor(by), o0 = Math.floor(bo), fx = bx - x0, fy = by - y0, fo = bo - o0;
+      for (let a = 0; a < 2; a++) { const yy = y0 + a; if (yy < 0 || yy > 3) continue;
+        for (let b = 0; b < 2; b++) { const xx = x0 + b; if (xx < 0 || xx > 3) continue;
+          const q = m * (a ? fy : 1 - fy) * (b ? fx : 1 - fx), j = (yy * 4 + xx) * 8;
+          V[j + (o0 & 7)] += q * (1 - fo); V[j + ((o0 + 1) & 7)] += q * fo;
+        } }
+    }
+    for (let pass = 0; pass < 2; pass++) {
+      let n = 0; for (let i = 0; i < 128; i++) n += V[i] * V[i];
+      n = 1 / (Math.sqrt(n) || 1);
+      for (let i = 0; i < 128; i++) V[i] = pass ? V[i] * n : Math.min(0.2, V[i] * n);
+    }
+    return V;
+  }
+
+  // ---------- matching ----------
+  function random(seed) { return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  /** Best rotation + scale + shift for matched points (least squares). */
+  function similarity(P) {
+    let mx = 0, my = 0, mu = 0, mv = 0; const n = P.length;
+    for (const [x, y, u, v] of P) { mx += x / n; my += y / n; mu += u / n; mv += v / n; }
+    let a = 0, b = 0, q = 0;
+    for (const [x, y, u, v] of P) { const X = x - mx, Y = y - my, U = u - mu, V = v - mv; a += X * U + Y * V; b += X * V - Y * U; q += X * X + Y * Y; }
+    if (q < 1e-9) return null;
+    a /= q; b /= q;
+    return [a, -b, mu - a * mx + b * my, b, a, mv - b * mx - a * my];
+  }
+  const miss = (M, p) => Math.hypot(M[0] * p[0] + M[1] * p[1] + M[2] - p[2], M[3] * p[0] + M[4] * p[1] + M[5] - p[3]);
+  /** Transform from features A (original) to B (edit): {M, inliers} or null. tol is in B's pixels. */
+  function match(A, B, tol) {
+    const P = [];
+    A.desc.forEach((da, i) => {
+      let b1 = -1, b2 = -1, bj = -1;
+      for (let j = 0; j < B.desc.length; j++) {
+        const db = B.desc[j]; let s = 0;
+        for (let k = 0; k < 128; k++) s += da[k] * db[k];
+        if (s > b1) { b2 = b1; b1 = s; bj = j; } else if (s > b2) b2 = s;
+      }
+      if (bj >= 0 && 1 - b1 < 0.64 * (1 - b2)) P.push([...A.pts[i], ...B.pts[bj]]); // distance ratio 0.8
+    });
+    if (P.length < 8) return null;
+    const R = random(7);
+    let best = [];
+    for (let t = 0; t < 3000; t++) {
+      const p = P[(R() * P.length) | 0], q = P[(R() * P.length) | 0];
+      if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 8 * tol) continue;
+      const M = similarity([p, q]), k = M && Math.hypot(M[0], M[3]);
+      if (!M || k < 0.1 || k > 10) continue;
+      const inl = P.filter((x) => miss(M, x) < tol);
+      if (inl.length > best.length) best = inl;
+    }
+    for (let t = 0; t < 3 && best.length >= 4; t++) { const M = similarity(best); best = P.filter((x) => miss(M, x) < tol); }
+    const spots = new Set(best.map((p) => `${Math.round(p[2] / tol)},${Math.round(p[3] / tol)}`)).size; // repeats of one spot count once
+    return best.length >= 4 ? { M: similarity(best), inliers: spots } : null;
+  }
+
+  // ---------- refining ----------
+  function solve3(A, b) {
+    const m = A.map((r, i) => [...r, b[i]]);
+    for (let i = 0; i < 3; i++) {
+      let p = i; for (let r = i + 1; r < 3; r++) if (Math.abs(m[r][i]) > Math.abs(m[p][i])) p = r;
+      [m[i], m[p]] = [m[p], m[i]];
+      if (Math.abs(m[i][i]) < 1e-9) return null;
+      for (let r = 0; r < 3; r++) if (r !== i) { const f = m[r][i] / m[i][i]; for (let c = i; c < 4; c++) m[r][c] -= f * m[i][c]; }
+    }
+    return m.map((r, i) => r[3] / r[i]);
+  }
+  function affine(P) {
+    const n = P.length, mx = P.reduce((s, p) => s + p[0], 0) / n, my = P.reduce((s, p) => s + p[1], 0) / n;
+    const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], bu = [0, 0, 0], bv = [0, 0, 0];
+    for (const [x, y, u, v] of P) { const r = [x - mx, y - my, 1]; for (let i = 0; i < 3; i++) { bu[i] += r[i] * u; bv[i] += r[i] * v; for (let j = 0; j < 3; j++) A[i][j] += r[i] * r[j]; } }
+    const p = solve3(A, bu), q = solve3(A, bv);
+    return p && q ? [p[0], p[1], p[2] - p[0] * mx - p[1] * my, q[0], q[1], q[2] - q[0] * mx - q[1] * my] : null;
+  }
+  function invert(M) {
+    const [a, b, e, c, d, f] = M, k = 1 / (a * d - b * c);
+    return [d * k, -b * k, (b * f - d * e) * k, -c * k, a * k, (c * e - a * f) * k];
+  }
+  /** The most corner-like spot in each cell of a grid. */
+  function anchors(im, nx, ny, pad) {
+    const { w, h, d } = im, out = [], cw = (w - 2 * pad) / nx, ch = (h - 2 * pad) / ny;
+    if (cw < 4 || ch < 4) return out;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      let best = 4e-6, spot = null;
+      for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) {
+        const x = Math.round(pad + (i + (b + 0.5) / 5) * cw), y = Math.round(pad + (j + (a + 0.5) / 5) * ch);
+        let xx = 0, yy = 0, xy = 0, n = 0;
+        for (let v = -10; v <= 10; v += 2) for (let u = -10; u <= 10; u += 2) { const q = (y + v) * w + x + u, gx = d[q + 1] - d[q - 1], gy = d[q + w] - d[q - w]; xx += gx * gx; yy += gy * gy; xy += gx * gy; n++; }
+        const e = ((xx + yy) / 2 - Math.sqrt(((xx - yy) / 2) ** 2 + xy * xy)) / n;
+        if (e > best) { best = e; spot = [x, y]; }
+      }
+      if (spot) out.push(spot);
+    }
+    return out;
+  }
+  /** Returns {M, agreed}; agreed counts the patches that match and fit one transform. */
+  function refine(orig, edit, M, reaches = [10, 4, 2]) {
+    let agreed = 0;
+    const E = blur(edit, 1.8), O = blur(orig, 1.8 / Math.hypot(M[0], M[3])), r = 14, spots = anchors(E, 24, 24, r + 2);
+    for (const R of reaches) {
+      const I = invert(M), side = 2 * (r + R) + 1, W = new Float32Array(side * side), P = [];
+      for (const [cx, cy] of spots) {
+        let inside = true;
+        for (let y = 0; y < side && inside; y++) for (let x = 0; x < side; x++) {
+          const ex = cx + x - r - R + 0.5, ey = cy + y - r - R + 0.5, ox = I[0] * ex + I[1] * ey + I[2] - 0.5, oy = I[3] * ex + I[4] * ey + I[5] - 0.5;
+          if (ox < 0 || oy < 0 || ox > O.w - 1 || oy > O.h - 1) { inside = false; break; }
+          W[y * side + x] = at(O, ox, oy);
+        }
+        if (!inside) continue;
+        const n = (2 * r + 1) ** 2, span = 2 * R + 1, C = new Float32Array(span * span);
+        let me = 0, ve = 0;
+        for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) { const e = E.d[(cy + v) * E.w + cx + u]; me += e; ve += e * e; }
+        me /= n; ve = ve / n - me * me;
+        let bi = 0;
+        for (let a = 0; a < span; a++) for (let b = 0; b < span; b++) {
+          let s = 0, ss = 0, se = 0;
+          for (let v = 0; v <= 2 * r; v++) { const p = (a + v) * side + b, q = (cy + v - r) * E.w + cx - r; for (let u = 0; u <= 2 * r; u++) { const o = W[p + u]; s += o; ss += o * o; se += o * E.d[q + u]; } }
+          s /= n;
+          const k = a * span + b; C[k] = (se / n - s * me) / Math.sqrt(Math.max(1e-9, (ss / n - s * s) * ve));
+          if (C[k] > C[bi]) bi = k;
+        }
+        const a = (bi / span) | 0, b = bi % span;
+        if (C[bi] < 0.65 || a === 0 || b === 0 || a === span - 1 || b === span - 1) continue;
+        const sub = (l, c, h) => (l - h) / (2 * (l - 2 * c + h) || 1);
+        // the original's patch sits at (b - R, a - R) from where M put it; move M the other way
+        const dx = b - R + sub(C[bi - 1], C[bi], C[bi + 1]), dy = a - R + sub(C[bi - span], C[bi], C[bi + span]);
+        const ex = cx + 0.5 + dx, ey = cy + 0.5 + dy;
+        P.push([I[0] * ex + I[1] * ey + I[2], I[3] * ex + I[4] * ey + I[5], cx + 0.5, cy + 0.5]);
+      }
+      let keep = P; agreed = 0;
+      for (let t = 0; t < 6 && keep.length >= 20; t++) {
+        const N = affine(keep); if (!N) break;
+        const es = keep.map((p) => miss(N, p)).sort((x, y) => x - y), lim = Math.max(0.3, 2.5 * es[es.length >> 1]);
+        const next = P.filter((p) => miss(N, p) < lim);
+        if (next.length < 20) break;
+        M = N; keep = next; agreed = next.length;
+      }
+    }
+    return { M, agreed };
+  }
+
+  /**
+   * orig, edit: luma images. Returns {M, method, inliers, rotation (degrees), scale} with M
+   * mapping orig pixels to edit pixels, or null when they don't look like the same photo.
+   */
+  function align(orig, edit) {
+    const plain = [edit.w / orig.w, 0, 0, 0, edit.h / orig.h, 0];
+    // Small copies are quick and steady against grain; larger ones are for photos with fine detail.
+    let m = null, fine = null;
+    for (const [a, b] of [[500, 400], [800, 600], [1100, 800]]) {
+      m = match(features(orig, a), features(edit, b), (3 * Math.max(edit.w, edit.h)) / b);
+      fine = m && m.inliers >= 6 ? refine(orig, edit, m.M) : null;
+      if (fine && (fine.agreed >= 30 || m.inliers >= 20)) break; // patches all over agree, or many features do
+      fine = null;
+    }
+    if (!fine) return null;
+    let M = fine.M, method = "features";
+    const far = Math.max(...[[0, 0], [orig.w, 0], [0, orig.h], [orig.w, orig.h]].map(([x, y]) => miss(M, [x, y, plain[0] * x, plain[4] * y])));
+    if (far < 0.0015 * Math.max(edit.w, edit.h)) { M = plain; method = "resize"; }
+    return { M, method, inliers: m.inliers, agreed: fine.agreed, rotation: (Math.atan2(M[3], M[0]) * 180) / Math.PI, scale: Math.hypot(M[0], M[3]) };
+  }
+
+  /** 1 where an edit pixel has an original pixel under it (with a small safety edge). */
+  function coverage(M, ow, oh, ew, eh, edge = 3) {
+    const I = invert(M), k = edge / Math.hypot(M[0], M[3]), out = new Uint8Array(ew * eh);
+    for (let y = 0; y < eh; y++) for (let x = 0; x < ew; x++) {
+      const u = I[0] * (x + 0.5) + I[1] * (y + 0.5) + I[2], v = I[3] * (x + 0.5) + I[4] * (y + 0.5) + I[5];
+      if (u >= k && v >= k && u <= ow - k && v <= oh - k) out[y * ew + x] = 1;
+    }
+    return out;
+  }
+  /** Which photos show the same thing: [[i, j, inliers], ...], best first, each used once. */
+  function pairUp(images) {
+    const F = images.map((im) => features(im, 600, 500)), all = [], used = new Set();
+    for (let i = 0; i < F.length; i++) for (let j = i + 1; j < F.length; j++) {
+      const m = match(F[i], F[j], (4 * Math.max(images[j].w, images[j].h)) / 600);
+      if (m && m.inliers >= 12) all.push([i, j, m.inliers]);
+    }
+    return all.sort((a, b) => b[2] - a[2]).filter(([i, j]) => !used.has(i) && !used.has(j) && used.add(i) && used.add(j));
+  }
+  return { align, features, match, coverage, pairUp, invert, at };
+})();
+if (typeof module !== "undefined") module.exports = Align;
+else self.DumpAlign = Align;
+
+// Web Worker: fits looks and renders photos off the main thread. core.js and align.js are prepended at build.
 const C = self.DumpCore;
 const img = (o) => ({ w: o.w, h: o.h, d: new Float32Array(o.buf) });
 
@@ -1192,10 +1500,15 @@ self.onmessage = (ev) => {
       const pairs = m.pairs.map((p) => ({
         orig: img(p.orig),
         edit: img(p.edit),
+        mask: p.mask && new Uint8Array(p.mask),
         full: p.full && { orig: img(p.full.orig), edit: img(p.full.edit), fullWidth: p.full.fullWidth, fullHeight: p.full.fullHeight, x0: p.full.x0, y0: p.full.y0 },
       }));
       const r = C.fitPairs(pairs, { onStep: (text, frac) => self.postMessage({ id: m.id, type: "progress", text, frac }) });
       self.postMessage({ id: m.id, type: "done", result: r }, [r.lut.buffer]);
+    } else if (m.type === "align") {
+      self.postMessage({ id: m.id, type: "done", result: self.DumpAlign.align(img(m.orig), img(m.edit)) });
+    } else if (m.type === "pairUp") {
+      self.postMessage({ id: m.id, type: "done", result: self.DumpAlign.pairUp(m.images.map(img)) });
     } else if (m.type === "render") {
       const px = new Uint8ClampedArray(m.buf);
       C.renderRGBA(px, m.w, m.h, m.look, m.strength, m.seed || 0);
@@ -1893,6 +2206,312 @@ const DumpCore = {
 };
 if (typeof module !== "undefined") module.exports = DumpCore;
 else self.DumpCore = DumpCore;
+
+// Lines up an original photo with its cropped, straightened or rotated edit (the browser's
+// counterpart of src/dump_studio/looks/align.py). Features (a small SIFT) on contrast-equalized
+// luma + RANSAC give a first transform; small patches all over the frame then refine it.
+// No DOM, so Node tests run it. Images are {w, h, d: Float32Array} with luma 0..1.
+// Transforms are [a, b, tx, c, d, ty]: edit = (a x + b y + tx, c x + d y + ty), in pixels with
+// pixel centers at .5 (the same convention as a canvas).
+const Align = (() => {
+  function gaussian(sigma) {
+    const r = Math.max(1, Math.ceil(sigma * 3)), k = new Float32Array(2 * r + 1);
+    let s = 0;
+    for (let i = -r; i <= r; i++) s += k[i + r] = Math.exp(-(i * i) / (2 * sigma * sigma));
+    for (let i = 0; i < k.length; i++) k[i] /= s;
+    return k;
+  }
+  function blur(im, sigma) {
+    const { w, h, d } = im, k = gaussian(sigma), r = k.length >> 1, t = new Float32Array(w * h), out = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0, o = y * w; x < w; x++) {
+      let s = 0;
+      for (let i = -r; i <= r; i++) { const q = x + i; s += k[i + r] * d[o + (q < 0 ? 0 : q >= w ? w - 1 : q)]; }
+      t[o + x] = s;
+    }
+    for (let y = 0; y < h; y++) {
+      const o = y * w;
+      for (let i = -r; i <= r; i++) {
+        const q = y + i, p = (q < 0 ? 0 : q >= h ? h - 1 : q) * w, kk = k[i + r];
+        for (let x = 0; x < w; x++) out[o + x] += kk * t[p + x];
+      }
+    }
+    return { w, h, d: out };
+  }
+  const at = (im, x, y) => { // bilinear, x and y in pixel indexes
+    const { w, h, d } = im;
+    x = x < 0 ? 0 : x > w - 1 ? w - 1 : x; y = y < 0 ? 0 : y > h - 1 ? h - 1 : y;
+    const x0 = Math.min(x | 0, w - 2), y0 = Math.min(y | 0, h - 2), fx = x - x0, fy = y - y0, i = y0 * w + x0;
+    return (d[i] * (1 - fx) + d[i + 1] * fx) * (1 - fy) + (d[i + w] * (1 - fx) + d[i + w + 1] * fx) * fy;
+  };
+  /** Shrink to at most `side` on the long edge. */
+  function shrink(im, side) {
+    const s = side / Math.max(im.w, im.h);
+    if (s >= 1) return im;
+    const w = Math.max(16, Math.round(im.w * s)), h = Math.max(16, Math.round(im.h * s)), b = blur(im, 0.5 / s), d = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d[y * w + x] = at(b, ((x + 0.5) * im.w) / w - 0.5, ((y + 0.5) * im.h) / h - 0.5);
+    return { w, h, d };
+  }
+  /** Even out local contrast, so the color grade matters less. */
+  function equalize(im) {
+    const n = im.w * im.h, m = blur(im, 16), sq = new Float32Array(n), out = new Float32Array(n);
+    for (let i = 0; i < n; i++) sq[i] = im.d[i] * im.d[i];
+    const v = blur({ w: im.w, h: im.h, d: sq }, 16);
+    for (let i = 0; i < n; i++) out[i] = (im.d[i] - m.d[i]) / (Math.sqrt(Math.max(0, v.d[i] - m.d[i] * m.d[i])) + 0.04);
+    return { w: im.w, h: im.h, d: out };
+  }
+
+  // ---------- features ----------
+  const S = 3, SIGMA = 1.6;
+  function features(gray, side = 900, most = 1500) {
+    const small = shrink(gray, side), kx = gray.w / small.w, ky = gray.h / small.h;
+    let base = blur(equalize(small), Math.sqrt(SIGMA * SIGMA - 0.25));
+    const found = [];
+    for (let oct = 0; Math.min(base.w, base.h) >= 32; oct++) {
+      const { w, h } = base, G = [base], D = [];
+      for (let s = 1; s < S + 3; s++) G.push(blur(G[s - 1], SIGMA * Math.sqrt(2 ** ((2 * s) / S) - 2 ** ((2 * (s - 1)) / S))));
+      for (let s = 0; s < S + 2; s++) { const a = G[s].d, b = G[s + 1].d, d = new Float32Array(w * h); for (let i = 0; i < d.length; i++) d[i] = b[i] - a[i]; D.push(d); }
+      for (let s = 1; s <= S; s++) {
+        const d = D[s];
+        for (let y = 6; y < h - 6; y++) for (let x = 6; x < w - 6; x++) {
+          const i = y * w + x, v = d[i], av = Math.abs(v);
+          if (av < 0.04) continue;
+          let peak = true;
+          for (let ds = -1; ds <= 1 && peak; ds++) for (let dy = -1; dy <= 1 && peak; dy++) for (let dx = -1; dx <= 1; dx++) {
+            if (!ds && !dy && !dx) continue;
+            const q = D[s + ds][i + dy * w + dx];
+            if (v > 0 ? q >= v : q <= v) { peak = false; break; }
+          }
+          if (!peak) continue;
+          const xx = d[i + 1] + d[i - 1] - 2 * v, yy = d[i + w] + d[i - w] - 2 * v, xy = (d[i + w + 1] - d[i + w - 1] - d[i - w + 1] + d[i - w - 1]) / 4;
+          const tr = xx + yy, det = xx * yy - xy * xy;
+          if (det <= 0 || (tr * tr) / det > 12.1) continue; // an edge, not a corner or blob
+          const clip = (o) => Math.max(-0.5, Math.min(0.5, o));
+          found.push({ g: G[s], x, y, ox: clip((d[i - 1] - d[i + 1]) / (2 * xx)), oy: clip((d[i - w] - d[i + w]) / (2 * yy)), sig: SIGMA * 2 ** (s / S), k: 2 ** oct, r: av });
+        }
+      }
+      const src = G[S], nw = w >> 1, nh = h >> 1, d = new Float32Array(nw * nh);
+      for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) d[y * nw + x] = src.d[y * 2 * w + x * 2];
+      base = { w: nw, h: nh, d };
+    }
+    found.sort((a, b) => b.r - a.r);
+    const pts = [], desc = [];
+    for (const f of found.slice(0, most)) for (const ang of angles(f)) {
+      pts.push([((f.x + f.ox) * f.k + 0.5) * kx, ((f.y + f.oy) * f.k + 0.5) * ky]);
+      desc.push(describe(f, ang));
+    }
+    return { pts, desc };
+  }
+  function angles(f) {
+    const { w, h, d } = f.g, H = new Float32Array(36), sg = 1.5 * f.sig, r = Math.round(3 * sg);
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      const x = f.x + dx, y = f.y + dy;
+      if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) continue;
+      const i = y * w + x, gx = d[i + 1] - d[i - 1], gy = d[i + w] - d[i - w];
+      const b = Math.floor(((Math.atan2(gy, gx) / (2 * Math.PI) + 1) % 1) * 36) % 36;
+      H[b] += Math.hypot(gx, gy) * Math.exp(-(dx * dx + dy * dy) / (2 * sg * sg));
+    }
+    let A = H;
+    for (let t = 0; t < 2; t++) A = A.map((v, i) => (A[(i + 35) % 36] + v + A[(i + 1) % 36]) / 3);
+    const top = Math.max(...A), out = [];
+    for (let i = 0; i < 36; i++) {
+      const l = A[(i + 35) % 36], c = A[i], n = A[(i + 1) % 36];
+      if (c > l && c >= n && c >= 0.8 * top) out.push(((i + 0.5 + (l - n) / (2 * (l - 2 * c + n))) / 36) * 2 * Math.PI);
+    }
+    return out.slice(0, 2);
+  }
+  function describe(f, ang) {
+    const { w, h, d } = f.g, co = Math.cos(ang), si = Math.sin(ang), cell = 3 * f.sig, r = Math.round(cell * 3.6), V = new Float32Array(128);
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      const x = f.x + dx, y = f.y + dy;
+      if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) continue;
+      const u = (co * (dx - f.ox) + si * (dy - f.oy)) / cell, v = (-si * (dx - f.ox) + co * (dy - f.oy)) / cell, bx = u + 1.5, by = v + 1.5;
+      if (bx <= -1 || by <= -1 || bx >= 4 || by >= 4) continue;
+      const i = y * w + x, gx = d[i + 1] - d[i - 1], gy = d[i + w] - d[i - w];
+      const bo = (((Math.atan2(gy, gx) - ang) / (2 * Math.PI) + 2) % 1) * 8, m = Math.hypot(gx, gy) * Math.exp(-(u * u + v * v) / 8);
+      const x0 = Math.floor(bx), y0 = Math.floor(by), o0 = Math.floor(bo), fx = bx - x0, fy = by - y0, fo = bo - o0;
+      for (let a = 0; a < 2; a++) { const yy = y0 + a; if (yy < 0 || yy > 3) continue;
+        for (let b = 0; b < 2; b++) { const xx = x0 + b; if (xx < 0 || xx > 3) continue;
+          const q = m * (a ? fy : 1 - fy) * (b ? fx : 1 - fx), j = (yy * 4 + xx) * 8;
+          V[j + (o0 & 7)] += q * (1 - fo); V[j + ((o0 + 1) & 7)] += q * fo;
+        } }
+    }
+    for (let pass = 0; pass < 2; pass++) {
+      let n = 0; for (let i = 0; i < 128; i++) n += V[i] * V[i];
+      n = 1 / (Math.sqrt(n) || 1);
+      for (let i = 0; i < 128; i++) V[i] = pass ? V[i] * n : Math.min(0.2, V[i] * n);
+    }
+    return V;
+  }
+
+  // ---------- matching ----------
+  function random(seed) { return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  /** Best rotation + scale + shift for matched points (least squares). */
+  function similarity(P) {
+    let mx = 0, my = 0, mu = 0, mv = 0; const n = P.length;
+    for (const [x, y, u, v] of P) { mx += x / n; my += y / n; mu += u / n; mv += v / n; }
+    let a = 0, b = 0, q = 0;
+    for (const [x, y, u, v] of P) { const X = x - mx, Y = y - my, U = u - mu, V = v - mv; a += X * U + Y * V; b += X * V - Y * U; q += X * X + Y * Y; }
+    if (q < 1e-9) return null;
+    a /= q; b /= q;
+    return [a, -b, mu - a * mx + b * my, b, a, mv - b * mx - a * my];
+  }
+  const miss = (M, p) => Math.hypot(M[0] * p[0] + M[1] * p[1] + M[2] - p[2], M[3] * p[0] + M[4] * p[1] + M[5] - p[3]);
+  /** Transform from features A (original) to B (edit): {M, inliers} or null. tol is in B's pixels. */
+  function match(A, B, tol) {
+    const P = [];
+    A.desc.forEach((da, i) => {
+      let b1 = -1, b2 = -1, bj = -1;
+      for (let j = 0; j < B.desc.length; j++) {
+        const db = B.desc[j]; let s = 0;
+        for (let k = 0; k < 128; k++) s += da[k] * db[k];
+        if (s > b1) { b2 = b1; b1 = s; bj = j; } else if (s > b2) b2 = s;
+      }
+      if (bj >= 0 && 1 - b1 < 0.64 * (1 - b2)) P.push([...A.pts[i], ...B.pts[bj]]); // distance ratio 0.8
+    });
+    if (P.length < 8) return null;
+    const R = random(7);
+    let best = [];
+    for (let t = 0; t < 3000; t++) {
+      const p = P[(R() * P.length) | 0], q = P[(R() * P.length) | 0];
+      if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 8 * tol) continue;
+      const M = similarity([p, q]), k = M && Math.hypot(M[0], M[3]);
+      if (!M || k < 0.1 || k > 10) continue;
+      const inl = P.filter((x) => miss(M, x) < tol);
+      if (inl.length > best.length) best = inl;
+    }
+    for (let t = 0; t < 3 && best.length >= 4; t++) { const M = similarity(best); best = P.filter((x) => miss(M, x) < tol); }
+    const spots = new Set(best.map((p) => `${Math.round(p[2] / tol)},${Math.round(p[3] / tol)}`)).size; // repeats of one spot count once
+    return best.length >= 4 ? { M: similarity(best), inliers: spots } : null;
+  }
+
+  // ---------- refining ----------
+  function solve3(A, b) {
+    const m = A.map((r, i) => [...r, b[i]]);
+    for (let i = 0; i < 3; i++) {
+      let p = i; for (let r = i + 1; r < 3; r++) if (Math.abs(m[r][i]) > Math.abs(m[p][i])) p = r;
+      [m[i], m[p]] = [m[p], m[i]];
+      if (Math.abs(m[i][i]) < 1e-9) return null;
+      for (let r = 0; r < 3; r++) if (r !== i) { const f = m[r][i] / m[i][i]; for (let c = i; c < 4; c++) m[r][c] -= f * m[i][c]; }
+    }
+    return m.map((r, i) => r[3] / r[i]);
+  }
+  function affine(P) {
+    const n = P.length, mx = P.reduce((s, p) => s + p[0], 0) / n, my = P.reduce((s, p) => s + p[1], 0) / n;
+    const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], bu = [0, 0, 0], bv = [0, 0, 0];
+    for (const [x, y, u, v] of P) { const r = [x - mx, y - my, 1]; for (let i = 0; i < 3; i++) { bu[i] += r[i] * u; bv[i] += r[i] * v; for (let j = 0; j < 3; j++) A[i][j] += r[i] * r[j]; } }
+    const p = solve3(A, bu), q = solve3(A, bv);
+    return p && q ? [p[0], p[1], p[2] - p[0] * mx - p[1] * my, q[0], q[1], q[2] - q[0] * mx - q[1] * my] : null;
+  }
+  function invert(M) {
+    const [a, b, e, c, d, f] = M, k = 1 / (a * d - b * c);
+    return [d * k, -b * k, (b * f - d * e) * k, -c * k, a * k, (c * e - a * f) * k];
+  }
+  /** The most corner-like spot in each cell of a grid. */
+  function anchors(im, nx, ny, pad) {
+    const { w, h, d } = im, out = [], cw = (w - 2 * pad) / nx, ch = (h - 2 * pad) / ny;
+    if (cw < 4 || ch < 4) return out;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      let best = 4e-6, spot = null;
+      for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) {
+        const x = Math.round(pad + (i + (b + 0.5) / 5) * cw), y = Math.round(pad + (j + (a + 0.5) / 5) * ch);
+        let xx = 0, yy = 0, xy = 0, n = 0;
+        for (let v = -10; v <= 10; v += 2) for (let u = -10; u <= 10; u += 2) { const q = (y + v) * w + x + u, gx = d[q + 1] - d[q - 1], gy = d[q + w] - d[q - w]; xx += gx * gx; yy += gy * gy; xy += gx * gy; n++; }
+        const e = ((xx + yy) / 2 - Math.sqrt(((xx - yy) / 2) ** 2 + xy * xy)) / n;
+        if (e > best) { best = e; spot = [x, y]; }
+      }
+      if (spot) out.push(spot);
+    }
+    return out;
+  }
+  /** Returns {M, agreed}; agreed counts the patches that match and fit one transform. */
+  function refine(orig, edit, M, reaches = [10, 4, 2]) {
+    let agreed = 0;
+    const E = blur(edit, 1.8), O = blur(orig, 1.8 / Math.hypot(M[0], M[3])), r = 14, spots = anchors(E, 24, 24, r + 2);
+    for (const R of reaches) {
+      const I = invert(M), side = 2 * (r + R) + 1, W = new Float32Array(side * side), P = [];
+      for (const [cx, cy] of spots) {
+        let inside = true;
+        for (let y = 0; y < side && inside; y++) for (let x = 0; x < side; x++) {
+          const ex = cx + x - r - R + 0.5, ey = cy + y - r - R + 0.5, ox = I[0] * ex + I[1] * ey + I[2] - 0.5, oy = I[3] * ex + I[4] * ey + I[5] - 0.5;
+          if (ox < 0 || oy < 0 || ox > O.w - 1 || oy > O.h - 1) { inside = false; break; }
+          W[y * side + x] = at(O, ox, oy);
+        }
+        if (!inside) continue;
+        const n = (2 * r + 1) ** 2, span = 2 * R + 1, C = new Float32Array(span * span);
+        let me = 0, ve = 0;
+        for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) { const e = E.d[(cy + v) * E.w + cx + u]; me += e; ve += e * e; }
+        me /= n; ve = ve / n - me * me;
+        let bi = 0;
+        for (let a = 0; a < span; a++) for (let b = 0; b < span; b++) {
+          let s = 0, ss = 0, se = 0;
+          for (let v = 0; v <= 2 * r; v++) { const p = (a + v) * side + b, q = (cy + v - r) * E.w + cx - r; for (let u = 0; u <= 2 * r; u++) { const o = W[p + u]; s += o; ss += o * o; se += o * E.d[q + u]; } }
+          s /= n;
+          const k = a * span + b; C[k] = (se / n - s * me) / Math.sqrt(Math.max(1e-9, (ss / n - s * s) * ve));
+          if (C[k] > C[bi]) bi = k;
+        }
+        const a = (bi / span) | 0, b = bi % span;
+        if (C[bi] < 0.65 || a === 0 || b === 0 || a === span - 1 || b === span - 1) continue;
+        const sub = (l, c, h) => (l - h) / (2 * (l - 2 * c + h) || 1);
+        // the original's patch sits at (b - R, a - R) from where M put it; move M the other way
+        const dx = b - R + sub(C[bi - 1], C[bi], C[bi + 1]), dy = a - R + sub(C[bi - span], C[bi], C[bi + span]);
+        const ex = cx + 0.5 + dx, ey = cy + 0.5 + dy;
+        P.push([I[0] * ex + I[1] * ey + I[2], I[3] * ex + I[4] * ey + I[5], cx + 0.5, cy + 0.5]);
+      }
+      let keep = P; agreed = 0;
+      for (let t = 0; t < 6 && keep.length >= 20; t++) {
+        const N = affine(keep); if (!N) break;
+        const es = keep.map((p) => miss(N, p)).sort((x, y) => x - y), lim = Math.max(0.3, 2.5 * es[es.length >> 1]);
+        const next = P.filter((p) => miss(N, p) < lim);
+        if (next.length < 20) break;
+        M = N; keep = next; agreed = next.length;
+      }
+    }
+    return { M, agreed };
+  }
+
+  /**
+   * orig, edit: luma images. Returns {M, method, inliers, rotation (degrees), scale} with M
+   * mapping orig pixels to edit pixels, or null when they don't look like the same photo.
+   */
+  function align(orig, edit) {
+    const plain = [edit.w / orig.w, 0, 0, 0, edit.h / orig.h, 0];
+    // Small copies are quick and steady against grain; larger ones are for photos with fine detail.
+    let m = null, fine = null;
+    for (const [a, b] of [[500, 400], [800, 600], [1100, 800]]) {
+      m = match(features(orig, a), features(edit, b), (3 * Math.max(edit.w, edit.h)) / b);
+      fine = m && m.inliers >= 6 ? refine(orig, edit, m.M) : null;
+      if (fine && (fine.agreed >= 30 || m.inliers >= 20)) break; // patches all over agree, or many features do
+      fine = null;
+    }
+    if (!fine) return null;
+    let M = fine.M, method = "features";
+    const far = Math.max(...[[0, 0], [orig.w, 0], [0, orig.h], [orig.w, orig.h]].map(([x, y]) => miss(M, [x, y, plain[0] * x, plain[4] * y])));
+    if (far < 0.0015 * Math.max(edit.w, edit.h)) { M = plain; method = "resize"; }
+    return { M, method, inliers: m.inliers, agreed: fine.agreed, rotation: (Math.atan2(M[3], M[0]) * 180) / Math.PI, scale: Math.hypot(M[0], M[3]) };
+  }
+
+  /** 1 where an edit pixel has an original pixel under it (with a small safety edge). */
+  function coverage(M, ow, oh, ew, eh, edge = 3) {
+    const I = invert(M), k = edge / Math.hypot(M[0], M[3]), out = new Uint8Array(ew * eh);
+    for (let y = 0; y < eh; y++) for (let x = 0; x < ew; x++) {
+      const u = I[0] * (x + 0.5) + I[1] * (y + 0.5) + I[2], v = I[3] * (x + 0.5) + I[4] * (y + 0.5) + I[5];
+      if (u >= k && v >= k && u <= ow - k && v <= oh - k) out[y * ew + x] = 1;
+    }
+    return out;
+  }
+  /** Which photos show the same thing: [[i, j, inliers], ...], best first, each used once. */
+  function pairUp(images) {
+    const F = images.map((im) => features(im, 600, 500)), all = [], used = new Set();
+    for (let i = 0; i < F.length; i++) for (let j = i + 1; j < F.length; j++) {
+      const m = match(F[i], F[j], (4 * Math.max(images[j].w, images[j].h)) / 600);
+      if (m && m.inliers >= 12) all.push([i, j, m.inliers]);
+    }
+    return all.sort((a, b) => b[2] - a[2]).filter(([i, j]) => !used.has(i) && !used.has(j) && used.add(i) && used.add(j));
+  }
+  return { align, features, match, coverage, pairUp, invert, at };
+})();
+if (typeof module !== "undefined") module.exports = Align;
+else self.DumpAlign = Align;
 
 // Dump Builder core: photo analysis, moments, ordering, splitting into slides, hero pick, layouts and
 // smart crop. Pure functions with no DOM, so the same file runs in the browser and in Node (tests).
@@ -2724,11 +3343,14 @@ const MATRIX = [0x00010000, 0, 0, 0, 0x00010000, 0, 0, 0, 0x40000000].map((v) =>
  * avc: {format: "avc"}). avcC is the decoder description. Every sample is one frame in decode
  * order; duration (and offset, display time minus decode time, if frames were reordered) is in
  * `timescale` units. Tagged BT.709 so players show the colors as drawn.
+ * audio (optional): AAC as {sampleRate, channels, config, skip, samples: [{data, duration}]}, with
+ * config the AudioSpecificConfig, durations in audio frames, and skip the silent frames an AAC
+ * encoder adds at the start (an edit list drops them, so sound and picture line up).
  */
-function muxMp4({ width, height, timescale = 30000, avcC, samples }) {
+function muxMp4({ width, height, timescale = 30000, avcC, samples, audio = null }) {
   const n = samples.length, total = samples.reduce((s, x) => s + x.duration, 0);
   const movieDur = Math.round((total * 1000) / timescale);
-  const mvhd = full("mvhd", 0, 0, bytes([[32, 0], [32, 0], [32, 1000], [32, movieDur], [32, 0x00010000], [16, 0x0100], [16, 0], [32, 0], [32, 0], ...MATRIX, [32, 0], [32, 0], [32, 0], [32, 0], [32, 0], [32, 0], [32, 2]]));
+  const mvhd = full("mvhd", 0, 0, bytes([[32, 0], [32, 0], [32, 1000], [32, movieDur], [32, 0x00010000], [16, 0x0100], [16, 0], [32, 0], [32, 0], ...MATRIX, [32, 0], [32, 0], [32, 0], [32, 0], [32, 0], [32, 0], [32, audio ? 3 : 2]]));
   const tkhd = full("tkhd", 0, 3, bytes([[32, 0], [32, 0], [32, 1], [32, 0], [32, movieDur], [32, 0], [32, 0], [16, 0], [16, 0], [16, 0], [16, 0], ...MATRIX, [32, width * 65536], [32, height * 65536]]));
   const mdhd = full("mdhd", 0, 0, bytes([[32, 0], [32, 0], [32, timescale], [32, total], [16, 0x55c4], [16, 0]]));
   const hdlr = full("hdlr", 0, 0, bytes([[32, 0], ["raw", ascii("vide")], [32, 0], [32, 0], [32, 0], ["raw", ascii("VideoHandler\0")]]));
@@ -2754,20 +3376,45 @@ function muxMp4({ width, height, timescale = 30000, avcC, samples }) {
   const stsc = full("stsc", 0, 0, bytes([[32, 1], [32, 1], [32, n], [32, 1]]));
   const stsz = full("stsz", 0, 0, bytes([[32, 0], [32, n], ...samples.map((s) => [32, s.data.length])]));
   const ftyp = box("ftyp", ascii("isom"), bytes([[32, 0x200]]), ascii("isomiso2avc1mp41"));
+  const videoLen = samples.reduce((s, x) => s + x.data.length, 0);
   const build = (offset) => {
     const stco = full("stco", 0, 0, bytes([[32, 1], [32, offset]]));
     const stbl = box("stbl", ...[stsd, stts, ctts, stss, stsc, stsz, stco].filter(Boolean));
-    return box("moov", mvhd, box("trak", tkhd, box("mdia", mdhd, hdlr, box("minf", vmhd, dinf, stbl))));
+    return box("moov", mvhd, box("trak", tkhd, box("mdia", mdhd, hdlr, box("minf", vmhd, dinf, stbl))), ...(audio ? [soundTrack(audio, offset + videoLen, movieDur, dinf)] : []));
   };
   const moovLen = build(0).length, offset = ftyp.length + moovLen + 8;
   const moov = build(offset);
-  const dataLen = samples.reduce((s, x) => s + x.data.length, 0);
+  const all = audio ? [...samples, ...audio.samples] : samples;
+  const dataLen = all.reduce((s, x) => s + x.data.length, 0);
   const out = new Uint8Array(offset + dataLen), dv = new DataView(out.buffer);
   out.set(ftyp, 0); out.set(moov, ftyp.length);
   dv.setUint32(ftyp.length + moov.length, dataLen + 8); out.set(ascii("mdat"), ftyp.length + moov.length + 4);
   let o = offset;
-  for (const s of samples) { out.set(s.data, o); o += s.data.length; }
+  for (const s of all) { out.set(s.data, o); o += s.data.length; }
   return out;
+}
+
+/** The trak box for an AAC track whose samples sit together at `offset`. */
+function soundTrack({ sampleRate, channels, config, skip = 0, samples }, offset, movieDur, dinf) {
+  const total = samples.reduce((s, x) => s + x.duration, 0), n = samples.length;
+  const dur = Math.min(movieDur, Math.round(((total - skip) * 1000) / sampleRate));
+  const tkhd = full("tkhd", 0, 3, bytes([[32, 0], [32, 0], [32, 2], [32, 0], [32, dur], [32, 0], [32, 0], [16, 0], [16, 0], [16, 0x0100], [16, 0], ...MATRIX, [32, 0], [32, 0]]));
+  const mdhd = full("mdhd", 0, 0, bytes([[32, 0], [32, 0], [32, sampleRate], [32, total], [16, 0x55c4], [16, 0]]));
+  const hdlr = full("hdlr", 0, 0, bytes([[32, 0], ["raw", ascii("soun")], [32, 0], [32, 0], [32, 0], ["raw", ascii("SoundHandler\0")]]));
+  const smhd = full("smhd", 0, 0, bytes([[16, 0], [16, 0]]));
+  const tag = (id, ...parts) => { const len = parts.reduce((s, p) => s + p.length, 0); return bytes([[8, id], [8, len], ...parts.map((p) => ["raw", p])]); };
+  const dec = tag(4, bytes([[8, 0x40], [8, 0x15], [8, 0], [16, 0], [32, 0], [32, 0]]), tag(5, config));
+  const esds = full("esds", 0, 0, tag(3, bytes([[16, 2], [8, 0]]), dec, tag(6, Uint8Array.of(2))));
+  const mp4a = box("mp4a", bytes([[32, 0], [16, 0], [16, 1], [32, 0], [32, 0], [16, channels], [16, 16], [32, 0], [32, sampleRate * 65536]]), esds);
+  const runs = [];
+  for (const s of samples) { const r = runs[runs.length - 1]; if (r && r[1] === s.duration) r[0]++; else runs.push([1, s.duration]); }
+  const stbl = box("stbl", full("stsd", 0, 0, bytes([[32, 1]]), mp4a),
+    full("stts", 0, 0, bytes([[32, runs.length], ...runs.flatMap(([c, d]) => [[32, c], [32, d]])])),
+    full("stsc", 0, 0, bytes([[32, 1], [32, 1], [32, n], [32, 1]])),
+    full("stsz", 0, 0, bytes([[32, 0], [32, n], ...samples.map((s) => [32, s.data.length])])),
+    full("stco", 0, 0, bytes([[32, 1], [32, offset]])));
+  const edts = box("edts", full("elst", 0, 0, bytes([[32, 1], [32, dur], [32, skip], [32, 0x00010000]])));
+  return box("trak", tkhd, edts, box("mdia", mdhd, hdlr, box("minf", smhd, dinf, stbl)));
 }
 
 // ---------- reading ----------
@@ -3130,6 +3777,34 @@ async function saveFile(blob, filename) {
   return true;
 }
 
+// ---------- sharing files ----------
+// Phones only open the share sheet right after a tap, and making the files can take longer than
+// that. So the files are kept, and the next tap on the same button shares them straight away.
+const canShareFiles = () => !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob()], "a.jpg", { type: "image/jpeg" })] }));
+function makeSharer(button, label, readyLabel) {
+  let ready = null, working = false; // ready: {files, key}; key says what the files were made from
+  const draw = () => { button.textContent = working ? "Getting them ready…" : ready ? readyLabel : label; button.classList.toggle("primary", !!ready); button.classList.toggle("ghost", !ready); };
+  return {
+    /** On a phone the progress message can be off screen, so the button says it too. */
+    busy(on) { working = on; draw(); },
+    /** Forget the files once what they were made from has changed. */
+    check(key) { if (ready && ready.key !== key) { ready = null; draw(); } },
+    files: (key) => (ready && ready.key === key ? ready.files : null),
+    /** Returns "shared", "closed" (the person closed the sheet) or "tap" (needs a fresh tap). */
+    async share(files, key) {
+      if (!navigator.canShare({ files })) throw new Error("Your phone can't share these files. Use Download instead.");
+      working = false; ready = { files, key }; draw();
+      try { await navigator.share({ files }); } catch (e) {
+        if (e && e.name === "AbortError") return "closed";
+        if (e && e.name === "NotAllowedError") return "tap";
+        throw e;
+      }
+      ready = null; draw();
+      return "shared";
+    },
+  };
+}
+
 // ---------- state ----------
 const S = { looks: [], lookId: null, strength: 1, photos: [], photoId: null, base: null, shown: null, holding: false, busy: false };
 const curLook = () => S.looks.find((l) => l.id === S.lookId) || null;
@@ -3333,6 +4008,7 @@ function selectPhoto(id) {
 
 let renderTicket = 0, rendering = false, again = false;
 async function refreshPreview() {
+  sharer.check(shareKey());
   if (!S.base) return;
   if (rendering) { again = true; return; }
   rendering = true;
@@ -3375,8 +4051,15 @@ function updateButtons() {
   $("#saveAll").disabled = S.photos.length < 2 || busy;
   $("#saveAll").textContent = S.photos.length > 1 ? `Download all ${S.photos.length}` : "Download all";
   const sh = $("#shareAll");
-  sh.hidden = !(navigator.canShare && navigator.canShare({ files: [new File([new Blob()], "a.jpg", { type: "image/jpeg" })] }));
+  sh.hidden = !canShareFiles();
   sh.disabled = !has || busy;
+  sharer.check(shareKey());
+}
+const sharer = makeSharer($("#shareAll"), "Save to Photos", "Ready. Tap to save");
+const shareKey = () => JSON.stringify([S.photos.map((p) => p.id), S.lookId, S.strength]);
+async function sharePhotos(files, key) {
+  const how = await sharer.share(files, key);
+  editMsg(how === "tap" ? `Your ${files.length > 1 ? files.length + " photos are" : "photo is"} ready. Tap the button again to save.` : "");
 }
 
 const outName = (p) => p.name.replace(/\.[^.]+$/, "") + "_dump.jpg";
@@ -3393,7 +4076,13 @@ async function renderFull(p) {
 }
 
 async function exportPhotos(list, mode) {
+  const key = shareKey(), made = mode === "share" && sharer.files(key);
+  if (made) { // already made: share before anything else, while the tap still counts
+    try { await sharePhotos(made, key); } catch (e) { editMsg((e && e.message) || "Something went wrong.", true); }
+    return;
+  }
   S.busy = true; updateButtons();
+  if (mode === "share") sharer.busy(true);
   const files = [];
   try {
     for (let i = 0; i < list.length; i++) {
@@ -3402,11 +4091,15 @@ async function exportPhotos(list, mode) {
       if (mode === "share") files.push(new File([blob], outName(list[i]), { type: "image/jpeg" }));
       else if (!(await saveFile(blob, outName(list[i])))) { editMsg("Download cancelled."); return; }
     }
-    if (mode === "share") { editMsg(""); await navigator.share({ files }); }
-    editMsg(mode === "share" ? "" : list.length > 1 ? `Downloaded ${list.length} photos.` : `Downloaded ${outName(list[0])}.`);
+    if (mode === "share") {
+      if (shareKey() !== key) { editMsg("You changed something while the photos were being made. Tap Save to Photos again."); return; }
+      await sharePhotos(files, key);
+      return;
+    }
+    editMsg(list.length > 1 ? `Downloaded ${list.length} photos.` : `Downloaded ${outName(list[0])}.`);
   } catch (e) {
     if (e && e.name === "AbortError") editMsg(""); else editMsg((e && e.message) || "Something went wrong.", true);
-  } finally { S.busy = false; updateButtons(); }
+  } finally { S.busy = false; sharer.busy(false); updateButtons(); }
 }
 $("#saveOne").onclick = () => curPhoto() && exportPhotos([curPhoto()], "save");
 $("#saveAll").onclick = () => exportPhotos(S.photos, "save");
@@ -3489,7 +4182,7 @@ async function addPairFiles(files) {
   const cand = [];
   for (let i = 0; i < rest.length; i++) for (let j = i + 1; j < rest.length; j++) {
     const a = rest[i], b = rest[j];
-    if (Math.abs(a.w / a.h - b.w / b.h) > 0.02) continue;
+    if (Math.abs(a.w / a.h - b.w / b.h) > 0.02) continue; // cropped ones are matched below
     cand.push([corr(a.fp, b.fp), a, b]);
   }
   cand.sort((x, y) => y[0] - x[0]);
@@ -3498,7 +4191,21 @@ async function addPairFiles(files) {
     const [o, e] = orderPair(a, b);
     L.pairs.push({ id: uid(), orig: o, edit: e }); used.add(a); used.add(b);
   }
-  // 3) leftovers: drop into open slots, or start a pair with an empty slot
+  // 3) cropped or rotated edits: match details. Skipped for big piles, where it would be slow.
+  const odd = rest.filter((r) => !used.has(r));
+  if (odd.length > 1 && odd.length <= 16) {
+    learnMsg("Matching your photos…");
+    try {
+      const images = odd.map((r) => lumaOf(r, 600));
+      const m = await fitW({ type: "pairUp", images }, images.map((x) => x.buf));
+      for (const [i, j] of m.result) {
+        const [o, e] = orderPair(odd[i], odd[j]);
+        L.pairs.push({ id: uid(), orig: o, edit: e }); used.add(o); used.add(e);
+      }
+    } catch { /* they can still be paired by hand */ }
+    learnMsg("");
+  }
+  // 4) leftovers: drop into open slots, or start a pair with an empty slot
   for (const r of rest.filter((x) => !used.has(x))) {
     const open = L.pairs.find((p) => !p.orig || !p.edit);
     if (open) { if (!open.orig) open.orig = r; else open.edit = r; }
@@ -3537,8 +4244,6 @@ function renderPairs() {
     rm.onclick = () => { L.pairs = L.pairs.filter((x) => x !== p); L.result = null; $("#result").hidden = true; renderPairs(); };
     ops.append(sw, rm);
     row.append(ops);
-    if (p.orig && p.edit && Math.abs(p.orig.w / p.orig.h - p.edit.w / p.edit.h) > 0.01)
-      row.append(el("p", "warn", "These two aren't the same shape. Cropped edits don't work here yet, so export the edit uncropped."));
     box.append(row);
   }
   const add = el("button", "link", "+ Add a pair by hand"); add.type = "button";
@@ -3548,24 +4253,53 @@ function renderPairs() {
   $("#learnBtn").disabled = !ready.length || L.busy;
   $("#pairCount").textContent = ready.length ? `${ready.length} pair${ready.length > 1 ? "s" : ""} ready` : "";
 }
-const pairReady = (p) => p.orig && p.edit && Math.abs(p.orig.w / p.orig.h - p.edit.w / p.edit.h) <= 0.01;
+const pairReady = (p) => !!(p.orig && p.edit);
+const sameShape = (p) => Math.abs(p.orig.w / p.orig.h - p.edit.w / p.edit.h) <= 0.01;
 
 function learnMsg(t, err = false) { const m = $("#learnMsg"); m.textContent = t || ""; m.classList.toggle("err", !!err); }
 function progress(text, frac) { $("#progress").hidden = false; $("#progText").textContent = text; $("#progBar").style.width = Math.round(frac * 100) + "%"; }
 
-function preparePair(p) {
-  const E = p.edit, O = p.orig;
+/** A photo's luma at up to `side` px, for lining up and matching. */
+function lumaOf(rec, side) {
+  const [w, h] = fitSize(rec.w, rec.h, side), s = drawData(rec.im, w, h).data, d = new Float32Array(w * h);
+  for (let i = 0; i < d.length; i++) d[i] = (0.2126 * s[i * 4] + 0.7152 * s[i * 4 + 1] + 0.0722 * s[i * 4 + 2]) / 255;
+  return { w, h, buf: d.buffer };
+}
+/** The original drawn into the edit's frame. M maps original to edit pixels, both full size. */
+function drawAligned(im, M, w, h, k = 1, x0 = 0, y0 = 0) {
+  const c = canvas(w, h), g = ctx2d(c);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  g.setTransform(M[0] * k, M[3] * k, M[1] * k, M[4] * k, M[2] * k - x0, M[5] * k - y0);
+  g.drawImage(im, 0, 0);
+  return g.getImageData(0, 0, w, h);
+}
+
+async function preparePair(p) {
+  const E = p.edit, O = p.orig, notSame = () => new Error(`${O.name} and ${E.name} don't look like the same photo. Swap or fix that pair and try again.`);
   const [w, h] = fitSize(E.w, E.h, WORK_SIDE);
-  const ed = drawData(E.im, w, h), od = drawData(O.im, w, h);
+  // Where the edit sits in the original: it may be cropped, straightened or turned.
+  const eg = lumaOf(E, WORK_SIDE), og = lumaOf(O, 2000);
+  const al = (await fitW({ type: "align", orig: og, edit: eg }, [og.buf, eg.buf])).result;
+  if (!al && !sameShape(p)) throw new Error(`Couldn't line up ${O.name} and ${E.name}. Check that they're the same photo, or export the edit uncropped.`);
+  let M = [E.w / O.w, 0, 0, 0, E.h / O.h, 0];
+  if (al && al.method === "features") {
+    const ix = og.w / O.w, iy = og.h / O.h, ex = E.w / eg.w, ey = E.h / eg.h, m = al.M;
+    M = [m[0] * ix * ex, m[1] * iy * ex, m[2] * ex, m[3] * ix * ey, m[4] * iy * ey, m[5] * ey];
+  }
+  const ed = drawData(E.im, w, h), od = drawAligned(O.im, M, w, h, w / E.w);
+  const mask = DumpAlign.coverage(M.map((v) => (v * w) / E.w), O.w, O.h, w, h);
+  let covered = 0; for (let i = 0; i < mask.length; i++) covered += mask[i];
+  if (covered < 0.3 * mask.length) throw new Error(`${E.name} only overlaps a small part of ${O.name}.`);
   // Same photo? correlation of the two luma images
-  const fa = new Float32Array(w * h), fb = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) { fa[i] = ed.data[i * 4 + 1]; fb[i] = od.data[i * 4 + 1]; }
+  const fa = new Float32Array(covered), fb = new Float32Array(covered);
+  for (let i = 0, k = 0; i < w * h; i++) if (mask[i]) { fa[k] = ed.data[i * 4 + 1]; fb[k++] = od.data[i * 4 + 1]; }
+  if (pearson(fa, fb) < 0.5) throw notSame();
   const W = E.w, H = E.h, cs = Math.min(1024, W, H), x0 = Math.floor((W - cs) / 2), y0 = Math.floor((H - cs) / 2);
   const ec = drawData(E.im, cs, cs, -x0, -y0, W, H);
-  const oc = drawData(O.im, cs, cs, -x0, -y0, W, H);
+  const oc = drawAligned(O.im, M, cs, cs, 1, x0, y0);
   return {
-    msg: { orig: toFloat(od), edit: toFloat(ed), full: { orig: toFloat(oc), edit: toFloat(ec), fullWidth: W, fullHeight: H, x0, y0 } },
-    same: pearson(fa, fb), work: { w, h, orig: od, edit: ed },
+    msg: { orig: toFloat(od), edit: toFloat(ed), mask: mask.buffer, full: { orig: toFloat(oc), edit: toFloat(ec), fullWidth: W, fullHeight: H, x0, y0 } },
+    work: { w, h, orig: od, edit: ed },
   };
 }
 function pearson(a, b) {
@@ -3582,13 +4316,12 @@ $("#learnBtn").onclick = async () => {
     progress("Lining up your photos", 0.02);
     const prepped = [];
     for (let i = 0; i < ready.length; i++) {
+      progress(ready.length > 1 ? `Lining up pair ${i + 1} of ${ready.length}` : "Lining up your photos", 0.02 + (0.03 * i) / ready.length);
       await new Promise((r) => setTimeout(r, 0));
-      const pp = preparePair(ready[i]);
-      if (pp.same < 0.5) throw new Error(`${ready[i].orig.name} and ${ready[i].edit.name} don't look like the same photo. Swap or fix that pair and try again.`);
-      prepped.push(pp);
+      prepped.push(await preparePair(ready[i]));
     }
     const transfer = [];
-    for (const p of prepped) { transfer.push(p.msg.orig.buf, p.msg.edit.buf, p.msg.full.orig.buf, p.msg.full.edit.buf); }
+    for (const p of prepped) { transfer.push(p.msg.orig.buf, p.msg.edit.buf, p.msg.mask, p.msg.full.orig.buf, p.msg.full.edit.buf); }
     const r = await fitW({ type: "fit", pairs: prepped.map((p) => p.msg) }, transfer, progress);
     L.result = { ...r.result, lut: new Float32Array(r.result.lut), pairs: ready, work: prepped.map((p) => p.work) };
     progress("Done", 1);
@@ -3648,7 +4381,7 @@ dropZone($("#pairDrop"), addPairFiles);
 $("#pairDrop").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#pickPairs").click(); } };
 
 // ---------- for the carousel maker (carousel.js) ----------
-window.DumpApp = { el, canvas, ctx2d, fitSize, loadImage, saveFile, renderImageData, looks: () => S.looks, curLookId: () => S.lookId };
+window.DumpApp = { el, canvas, ctx2d, fitSize, loadImage, saveFile, canShareFiles, makeSharer, renderImageData, looks: () => S.looks, curLookId: () => S.lookId };
 
 // ---------- start ----------
 (async () => {
@@ -3663,7 +4396,7 @@ window.DumpApp = { el, canvas, ctx2d, fitSize, loadImage, saveFile, renderImageD
 }
 
 {
-// Carousel maker (Dump Builder), photos only. Uses DumpBuilder (dump.js) for the math and
+// Carousel maker (Dump Builder). Uses DumpBuilder (dump.js) for the math and
 // window.DumpApp (app.js) for looks, rendering and saving. Photos never leave the browser.
 const B = self.DumpBuilder, A = window.DumpApp, M = self.Mp4;
 const $ = (s) => document.querySelector(s);
@@ -3672,7 +4405,7 @@ const RATIOS = { "4:5": [1080, 1350], "3:4": [1080, 1440] };
 const PREVIEW_W = 720, THUMB_W = 96;
 const MAX_ITEMS = B.DUMP.maxSlides * B.DUMP.maxPerSlide;
 const VIDEO = /\.(mov|mp4|m4v|webm|avi|3gp)$/i;
-const DEFAULTS = { ratio: "4:5", slides: 0, order: "time", style: "mosaic", gutter: 14, margin: 40, radius: 12, bg: "auto", color: "#f4f1ec", palette: ["#f4f1ec", "#e8d9c8", "#d9e4dc"], caption: false, lookId: null, strength: 1, clip: 10 };
+const DEFAULTS = { ratio: "4:5", slides: 0, order: "time", style: "mosaic", gutter: 14, margin: 40, radius: 12, bg: "auto", color: "#f4f1ec", palette: ["#f4f1ec", "#e8d9c8", "#d9e4dc"], caption: false, lookId: null, strength: 1, clip: 10, sound: true };
 const KEY = "dump-studio:carousel";
 
 let set = { ...DEFAULTS };
@@ -3699,7 +4432,7 @@ function restore(s) {
   if (clipChanged) { for (const it of C.all.values()) if (it.video) setClip(it); C.crops.clear(); } saveSet(); syncControls(); C.sel = null; C.swap = false;
   if (lookChanged) applyLook(); else renderAll();
 }
-function remember() { stopPlay(); hist.push(snap()); if (hist.length > 100) hist.shift(); fut.length = 0; updateUndo(); }
+function remember() { stopPlay(); touched(); hist.push(snap()); if (hist.length > 100) hist.shift(); fut.length = 0; updateUndo(); }
 function undo() { if (!hist.length || C.busy) return; fut.push(snap()); restore(hist.pop()); updateUndo(); }
 function redo() { if (!fut.length || C.busy) return; hist.push(snap()); restore(fut.pop()); updateUndo(); }
 function updateUndo() { $("#dUndo").disabled = !hist.length; $("#dRedo").disabled = !fut.length; }
@@ -4043,6 +4776,7 @@ function badges(g, i, k) {
 }
 
 function drawPreview(i) {
+  touched();
   const wrap = $("#car").children[i];
   if (!wrap) return;
   if (C.play && C.play.slide === i) return;
@@ -4064,7 +4798,7 @@ let built = "";
 function renderAll() {
   const has = C.slides.length > 0;
   $("#dumpEmpty").hidden = has; $("#dumpStage").hidden = !has;
-  updateButtons();
+  updateButtons(); touched();
   if (!has) { built = ""; return; }
   const [W, H] = size(), ph = Math.round((PREVIEW_W * H) / W), sig = `${C.slides.length}|${set.ratio}`;
   if (sig !== built) {
@@ -4418,7 +5152,68 @@ async function makeEncoder(W, H, fps) {
   };
 }
 
-/** A slide with video as a looping MP4: every clip trimmed to the slide's length, 30 fps, no sound. */
+// ---------- sound ----------
+const AAC = { codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 };
+// Silent frames the AAC encoder puts first: 2112 from Apple's, 1024 from the others.
+const AAC_SKIP = /Mac|iPhone|iPad/.test(navigator.platform) ? 2112 : 1024;
+const SOUND_MAX = 600 * 1024 * 1024; // reading the sound loads the whole file, so skip huge ones
+let aacOk = null;
+async function canEncodeSound() {
+  if (aacOk == null) {
+    try { aacOk = typeof self.AudioEncoder === "function" && typeof self.AudioData === "function" && !!(await AudioEncoder.isConfigSupported(AAC)).supported; } catch { aacOk = false; }
+  }
+  return aacOk;
+}
+/** `len` seconds of a video's sound from `start`, as [left, right] at 48 kHz, or null if it has none. */
+async function readSound(file, start, len) {
+  if (file.size > SOUND_MAX) return null;
+  let buf;
+  try { buf = await new OfflineAudioContext(2, 1, AAC.sampleRate).decodeAudioData(await file.arrayBuffer()); } catch { return null; }
+  const n = Math.round(len * AAC.sampleRate), from = Math.round(start * AAC.sampleRate), fade = Math.min(960, n >> 1);
+  return [0, 1].map((c) => {
+    const out = new Float32Array(n + AAC_SKIP); // the encoder holds back its last frames, so end with silence
+    out.set(buf.getChannelData(Math.min(c, buf.numberOfChannels - 1)).subarray(from, from + n));
+    for (let k = 0; k < fade; k++) { out[k] *= k / fade; out[n - 1 - k] *= k / fade; } // no click when it loops
+    return out;
+  });
+}
+async function encodeSound([left, right]) {
+  const samples = [], n = left.length;
+  let config = null, error = null;
+  const enc = new AudioEncoder({
+    output: (chunk, meta) => {
+      const d = meta && meta.decoderConfig && meta.decoderConfig.description;
+      if (d && !config) config = ArrayBuffer.isView(d) ? new Uint8Array(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength)) : new Uint8Array(d).slice();
+      const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data);
+      samples.push({ data, duration: 1024 });
+    },
+    error: (e) => { error = e; },
+  });
+  enc.configure(AAC);
+  for (let o = 0; o < n && !error; o += 4800) {
+    const k = Math.min(4800, n - o), data = new Float32Array(k * 2);
+    data.set(left.subarray(o, o + k), 0); data.set(right.subarray(o, o + k), k);
+    const ad = new AudioData({ format: "f32-planar", sampleRate: AAC.sampleRate, numberOfFrames: k, numberOfChannels: 2, timestamp: Math.round((o * 1e6) / AAC.sampleRate), data });
+    enc.encode(ad); ad.close();
+  }
+  if (!error) await enc.flush();
+  if (enc.state !== "closed") enc.close();
+  if (error) throw error;
+  config = config || Uint8Array.of(0x11, 0x90); // AAC-LC, 48 kHz, stereo
+  return samples.length ? { sampleRate: AAC.sampleRate, channels: 2, config, skip: AAC_SKIP, samples } : null;
+}
+/** The sound for slide i: its biggest video that has any. null when there's none to keep. */
+async function slideSound(i, L, len) {
+  if (!set.sound || !(await canEncodeSound())) return null;
+  const s = C.slides[i], vids = L.cells.map((c) => ({ it: item(s.ids[c.i]), area: c.w * c.h })).filter((x) => x.it.video).sort((a, b) => b.area - a.area);
+  for (const { it } of vids) {
+    const pcm = await readSound(it.file, it.clip.start, len);
+    if (pcm && pcm[0].some((v) => Math.abs(v) > 1e-4)) { try { return await encodeSound(pcm); } catch { return null; } }
+  }
+  return null;
+}
+
+/** A slide with video as a looping MP4: every clip trimmed to the slide's length, 30 fps. */
 async function videoSlide(i, look, progress) {
   const [W, H] = size(), fps = B.DUMP.fps, L = layoutFor(i), s = C.slides[i], len = slideLen(i), N = Math.max(1, Math.round(len * fps));
   const enc = await makeEncoder(W, H, fps);
@@ -4452,17 +5247,30 @@ async function videoSlide(i, look, progress) {
     }
     const { avcC, samples } = await enc.finish();
     out.width = out.height = 0;
-    return new Blob([M.muxMp4({ width: W, height: H, timescale: fps * 1000, avcC, samples })], { type: "video/mp4" });
+    const audio = await slideSound(i, L, N / fps);
+    return new Blob([M.muxMp4({ width: W, height: H, timescale: fps * 1000, avcC, samples, audio })], { type: "video/mp4" });
   } finally {
     vids.forEach((x) => closeVideo(x.o));
     still.forEach((t) => { t.width = t.height = 0; });
   }
 }
 
+const sharer = A.makeSharer($("#dShare"), "Save to Photos", "Ready. Tap to save");
+async function shareSlides(files, key, note) {
+  const how = await sharer.share(files, key);
+  msg((how === "tap" ? `Your ${plural(files.length, "slide")} ${files.length === 1 ? "is" : "are"} ready. Tap the button again to save.` : "") + note, !!note);
+}
+
 async function exportSlides(mode) {
   if (!C.slides.length || C.busy) return;
+  const key = snap(), made = mode === "share" && sharer.files(key);
+  if (made) { // already made: share before anything else, while the tap still counts
+    try { await shareSlides(made, key, ""); } catch (e) { msg((e && e.message) || "Something went wrong.", true); }
+    return;
+  }
   stopPlay();
   C.busy = true; updateButtons();
+  if (mode === "share") sharer.busy(true);
   const look = curLook(), [W, H] = size(), files = [], n = C.slides.length;
   let videos = 0, stills = 0;
   try {
@@ -4487,20 +5295,24 @@ async function exportSlides(mode) {
       else if (!(await A.saveFile(blob, name))) { msg("Download cancelled."); return; }
       await tick();
     }
-    if (mode === "share") { msg(""); await navigator.share({ files }); }
     const what = videos ? ` (${plural(videos, "video")} as MP4)` : "";
     const still = stills ? ` This browser can't make video files, so ${plural(stills, "video slide")} came out as still photos; Chrome, Edge or Safari 16.4 and newer make them as MP4.` : "";
-    msg((mode === "share" ? "" : `Downloaded ${plural(n, "slide")}${what}, named 01 to ${String(n).padStart(2, "0")}. Post them in that order.`) + still, !!stills);
+    if (mode === "share") {
+      if (snap() !== key) msg("You changed something while the slides were being made. Tap Save to Photos again.");
+      else await shareSlides(files, key, still);
+      return;
+    }
+    msg(`Downloaded ${plural(n, "slide")}${what}, named 01 to ${String(n).padStart(2, "0")}. Post them in that order.` + still, !!stills);
   } catch (e) {
     if (e && e.name === "AbortError") msg(""); else msg((e && e.message) || "Something went wrong.", true);
-  } finally { C.busy = false; updateButtons(); }
+  } finally { C.busy = false; sharer.busy(false); updateButtons(); }
 }
 
 function updateButtons() {
   const has = C.slides.length > 0;
   for (const id of ["#dExport", "#dShuffle"]) $(id).disabled = !has || C.busy;
   const sh = $("#dShare");
-  sh.hidden = !(navigator.canShare && navigator.canShare({ files: [new File([new Blob()], "a.jpg", { type: "image/jpeg" })] }));
+  sh.hidden = !A.canShareFiles();
   sh.disabled = !has || C.busy;
   $("#dCount").textContent = countText(C.items);
   $("#dClipRow").hidden = !C.items.some((it) => it.video);
@@ -4511,7 +5323,7 @@ function updateButtons() {
 function syncControls() {
   $("#dRatio").value = set.ratio; $("#dOrder").value = set.order; $("#dStyle").value = set.style;
   $("#dGutter").value = set.gutter; $("#dMargin").value = set.margin; $("#dRadius").value = set.radius;
-  $("#dBg").value = set.bg; $("#dColor").value = set.color; $("#dCaption").checked = !!set.caption;
+  $("#dBg").value = set.bg; $("#dColor").value = set.color; $("#dCaption").checked = !!set.caption; $("#dSound").checked = !!set.sound;
   document.querySelectorAll(".pal").forEach((n, k) => { n.value = set.palette[k]; });
   $("#dColorRow").hidden = set.bg !== "solid"; $("#dPalRow").hidden = set.bg !== "palette";
   $("#dRadiusRow").hidden = !["grid", "mosaic"].includes(set.style);
@@ -4545,6 +5357,8 @@ bindSetting("#dRadius", "radius", { parse: Number, live: true });
 bindSetting("#dBg", "bg");
 bindSetting("#dColor", "color", { live: true });
 bindSetting("#dCaption", "caption", { parse: Boolean });
+bindSetting("#dSound", "sound", { parse: Boolean });
+canEncodeSound().then((ok) => { if (ok) return; $("#dSound").disabled = true; $("#dSoundNote").textContent = "This browser can't save sound, so videos come out silent. Chrome and Edge can."; });
 bindSetting("#dLook", "lookId", { look: true });
 document.querySelectorAll(".pal").forEach((n, k) => n.addEventListener("input", () => { set.palette[k] = n.value; saveSet(); renderAll(); }));
 $("#dSlides").addEventListener("input", (e) => { $("#dSlidesOut").textContent = e.target.value; });
@@ -4586,11 +5400,104 @@ window.addEventListener("dumpview", (e) => {
   if (e.detail !== "dump") return;
   fillLooks(); syncControls();
   const look = curLook(), key = look ? `${look.id}|${set.strength}` : "";
-  if (key !== C.lookKey) applyLook(); else renderAll();
+  const shown = key !== C.lookKey ? applyLook() : renderAll();
+  if (C.slides.length) goTo(C.cur, true); // a hidden carousel loses its scroll position
+  if (K.note) Promise.resolve(shown).then(() => { msg(K.note); K.note = ""; });
 });
 window.addEventListener("resize", () => { if (!$("#dump").hidden && C.slides.length) goTo(C.cur, true); });
 
+// ---------- keeping the carousel ----------
+// The photos, videos and layout are copied into this browser's own storage (IndexedDB), so a
+// refresh or a closed tab doesn't lose the work. Nothing is uploaded; "Start over" deletes it.
+const Keep = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open("dump-studio-carousel", 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore("items", { keyPath: "id" }); r.result.createObjectStore("state"); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = async (store, mode, fn) => {
+    const db = await open();
+    return new Promise((res, rej) => { const t = db.transaction(store, mode), r = fn(t.objectStore(store)); t.oncomplete = () => res(r && r.result); t.onerror = t.onabort = () => rej(t.error || new Error("Storage failed")); });
+  };
+  return {
+    state: () => tx("state", "readonly", (s) => s.get("now")), setState: (v) => tx("state", "readwrite", (s) => s.put(v, "now")),
+    ids: () => tx("items", "readonly", (s) => s.getAllKeys()), item: (id) => tx("items", "readonly", (s) => s.get(id)),
+    put: (v) => tx("items", "readwrite", (s) => s.put(v)), del: (id) => tx("items", "readwrite", (s) => s.delete(id)),
+  };
+})();
+const K = { on: false, saved: new Set(), last: "", timer: 0, running: null, full: false, note: "" };
+const toBlob = (cv) => new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error("Couldn't keep a preview."))), "image/jpeg", 0.92));
+
+function touched() {
+  if (K.check) return;
+  K.check = setTimeout(() => { K.check = 0; if (!C.busy) sharer.check(snap()); }, 0); // after the change lands
+  clearTimeout(K.timer); K.timer = setTimeout(keepNow, 800);
+}
+async function keepNow() {
+  if (!K.on || K.running) return;
+  if (C.busy) { K.timer = setTimeout(keepNow, 800); return; }
+  const now = snap();
+  if (now === K.last) return;
+  K.running = (async () => {
+    const items = C.items.slice(), want = new Set(items.map((it) => it.id));
+    // photos first, then the layout that uses them, then clear out what's no longer used
+    for (const it of items) if (!K.saved.has(it.id)) {
+      const { proxy, ...rest } = it;
+      await Keep.put({ ...rest, proxyBlob: await toBlob(proxy) }); K.saved.add(it.id);
+    }
+    await Keep.setState({ v: 1, snap: now, cur: C.cur }); K.last = now;
+    for (const id of [...K.saved]) if (!want.has(id)) { await Keep.del(id); K.saved.delete(id); }
+  })();
+  let ok = true;
+  try { await K.running; K.full = false; } catch {
+    ok = false; // the last version that fit is still there; the next change tries again
+    if (!K.full) msg("There isn't enough room in this browser to keep your latest changes. Download your slides before you close this page.", true);
+    K.full = true;
+  } finally { K.running = null; }
+  if (ok && snap() !== K.last) { clearTimeout(K.timer); K.timer = setTimeout(keepNow, 800); }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") keepNow(); });
+
+async function reopen() {
+  const st = await Keep.state(), ids = new Set(await Keep.ids());
+  K.saved = ids;
+  if (!st || st.v !== 1) return;
+  const o = JSON.parse(st.snap);
+  if (!o.items.length) return;
+  const got = [];
+  for (const id of o.items) {
+    const r = ids.has(id) && (await Keep.item(id));
+    if (!r) continue;
+    const { proxyBlob, ...it } = r, im = await A.loadImage(proxyBlob);
+    it.proxy = A.canvas(im.w, im.h); A.ctx2d(it.proxy).drawImage(im.im, 0, 0); URL.revokeObjectURL(im.url);
+    got.push(it);
+  }
+  if (!got.length) return;
+  for (const it of got) C.all.set(it.id, it);
+  const have = new Set(got.map((it) => it.id));
+  o.slides = o.slides.map((s) => ({ ...s, ids: s.ids.filter((id) => have.has(id)) })).filter((s) => s.ids.length);
+  o.set = { ...DEFAULTS, ...o.set };
+  C.cur = Math.max(0, Math.min(st.cur || 0, o.slides.length - 1));
+  K.last = st.snap;
+  restore(JSON.stringify(o));
+  K.note = "Here's the carousel you were working on. Start over clears it from this device.";
+  if (!$("#dump").hidden) { msg(K.note); K.note = ""; }
+}
+
+// Only one tab keeps the carousel, so two tabs can't overwrite each other.
+async function startKeeping() {
+  C.busy = true; updateButtons();
+  try { await reopen(); K.on = true; } catch { /* no storage here (a private window, say): it works, just isn't kept */ }
+  finally { C.busy = false; updateButtons(); }
+}
 syncControls(); updateUndo(); renderAll();
+if (navigator.locks) navigator.locks.request("dump-studio-carousel", { ifAvailable: true }, async (lock) => {
+  if (!lock) { msg("Your carousel is open in another tab. Changes here won't be kept."); return; }
+  await startKeeping();
+  await new Promise(() => {}); // hold the lock until the tab closes
+}).catch(() => {});
+else startKeeping();
 }
 </script>
 </body>
