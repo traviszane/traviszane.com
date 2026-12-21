@@ -330,7 +330,7 @@ scenes.push(
     fx: { layers: [clouds(14), { rects: [r(0, 10, 100, 26)], test: "mist", grow: 2, kind: "flow", dir: [1, 0.03], amount: 2.5, speed: 0.04 }] },
     favorites: ["penguin", "seal", "capybara"],
     favoriteLine: {
-      penguin: "Wooden cabins, pine trees and a burger upstairs. Cozy level: maximum.",
+      penguin: "Wooden cabins, pine trees, and a burger upstairs. Cozy level: maximum.",
       seal: "A wedding in the mountains! Even the rain came to celebrate.",
       capybara: "Mazamitla, the Switzerland of Mexico. I yodeled here in '64.",
     },
@@ -416,7 +416,7 @@ scenes.push(
     favoriteLine: {
       "crab-piggy": "Rum bar by the lava rocks. Salt water, salt rim, salty me.",
       seal: "Kitties sipping mai tais by the sea? Same, kitties. Same.",
-      penguin: "Black rocks, blue water and maybe a fish or two?",
+      penguin: "Black rocks, blue water, and maybe a fish or two?",
     },
   }),
   place("queretaro", "Aqueduct, Querétaro", "log", MX, "queretaro", {
@@ -426,7 +426,7 @@ scenes.push(
     favorites: ["tiger-piggy", "crab-piggy", "miffy"],
     favoriteLine: {
       "tiger-piggy": "That aqueduct has 74 arches. I counted. Twice.",
-      "crab-piggy": "Wine bar time! Queso, vino and me.",
+      "crab-piggy": "Wine bar time! Queso, vino, and me.",
       miffy: "The market has so many fruits! Can I have a mango?",
     },
   }),
@@ -753,7 +753,7 @@ scenes.push(
     favorites: ["capybara", "crab-piggy", "tiger-piggy"],
     favoriteLine: {
       capybara: "DJ Capybara on the decks! This one goes out to the birthday girl.",
-      "crab-piggy": "Hot tub, drinks and the whole crew. Best birthday weekend ever.",
+      "crab-piggy": "Hot tub, drinks, and the whole crew. Best birthday weekend ever.",
       "tiger-piggy": "A trip with everyone! Next stop: everywhere! ...Or maybe just here.",
     },
   }),

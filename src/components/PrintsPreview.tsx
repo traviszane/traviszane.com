@@ -21,7 +21,7 @@ export function PrintsPreview({ className = "", side = "top" }: { className?: st
             ))}
           </div>
           <p className="mt-3 text-[13px] leading-relaxed text-foreground/80">
-            Archival prints from Kyoto, Tokyo, Oaxaca and more. Editions of five, unframed or framed.
+            Archival prints from Kyoto, Tokyo, Oaxaca, and more. Editions of five, unframed or framed.
           </p>
           <p className="mt-2 flex items-baseline justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
             <span>From ${from}</span>

@@ -30,7 +30,7 @@ export function CardsPreview({ className = "", side = "top" }: { className?: str
             {ICONS}
           </div>
           <p className="mt-3 text-[13px] leading-relaxed text-foreground/80">
-            Every year I make a holiday card for friends and family. Zines, letters and little surprises,
+            Every year I make a holiday card for friends and family. Zines, letters, and little surprises,
             all in one place.
           </p>
           <p className="mt-2 flex items-baseline justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">

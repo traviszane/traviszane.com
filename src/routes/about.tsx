@@ -74,6 +74,12 @@ function AboutPage() {
             Open Inbox →
           </a>
           <Link
+            to="/resume"
+            className="border border-border px-4 py-2.5 text-foreground transition-colors hover:text-primary"
+          >
+            Resume →
+          </Link>
+          <Link
             to="/"
             className="border border-border px-4 py-2.5 text-foreground transition-colors hover:text-primary"
           >

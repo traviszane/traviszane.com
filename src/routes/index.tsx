@@ -11,6 +11,9 @@ import { pelucheHead } from "@/lib/peluche-head";
 import { NewsletterPopover } from "@/components/NewsletterPopover";
 import { PrintsPreview } from "@/components/PrintsPreview";
 import { CardsPreview } from "@/components/CardsPreview";
+import { INTRO } from "@/data/resume";
+import portraitLight from "@/assets/portrait-travis-light.webp";
+import portraitDark from "@/assets/portrait-travis-dark.webp";
 
 export const Route = createFileRoute("/")({
   beforeLoad: async () => {
@@ -24,20 +27,20 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Pick a character—Marketer, Creator, or Writer—and explore the work behind each path of Travis Zane's portfolio.",
+          "Pick a character—Marketer, Writer, or Creator—and explore the work behind each path of Travis Zane's portfolio.",
       },
       { property: "og:title", content: "Choose your character." },
       {
         property: "og:description",
         content:
-          "A portfolio shaped like a character-select screen. Pick the Marketer, Creator, or Writer to explore each body of work.",
+          "A portfolio shaped like a character-select screen. Pick the Marketer, Writer, or Creator to explore each body of work.",
       },
       { property: "og:url", content: "https://traviszane.com/" },
       { name: "twitter:title", content: "Choose your character." },
       {
         name: "twitter:description",
         content:
-          "A portfolio shaped like a character-select screen. Pick the Marketer, Creator, or Writer to explore each body of work.",
+          "A portfolio shaped like a character-select screen. Pick the Marketer, Writer, or Creator to explore each body of work.",
       },
     ],
     links: [
@@ -72,6 +75,27 @@ function PortfolioHome() {
             Choose your{" "}
             <span className="text-primary text-glow">character.</span>
           </h1>
+          <div className="relative mt-6 max-w-2xl rounded-md border border-border bg-card/70 px-4 pb-3 pt-5 shadow-[3px_3px_0_color-mix(in_oklab,var(--foreground)_8%,transparent)] backdrop-blur-sm md:px-5">
+            <span className="absolute -top-4 left-3 flex items-center gap-1.5 rounded-sm border border-primary/50 bg-background py-0.5 pl-0.5 pr-2 font-mono text-[10px] uppercase tracking-[0.25em] text-primary">
+              <img src={portraitLight} alt="" width={24} height={24} className="h-6 w-6 rounded-[2px] [image-rendering:pixelated] dark:hidden" />
+              <img src={portraitDark} alt="" width={24} height={24} className="hidden h-6 w-6 rounded-[2px] [image-rendering:pixelated] dark:block" />
+              Travis
+            </span>
+            {INTRO.map((line) => (
+              <p key={line} className="text-[13px] leading-relaxed text-foreground/80 md:text-sm [&+&]:mt-2">
+                {line}
+              </p>
+            ))}
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-[11px] uppercase tracking-[0.2em]">
+              <Link to="/resume" className="group text-primary">
+                <span className="opacity-30 transition-opacity group-hover:opacity-100">▸</span> Open resume
+              </Link>
+              <a href="mailto:travis@traviszane.com" className="group text-muted-foreground transition-colors hover:text-foreground">
+                <span className="opacity-30 transition-opacity group-hover:opacity-100">▸</span> Send a letter
+              </a>
+            </div>
+            <span aria-hidden className="anim-blink absolute bottom-2 right-3 text-[10px] text-primary">▼</span>
+          </div>
         </section>
 
         <section

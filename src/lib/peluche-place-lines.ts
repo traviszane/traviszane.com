@@ -222,7 +222,7 @@ export const placeLines: Record<string, Partial<Record<PlushId, string>>> = {
     capychu: "Wine and cheese route! Yum... oops: I pity the fool!",
   },
   healdsburg: {
-    "tiger-piggy": "Three wine valleys meet right at Healdsburg: Russian River, Dry Creek and Alexander. All three report to me.",
+    "tiger-piggy": "Three wine valleys meet right at Healdsburg: Russian River, Dry Creek, and Alexander. All three report to me.",
     penguin: "Matrix has a pond AND a bocce court! I'm rolling the green ball.",
     miffy: "Mazzocco grows Zinfandel grapes! Can I squish them with my feet? Wiiiiiii!!",
     "big-penpen": "Pezzi King is run by one family, the Wilsons. Big family, big hugs!",

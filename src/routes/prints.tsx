@@ -8,7 +8,7 @@ import { prints, fromPrice, usd, mxn, editionBadge, tiersOf, type Format, type P
 
 const TITLE = "Prints — Travis Zane";
 const DESC =
-  "Fine-art photography prints by Travis Zane from Kyoto, Tokyo, Oaxaca, Mexico City, Iguazú and California, in small editions of five.";
+  "Fine-art photography prints by Travis Zane from Kyoto, Tokyo, Oaxaca, Mexico City, Iguazú, and California, in small editions of five.";
 
 export const Route = createFileRoute("/prints")({
   head: () => ({

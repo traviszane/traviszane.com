@@ -48,7 +48,7 @@ export const plushies: Plush[] = [
     species: "Crab Piggy",
     sprite: crabPiggy,
     personality:
-      "Extremely confident and self-indulged. Thinks they're the prettiest, the cutest and the smallest of them all.",
+      "Extremely confident and self-indulged. Thinks they're the prettiest, the cutest, and the smallest of them all.",
     greeting: "China, here we come!",
     hoverLines: [
       "Mirror mirror on the wall... oh, it's me. Obviously.",
@@ -134,7 +134,7 @@ export const plushies: Plush[] = [
     name: "Cloudy",
     species: "Seal",
     sprite: seal,
-    personality: "Really kind, cute and sweet. Everyone's emotional support seal.",
+    personality: "Really kind, cute, and sweet. Everyone's emotional support seal.",
     greeting: "I gave Travis therapy already so he will not throw another hissy fit mid-travel.",
     hoverLines: [
       "You're doing great today, I'm proud of you!",

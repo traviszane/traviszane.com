@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SceneBackdrop } from "@/components/SceneBackdrop";
 import { CharacterSprite } from "@/components/CharacterSprite";
 import { ChangeCharacterMenu } from "@/components/ChangeCharacterMenu";
-import { characters, characterList, clientUrl, type CharacterId } from "@/lib/characters";
+import { characters, characterList, type Chapter, type CharacterId } from "@/lib/characters";
 import { ReceiptIcon } from "@/components/ReceiptArtifacts";
 import { ProtectedImage } from "@/components/ProtectedImage";
 import { prints } from "@/data/prints";
@@ -188,123 +188,33 @@ function CharacterPage() {
           </div>
         </section>
 
-        <section className="mt-12">
-          <div className="flex items-end justify-between gap-6 border-b border-border pb-4">
-            <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.3em] text-primary">
-                ◆ Quest Log
+        {questSections(c.chapters).map((sec, si) => (
+          <section key={sec.group} className={si === 0 ? "mt-12" : "mt-14"}>
+            <div className="flex items-end justify-between gap-6 border-b border-border pb-4">
+              <div>
+                <div className="font-mono text-[11px] uppercase tracking-[0.3em] text-primary">
+                  ◆ {si === 0 ? "Quest Log" : "Quest Log, continued"}
+                </div>
+                <h2 className="mt-2 font-display uppercase italic text-3xl md:text-5xl tracking-tight">{sec.group}</h2>
               </div>
-              <h2 className="mt-2 font-display uppercase italic text-3xl md:text-5xl tracking-tight">Experience</h2>
+              <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+                {sec.quests.length} {sec.quests.length === 1 ? "quest" : "quests"}
+              </span>
             </div>
-            <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-              Completed quests
-            </span>
-          </div>
 
-          <ol className="mt-8 space-y-4">
-            {c.chapters.map((ch, i) => {
-              const inner = (
-                <>
-                  <div
-                    className="font-display italic text-3xl tabular-nums"
-                    style={{ color }}
-                  >
-                    {String(i + 1).padStart(2, "0")}
-                  </div>
-                  <div>
-                    <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-                      {ch.meta}
-                    </div>
-                    <h3 className="mt-1 font-display uppercase italic text-2xl text-foreground tracking-tight">{ch.title}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground max-w-2xl">
-                      {ch.description}
-                    </p>
-                    {(ch.details?.client || ch.goal || ch.outcome) && (
-                      <>
-                        {ch.details?.client && (
-                          <div className="mt-3 font-mono text-[9px] uppercase tracking-[0.22em] text-muted-foreground max-w-2xl">
-                            Client:{" "}
-                            {clientUrl(ch.details?.client) ? (
-                              <a
-                                href={clientUrl(ch.details?.client)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="underline decoration-dotted underline-offset-4 hover:text-foreground transition-colors"
-                              >
-                                {ch.details?.client}
-                              </a>
-                            ) : (
-                              ch.details?.client
-                            )}
-                          </div>
-                        )}
-                        <dl className="mt-3 grid gap-2 sm:grid-cols-2 max-w-2xl">
-                        {ch.goal && (
-                          <div className="rounded-sm border border-border/70 bg-background/40 px-3 py-2">
-                            <dt className="font-mono text-[9px] uppercase tracking-[0.22em]" style={{ color }}>
-                              Goal
-                            </dt>
-                            <dd className="mt-0.5 text-xs text-foreground/85 leading-snug">{ch.cardGoal ?? ch.goal}</dd>
-                          </div>
-                        )}
-                        {ch.outcome && (
-                          <div className="rounded-sm border border-border/70 bg-background/40 px-3 py-2">
-                            <dt className="font-mono text-[9px] uppercase tracking-[0.22em]" style={{ color }}>
-                              Outcome
-                            </dt>
-                            <dd className="mt-0.5 text-xs text-foreground/85 leading-snug">{ch.outcome}</dd>
-                          </div>
-                        )}
-                        </dl>
-                      </>
-                    )}
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {ch.tags.map((t) => (
-                        <span
-                          key={t}
-                          className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border border-border rounded px-2 py-0.5"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  {ch.slug && (
-                    <div className="hidden md:block font-mono text-xs uppercase tracking-widest text-muted-foreground group-hover:text-primary transition-colors">
-                      Open →
-                    </div>
-                  )}
-                  {ch.slug && (
-                    <ArrowRight
-                      className="md:hidden absolute bottom-3 right-3 size-4 opacity-60 text-purple-500 dark:text-orange-400"
-                      strokeWidth={1.5}
-                    />
-                  )}
-                </>
-              );
-              const cls =
-                "group relative grid grid-cols-[auto_1fr_auto] items-center gap-6 rounded-md border border-border bg-card/60 px-6 py-5 backdrop-blur-sm transition-all hover:border-primary/70 hover:-translate-y-0.5 anim-fade-up";
-              return (
-                <li key={ch.title} style={{ animationDelay: `${i * 35}ms` }} className="contents">
-                  {ch.slug ? (
-                    <Link
-                      to="/$character/$quest"
-                      params={{ character: id, quest: ch.slug }}
-                      className={cls}
-                      style={{ animationDelay: `${i * 35}ms` }}
-                    >
-                      {inner}
-                    </Link>
+            <ol className={sec.quests.some((q) => q.ch.featured) ? "mt-8 space-y-4" : "mt-6 grid gap-3 md:grid-cols-2"}>
+              {sec.quests.map(({ ch, n }) => (
+                <li key={ch.title} className="contents">
+                  {ch.featured ? (
+                    <QuestCard id={id} ch={ch} n={n} color={color} />
                   ) : (
-                    <div className={cls} style={{ animationDelay: `${i * 35}ms` }}>
-                      {inner}
-                    </div>
+                    <CompactQuestCard id={id} ch={ch} n={n} color={color} />
                   )}
                 </li>
-              );
-            })}
-          </ol>
-        </section>
+              ))}
+            </ol>
+          </section>
+        ))}
 
         {id === "creator" && (
           <section className="mt-16">
@@ -341,7 +251,7 @@ function CharacterPage() {
               href="mailto:travis@traviszane.com"
               className="inline-flex items-center justify-center self-start rounded-md bg-primary px-6 py-3 font-mono text-xs uppercase tracking-[0.2em] text-primary-foreground hover:bg-primary/90 transition-colors"
             >
-              Send a capybara →
+              Send a letter →
             </a>
           </div>
         </section>
@@ -353,6 +263,105 @@ function CharacterPage() {
 
 
 
+
+/** Quests grouped by their section, keeping their running number. */
+function questSections(chapters: Chapter[]) {
+  const out: { group: string; quests: { ch: Chapter; n: number }[] }[] = [];
+  chapters.forEach((ch, i) => {
+    const group = ch.group ?? "Experience";
+    let sec = out.find((s) => s.group === group);
+    if (!sec) out.push((sec = { group, quests: [] }));
+    sec.quests.push({ ch, n: i + 1 });
+  });
+  return out;
+}
+
+const cardCls =
+  "group relative rounded-md border border-border bg-card/60 backdrop-blur-sm transition-all hover:border-primary/70 hover:-translate-y-0.5 anim-fade-up";
+
+function QuestLink({ id, ch, className, children }: { id: string; ch: Chapter; className: string; children: React.ReactNode }) {
+  return ch.slug ? (
+    <Link to="/$character/$quest" params={{ character: id, quest: ch.slug }} className={className}>
+      {children}
+    </Link>
+  ) : (
+    <div className={className}>{children}</div>
+  );
+}
+
+/** Full card: goal, outcome and tags. The client is plain text here (the quest page links it), since a link can't sit inside the card's link. */
+function QuestCard({ id, ch, n, color }: { id: string; ch: Chapter; n: number; color: string }) {
+  return (
+    <QuestLink id={id} ch={ch} className={`${cardCls} grid grid-cols-[auto_1fr] md:grid-cols-[auto_1fr_auto] items-center gap-4 md:gap-6 px-5 py-5 md:px-6`}>
+      <div className="self-start font-display italic text-3xl tabular-nums" style={{ color }}>
+        {String(n).padStart(2, "0")}
+      </div>
+      <div>
+        <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{ch.meta}</div>
+        <h3 className="mt-1 font-display uppercase italic text-2xl text-foreground tracking-tight">{ch.title}</h3>
+        <p className="mt-1 text-sm text-muted-foreground max-w-2xl">{ch.description}</p>
+        {ch.details?.client && (
+          <div className="mt-3 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground max-w-2xl">
+            Client: {ch.details.client}
+          </div>
+        )}
+        {(ch.goal || ch.outcome) && (
+          <dl className="mt-3 grid gap-2 sm:grid-cols-2 max-w-2xl">
+            {ch.goal && (
+              <div className="rounded-sm border border-border/70 bg-background/40 px-3 py-2">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.22em]" style={{ color }}>Goal</dt>
+                <dd className="mt-0.5 text-xs text-foreground/85 leading-snug">{ch.cardGoal ?? ch.goal}</dd>
+              </div>
+            )}
+            {ch.outcome && (
+              <div className="rounded-sm border border-border/70 bg-background/40 px-3 py-2">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.22em]" style={{ color }}>Outcome</dt>
+                <dd className="mt-0.5 text-xs text-foreground/85 leading-snug">{ch.outcome}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+        <div className="mt-3 flex flex-wrap gap-2">
+          {ch.tags.map((t) => (
+            <span key={t} className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border border-border rounded px-2 py-0.5">
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+      {ch.slug && (
+        <div className="hidden md:block font-mono text-xs uppercase tracking-widest text-muted-foreground group-hover:text-primary transition-colors">
+          Open →
+        </div>
+      )}
+      {ch.slug && (
+        <ArrowRight className="md:hidden absolute bottom-3 right-3 size-4 opacity-60 text-purple-500 dark:text-orange-400" strokeWidth={1.5} />
+      )}
+    </QuestLink>
+  );
+}
+
+/** Compact card for side quests: number, title and the one-line description. */
+function CompactQuestCard({ id, ch, n, color }: { id: string; ch: Chapter; n: number; color: string }) {
+  return (
+    <QuestLink id={id} ch={ch} className={`${cardCls} flex gap-4 px-4 py-4 pr-9`}>
+      <div className="font-display italic text-xl tabular-nums leading-tight" style={{ color }}>
+        {String(n).padStart(2, "0")}
+      </div>
+      <div className="min-w-0">
+        <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+          {ch.meta.replace(/^Quest\s+[IVXLC]+\s*—\s*/, "")}
+          {ch.details?.client ? ` · ${ch.details.client}` : ""}
+        </div>
+        <h3 className="mt-1 font-display uppercase italic text-lg leading-tight text-foreground tracking-tight">{ch.title}</h3>
+        <p className="mt-1 text-xs text-muted-foreground leading-snug line-clamp-2">{ch.description}</p>
+      </div>
+      {ch.slug && (
+        <ArrowRight className="absolute top-1/2 -translate-y-1/2 right-3 size-4 opacity-50 group-hover:opacity-100 group-hover:text-primary transition" strokeWidth={1.5} />
+      )}
+    </QuestLink>
+  );
+}
 
 function Brackets() {
   const cls = "absolute size-4 border-primary/70";

@@ -30,8 +30,19 @@ export const Route = createFileRoute("/$character_/$quest")({
         ? base
         : `${ch.title}—a ${c.className.toLowerCase()} quest by Travis Zane. ${base}`.slice(0, 160);
     const url = `https://traviszane.com/${params.character}/${params.quest}`;
+    // Share the quest's own first picture when it has one; otherwise the site-wide image stays.
+    const pic = [...(ch.details?.gallery ?? []), ...(ch.details?.shots ?? [])].find(
+      (g): g is { src: string; alt: string } => "src" in g && /\.(jpe?g|png|webp)(\?|$)/i.test(g.src),
+    );
+    const image = pic ? new URL(pic.src, "https://traviszane.com").href : null;
     return {
       meta: [
+        ...(image
+          ? [
+              { property: "og:image", content: image },
+              { name: "twitter:image", content: image },
+            ]
+          : []),
         { title: `${ch.title} — ${c.name}` },
         { name: "description", content: desc },
         { property: "og:title", content: `${ch.title} — ${c.name}` },

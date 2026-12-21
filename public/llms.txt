@@ -1,16 +1,17 @@
 # Travis Zane
 
-> Portfolio of Travis Zane — marketer, creator, and writer. A character-select interface mapping three crafts: marketing, creative work, and writing.
+> Portfolio of Travis Zane — marketer, writer, and creator. A character-select interface mapping three crafts: marketing, writing, and creative work.
 
 The site presents itself as a game-style character selection screen. Each character represents a distinct body of professional work with real projects and outcomes.
 
 ## Pages
 
-- [Home](/): Character-select landing page introducing The Marketer, The Creator, and The Writer.
+- [Home](/): Character-select landing page introducing The Marketer, The Writer, and The Creator.
+- [Resume](/resume): One-page résumé: roles, results, published work, and builds.
 - [About](/about): Personal bio and the story behind the character-select frame.
 - [The Marketer](/marketer): Marketing work — launches, positioning, and campaigns.
-- [The Creator](/creator): Creator work — NYC, SF, and CDMX in-person experiences and content.
 - [The Writer](/writer): Writing work — essays, long-form, and editorial projects.
+- [The Creator](/creator): Creator work — NYC, SF, and CDMX in-person experiences and content.
 
 ## Optional
 

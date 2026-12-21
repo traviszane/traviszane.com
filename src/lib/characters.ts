@@ -191,6 +191,10 @@ export interface QuestDetails {
 
 export interface Chapter {
   slug?: string;
+  /** Section heading on the character page (set by LAYOUT below). */
+  group?: string;
+  /** Shown as a full card; everything else gets a compact card (set by LAYOUT below). */
+  featured?: boolean;
   href?: string;
   title: string;
   meta: string;
@@ -351,7 +355,7 @@ export const characters: Record<CharacterId, Character> = {
         goal: "Write a book with the goal of making something fun, an experiment in form triggered by a TikTok spiral about what \"good writing\" actually is.",
         outcome: "Named \"#1 New Release in LGBTQ+ Poetry.\" 5-star ratings across countries.",
         details: {
-          role: "Author, Designer & Publisher",
+          role: "Author, Designer, & Publisher",
           timeframe: "2024 – 2025",
           situation:
             "Write a book with the goal of making something fun, an experiment in form triggered by a TikTok spiral about what \"good writing\" actually is.",
@@ -395,7 +399,7 @@ export const characters: Record<CharacterId, Character> = {
         description: "Meditations on life and culture.",
         tags: ["Essay", "Culture", "Community"],
         goal: "Build a dedicated readership around modern culture and the art of living, connecting with a community of readers and writers.",
-        outcome: "Two years of consecutive publishing with a growing subscriber base.",
+        outcome: "An essay every other week since 2023, with a growing subscriber base.",
         details: {
           role: "Writer & Publisher",
           timeframe: "2023 – Present",
@@ -405,7 +409,7 @@ export const characters: Record<CharacterId, Character> = {
             "Publish an essay every other week under the name Sleepover, branded as evening meditations on life. No growth hacks, no virality plays. Just consistent, honest writing delivered to people who opt in.",
           workItems: [
             "Essays on modern culture and life",
-            "Two years of uninterrupted publishing",
+            "Publishing every other week since 2023",
             "Growing subscriber base",
             "Annual events (parties!) for readers",
           ],
@@ -446,32 +450,32 @@ export const characters: Record<CharacterId, Character> = {
       },
       {
         slug: "science-editorial-scriptwriting",
-        title: "Quanta Magazine & UNLEASHED: Science Editorial & Documentary Scriptwriting",
-        meta: "Quest IV — Journalism",
-        description: "Translating complex scientific research and lived social issues into accessible editorial stories and documentary film.",
-        tags: ["Scriptwriting", "Science Journalism", "Editorial"],
-        goal: "Bridge rigorous subject matter and narrative structure—making theoretical science intelligible to general readers and shaping real-world stories for documentary film.",
-        outcome: "Produced editorial stories on math, physics, and computer science as a Fellow at Quanta Magazine (Simons Foundation), and wrote the narrative script for UNLEASHED's documentary debut on Refinery29.",
+        title: "Quanta Magazine & UNLEASHED: Science Video & Documentary Scriptwriting",
+        meta: "Quest IV — Scriptwriting",
+        description: "Videos and social stories that made new science easy to follow, and the script for a documentary series' debut on Refinery29.",
+        tags: ["Scriptwriting", "Video", "Science Communication"],
+        goal: "Turn dense science and real-world social issues into short, clear stories people would actually watch.",
+        outcome: "Made videos and social content as a Multimedia Fellow at Quanta Magazine (Simons Foundation), and wrote the narrative script for UNLEASHED's documentary debut on Refinery29.",
         details: {
           role: "Multimedia Fellow · Narrative Scriptwriter",
           situation:
-            "Technical research and real-world social issues often fail to reach general audiences for opposite reasons: theoretical science gets locked behind academic jargon, while advocacy storytelling can slip into abstraction when it lacks a grounded human arc. Across two New York editorial roles—at the Simons Foundation's Quanta Magazine and the documentary storytelling nonprofit UNLEASHED—the challenge was turning dense, high-stakes subject matter into disciplined narrative prose and scripts.",
+            "New science is hard to get across in a minute of video, and documentaries about social issues can drift into abstraction without a person at the center. Across two New York roles, at the Simons Foundation's Quanta Magazine and the documentary nonprofit UNLEASHED, the job was the same: make the hard thing watchable without dumbing it down.",
           approach:
-            "Treat clarity as a structural discipline rather than a simplification. At Quanta, that meant collaborating directly with researchers, editors, and art directors to find the central conceptual tension inside a math, physics, or computer science paper before drafting a single line. At UNLEASHED, it meant anchoring documentary scripting in lived human detail, letting firsthand testimony carry the emotional weight without heavy-handed exposition.",
+            "At Quanta, that meant working with the magazine's editors and art team to find the one idea in a story that could carry a short video or a social post. At UNLEASHED, it meant building the script around the people on screen and letting their own words carry the weight.",
           workItems: [
-            "Science journalism at Quanta Magazine: translating new breakthroughs in math, physics, and computer science for general readers",
-            "Editorial and art collaboration with researchers, editors, and art directors so every story held both scientific rigor and narrative clarity",
+            "Videos and social content for Quanta Magazine, turning its coverage of new research into short multimedia stories",
+            "Worked with Quanta's editors and art team so each piece stayed accurate and still easy to follow",
             "Documentary scriptwriting: wrote the narrative script for UNLEASHED's documentary debut on Refinery29",
           ],
           outcomeText:
-            "Delivered published science journalism for one of the flagship publications in mathematical and physical sciences, and scripted a documentary release that debuted nationally on Refinery29—demonstrating range across technical reporting and narrative filmmaking.",
+            "Multimedia work for one of the most respected science publications around, and a documentary script that debuted nationally on Refinery29.",
           artifacts: [
             {
               kind: "press",
               eyebrow: "Quanta Magazine · Simons Foundation",
-              title: "Multimedia Fellow — Science Editorial",
-              summary: "Translated new research in mathematics, physics, and computer science into clear, narrative stories for general readers.",
-              tags: ["Math", "Physics", "CS"],
+              title: "Multimedia Fellow — Video & Social",
+              summary: "Turned new research into short videos and social stories for a general audience.",
+              tags: ["Video", "Social", "Science"],
             },
             {
               kind: "slate",
@@ -485,7 +489,7 @@ export const characters: Record<CharacterId, Character> = {
       },
       {
         slug: "cultural-criticism-research",
-        title: "Cultural Criticism, Research & Literary Honors",
+        title: "Cultural Criticism, Research, & Literary Honors",
         meta: "Quest V — Essays",
         description: "Essays on queer theory, identity, and belonging alongside research-driven writing recognized through University of California grants and institutional exhibitions.",
         tags: ["Cultural Criticism", "Queer Theory", "Research Writing"],
@@ -555,6 +559,39 @@ export const characters: Record<CharacterId, Character> = {
           ],
         },
       },
+      {
+        slug: "brand-launch-writing",
+        title: "Brand & Launch Writing for Frontier Tech",
+        meta: "Quest — Brand Writing",
+        description: "Launch copy, founder voices, and explainers that made zero-knowledge proofs and verifiable AI make sense to people who'd never heard of either.",
+        tags: ["Copywriting", "Ghostwriting", "Launch Messaging"],
+        goal: "Write about very technical products in a way developers trust and everyone else can follow, across company and founder accounts.",
+        outcome: "Launch messaging for DeepProve and the $LA token, copy across @lagrangedev, @lagrangefndn, and founder accounts, and ghostwritten newsletters for Superlayer's leadership.",
+        details: {
+          role: "Writer & Head of Marketing",
+          timeframe: "2019 – Present",
+          situation:
+            "Zero-knowledge proofs, verifiable AI, and token launches are hard to explain, and the people reading about them range from cryptographers to someone who saw one post on X. The copy had to work for both, in the company's voice and in the founders' own.",
+          approach:
+            "Find the one plain sentence inside the technical claim and build out from there. DeepProve launched as a tournament people could play instead of a spec sheet. At Oasis, ROFL became \"the privacy layer for the AI stack.\" Founder posts had to sound like the founders on a good day, not like a press release.",
+          workItems: [
+            "Launch messaging for DeepProve: teasers, announcement, game seasons, and partner posts",
+            "$LA token launch copy: teasers, the announcement, and staking explainers",
+            "All copy across @lagrangedev, @lagrangefndn, and founder accounts",
+            "New messaging across every Oasis product during the rebrand",
+            "Ghostwritten thought leadership and newsletters for Superlayer's leadership",
+            "The Colangelo & Partners influencer marketing guide, later used to win 15+ clients",
+          ],
+          embeds: [
+            tw("https://x.com/lagrangedev/status/1899853992714498449"),
+            tw("https://x.com/lagrangedev/status/1927035305183355211"),
+            tw("https://x.com/OasisProtocol/status/1778741634962002345"),
+          ],
+        },
+        ctas: [
+          { label: "Read the Influencer Guide (PDF)", href: "/quest-assets/colangelo-influencer-whitepaper.pdf" },
+        ],
+      },
     ],
   },
   marketer: {
@@ -563,7 +600,7 @@ export const characters: Record<CharacterId, Character> = {
     className: "Tactician",
     tagline: "Engineer of branding and growth.",
     blurb:
-      "Campaigns and positioning built to compound, not just perform. The Marketer treats growth as a system: clear messaging, viral outputs, and data-driven storytelling. He is obsessed with making complex technology legible to the humans its meant to serve.",
+      "Campaigns and positioning built to compound, not just perform. The Marketer treats growth as a system: clear messaging, viral outputs, and data-driven storytelling. He is obsessed with making complex technology legible to the humans it's meant to serve.",
     sprite: spriteMarketer,
     spriteDark: spriteMarketerDark,
     painterlyVideo: spriteMarketerVideoLight,
@@ -610,8 +647,8 @@ export const characters: Record<CharacterId, Character> = {
           metrics: [{ label: "AI proofs", value: "12M+" }, { label: "Verified AI inferences", value: "3M+" }, { label: "Partners", value: "30+" }, { label: "Halo coordination engine", value: "3-Layer" }],
           gallery: [
             { src: dpOverview, alt: "DeepProve: the open-source launch page, \"The fastest AI proof system. Now open to everyone.\"" },
-            { src: dpLive, alt: "DeepProve: live proof stats and the partners already running it, including NVIDIA, Qualcomm, Lockheed Martin, Oracle, IBM, Anduril, AWS and Intel" },
-            { src: dpDashboard, alt: "DeepProve Live Network: workers, weekly, monthly and quarterly proofs, and the proof generation rate" },
+            { src: dpLive, alt: "DeepProve: live proof stats and the partners already running it, including NVIDIA, Qualcomm, Lockheed Martin, Oracle, IBM, Anduril, AWS, and Intel" },
+            { src: dpDashboard, alt: "DeepProve Live Network: workers, weekly, monthly, and quarterly proofs, and the proof generation rate" },
             { src: dpHalo, alt: "Halo: the coordination engine for autonomous systems, on Lagrange's defense page" },
             { src: dpDocs, alt: "Lagrange docs: the introduction to DeepProve and verifiable AI at scale" },
           ],
@@ -643,7 +680,7 @@ export const characters: Record<CharacterId, Character> = {
           metrics: [{ label: "Tracked AI topics", value: "10" }, { label: "Max daily Gemini calls", value: "200" }, { label: "Data sources (HN, Bluesky, GDELT)", value: "3" }],
           gallery: [
             { src: eyesHome, alt: "Eyes on AI: the weekly auto briefing on doom vs. utopia framing" },
-            { src: eyesMood, alt: "Eyes on AI: the Mood Index, framing of AI talk across Hacker News, Bluesky and the news" },
+            { src: eyesMood, alt: "Eyes on AI: the Mood Index, framing of AI talk across Hacker News, Bluesky, and the news" },
             { src: eyesBubble, alt: "Eyes on AI: the Bubble Meter, skeptics vs. boosters in AI bubble talk" },
             { src: eyesSlop, alt: "Eyes on AI: the Slop Index, where people run into AI slop" },
             { src: eyesLaunches, alt: "Eyes on AI: AI launches, what was announced and how people took it" },
@@ -729,9 +766,9 @@ export const characters: Record<CharacterId, Character> = {
       },
       {
         slug: "deepprove-gtm",
-        title: "AI Product \"DeepProve\"",
+        title: "Turing Roulette: Launching DeepProve as a Game",
         meta: "Quest V — Product Launch",
-        description: "Making verifiable AI playable and impossible to ignore.",
+        description: "A verifiable AI launch built around a tournament people could actually play, instead of a spec sheet.",
         tags: ["GTM", "Campaign", "Content", "Product Marketing"],
         goal: "Make zero-knowledge machine learning legible (and exciting) to developers and mainstream audiences, without alienating either.",
         outcome: "144,309 unique users and 1.7M+ launch views.",
@@ -779,12 +816,12 @@ export const characters: Record<CharacterId, Character> = {
       },
       {
         slug: "la-token-launch",
-        title: "Zero to $500M+ with $LA",
+        title: "Launching the $LA Token, End to End",
         meta: "Quest VI — Product Launch",
-        description: "Took a token from initial concept to nine-figure valuation at launch.",
+        description: "Narrative, community, and distribution for a token launch, from first concept to launch day. 71K+ airdrop registrations.",
         tags: ["Product Marketing", "GTM", "PR", "Partnerships"],
         goal: "Achieve everything required to launch a new token at scale (narrative, community infrastructure, and distribution), and execute the launch from beginning to end.",
-        outcome: "$500M at launch, 71K+ airdrop registrations, and 1.7M+ views across retail-focused launch content.",
+        outcome: "71K+ airdrop registrations, 1.7M+ views across retail-focused launch content, and a $500M valuation at launch.",
         details: {
           client: "Lagrange",
           role: "Head of Marketing",
@@ -803,7 +840,7 @@ export const characters: Record<CharacterId, Character> = {
             "Product positioning in APAC with exclusive experiences and merch",
           ],
           metrics: [
-            { label: "Valuation at launch", value: "$500M at launch" },
+            { label: "Valuation at launch", value: "$500M" },
             { label: "Airdrop registrations", value: "71K+" },
             { label: "Launch views", value: "1.7M+" },
           ],
@@ -1014,7 +1051,7 @@ export const characters: Record<CharacterId, Character> = {
         description: "Made zero-knowledge technology accessible to mainstream crypto.",
         tags: ["Partnerships", "Product Marketing", "Campaign", "Consumer"],
         goal: "Make Lagrange's ZK Coprocessor tangible and beautiful for a mainstream NFT audience by partnering with the leading consumer brand in crypto.",
-        outcome: "Launched to wide appraisal, positioning Lagrange as a category leader in verifiable onchain compute.",
+        outcome: "Launched as the flagship consumer experience for ZK Coprocessor 1.0, announced jointly by Lagrange and Azuki.",
         details: {
           client: "Lagrange × Azuki",
           role: "Marketing Lead",
@@ -1176,23 +1213,23 @@ export const characters: Record<CharacterId, Character> = {
         slug: "margins",
         title: "Margins: Showing the Process Behind the Writing",
         meta: "Quest I — Creative Code",
-        description: "A free, open-source studio that turns an essay's Google Doc history into a public process page (drafts, edits, margin notes and sources), with anything private cut before the page is built.",
+        description: "A free, open-source studio that turns an essay's Google Doc history into a public process page (drafts, edits, margin notes, and sources), with anything private cut before the page is built.",
         tags: ["Writing Tools", "Privacy by Design", "TypeScript", "Cloudflare"],
         cardGoal: "Let writers show how an essay came together, from first draft to published, without showing what they'd rather keep private.",
-        goal: "Demystify the writing process by letting writers share how a piece came to be (every draft, edit, note in the margins and source) while their drafts never leave their computer and nothing private survives into the published page.",
-        outcome: "Live at margins.traviszane.com: a studio that connects a Google Doc, a review-and-cut step whose cuts leave no trace, process pages with a draft timeline, draft comparison, sources and a cutting room floor, and hosted publishing by approval, all on Cloudflare's free tier.",
+        goal: "Demystify the writing process by letting writers share how a piece came to be (every draft, edit, note in the margins, and source) while their drafts never leave their computer and nothing private survives into the published page.",
+        outcome: "Live at margins.traviszane.com: a studio that connects a Google Doc, a review-and-cut step whose cuts leave no trace, process pages with a draft timeline, draft comparison, sources, and a cutting room floor, and hosted publishing by approval, all on Cloudflare's free tier.",
         details: {
           role: "Designer & Engineer",
           timeframe: "2027 – Present",
-          situation: "Readers see the finished essay and never the drafts, the editor's notes or the paragraphs that didn't make it, which makes good writing look effortless and keeps the craft hidden. Google Docs keeps that history, but no export includes it (every download holds only the current text), and showing it raw would expose private comments, cut passages, collaborators' names and emails.",
+          situation: "Readers see the finished essay and never the drafts, the editor's notes, or the paragraphs that didn't make it, which makes good writing look effortless and keeps the craft hidden. Google Docs keeps that history, but no export includes it (every download holds only the current text), and showing it raw would expose private comments, cut passages, collaborators' names, and emails.",
           approach: "Built privacy into the pipeline instead of adding it at the end. Drafts come straight from Google into the writer's browser through Google's own file picker with the narrowest permission (only the doc they pick), and the studio page's security policy lets the browser itself block any other network request. Every cut is applied by a single redaction step before anything else (diffs, stats, timeline, social image) is computed, and the code can't compile if later steps are handed unredacted text. Canary tests then hunt for planted secrets in every file a page can be exported as.",
           workItems: [
             "Researched and verified Google's Drive APIs against a real export (revisions, comment replies, suggestions as tracked changes) and built the import on the non-sensitive drive.file permission, so Margins can only open the one doc a writer picks",
             "Wrote a .docx parser that reads every revision's text, tracked insertions and deletions, comments and replies, footnotes and links, and drops emails and document metadata at parse time so they never enter the model",
-            "Designed redaction rules where a cut removes that exact text from every draft, note and source by default, leaves no gaps or [redacted] marks, warns about lightly edited copies in other drafts, and blocks export if any cut no longer matches",
-            "Built canary tests that plant secrets in cut passages, tracked deletions, comments, replies, footnotes and hidden people, then search every output (HTML, JSON, zips, social images, badges) raw, case-folded, tag-stripped, percent-encoded and base64-encoded",
+            "Designed redaction rules where a cut removes that exact text from every draft, note, and source by default, leaves no gaps or [redacted] marks, warns about lightly edited copies in other drafts, and blocks export if any cut no longer matches",
+            "Built canary tests that plant secrets in cut passages, tracked deletions, comments, replies, footnotes, and hidden people, then search every output (HTML, JSON, zips, social images, badges) raw, case-folded, tag-stripped, percent-encoded, and base64-encoded",
             "Designed the process page: the final essay with quiet margin markers, a stats header, a timeline scrubber that plays the edits, inline or side-by-side draft comparison, a sources panel that highlights the passages each source supports, and a cutting room floor",
-            "Built the four-step studio (versions, review & cut, details, preview & download) plus hosted publishing by approval: request-to-publish, Google sign-in, an admin page behind Cloudflare Access, a report link and a free-tier usage cap so the service can never cost money",
+            "Built the four-step studio (versions, review & cut, details, preview & download) plus hosted publishing by approval: request-to-publish, Google sign-in, an admin page behind Cloudflare Access, a report link, and a free-tier usage cap so the service can never cost money",
             "Kept writers' work theirs and away from AI: no AI ever sees draft content, published pages ask AI crawlers to stay out (robots.txt, noai tags, a text-and-data-mining reservation), and every essay stays all rights reserved to its writer",
           ],
           metrics: [
@@ -1206,7 +1243,7 @@ export const characters: Record<CharacterId, Character> = {
             { src: marginsCompare, alt: "Compare drafts: what was added and cut between two versions, inline or side by side" },
             { src: marginsSources, alt: "Sources linked to the passages they support, and the cutting room floor of passages that didn't make it" },
             { src: marginsStudio, alt: "Margins Studio: connect a Google Doc; drafts stay on your computer, only the picked doc is opened, no AI" },
-            { src: marginsCut, alt: "Review & cut: select words to cut them from every draft, note and source, hide notes, and show people as initials" },
+            { src: marginsCut, alt: "Review & cut: select words to cut them from every draft, note, and source, hide notes, and show people as initials" },
           ],
         },
         ctas: [
@@ -1230,11 +1267,11 @@ export const characters: Record<CharacterId, Character> = {
           approach: "Instead of rebuilding the edit by eye, the tool works it out from examples. You give it a few photos from before and after you edit them; it lines each pair up (even if you cropped or straightened the edit), then fits a 33×33×33 color lookup table that turns one into the other, plus the grain and corner shading. It scores itself on parts of the photos it never trained on, so you know how close it got. The same math runs as a Mac app and as one web page; a test checks both give the same result. Photos are read and edited in the browser and never uploaded.",
           workItems: [
             "Built the look learner: pairs are matched by name or by what's in them, aligned with feature matching even when the edit was cropped or rotated, and fitted with a smoothed least-squares LUT that stays sensible for colors the examples didn't cover",
-            "Added a strength slider from 0 to 150%, where 100% is the original edit, scaling the colors, grain and vignette together, with an honest accuracy score (average color difference on held-out spots, where under 1 is invisible to most people)",
+            "Added a strength slider from 0 to 150%, where 100% is the original edit, scaling the colors, grain, and vignette together, with an honest accuracy score (average color difference on held-out spots, where under 1 is invisible to most people)",
             "Learned my social media aesthetic from four of my photos and their edits to a score of 0.72, and made it the look every visitor starts with",
             "Built the carousel maker: it groups shots taken in the same moment, keeps near-duplicates together, orders slides by time or by color, gives the sharpest photo with faces the big spot, and keeps faces in frame when cropping",
-            "Added video: each clip is scored second by second for faces, motion and sharpness, the best stretch is kept, and slides with video export as looping MP4s with the look applied",
-            "Put it on the site with no accounts: looks save on your own device and export as .cube files for Lightroom, CapCut or Resolve, and a shared library only shows a look after I approve it from a hidden admin page",
+            "Added video: each clip is scored second by second for faces, motion, and sharpness, the best stretch is kept, and slides with video export as looping MP4s with the look applied",
+            "Put it on the site with no accounts: looks save on your own device and export as .cube files for Lightroom, CapCut, or Resolve, and a shared library only shows a look after I approve it from a hidden admin page",
           ],
           metrics: [
             { label: "How close the learned look is to my own edits (under 1 looks identical)", value: "0.72" },
@@ -1244,7 +1281,7 @@ export const characters: Record<CharacterId, Character> = {
           gallery: [
             { src: dumpEdit, alt: "Dump Editor: a photo of trading cards in a Tokyo shop with Travis's look applied" },
             { src: dumpLearn, alt: "Learn a look: two before-and-after pairs, a score of 0.40 and side-by-side checks of the learned look against the edits" },
-            { src: dumpCarousel, alt: "The carousel maker: a slide laid out from a batch of photos, with tools to swap, move, zoom and lock" },
+            { src: dumpCarousel, alt: "The carousel maker: a slide laid out from a batch of photos, with tools to swap, move, zoom, and lock" },
             { src: dumpAbout, alt: "The About page: why Dump Editor exists and how to share a look to the library" },
           ],
         },
@@ -1272,11 +1309,11 @@ export const characters: Record<CharacterId, Character> = {
 ],
           metrics: [{ label: "Target languages", value: "10" }, { label: "Shared daily Gemini cap", value: "100" }, { label: "Human PR approval gate", value: "100%" }],
           gallery: [
-            { src: zineHome, alt: "Zine Room: pick your language, topic and vibe, then pull a random zine from the box" },
+            { src: zineHome, alt: "Zine Room: pick your language, topic, and vibe, then pull a random zine from the box" },
             { src: zinePage, alt: "Zine Room: a pulled zine, Pure De Gato 3 (Argentina, 1991), with its grounded About this zine note" },
             { src: zineReader, alt: "Zine Room: the reader in side-by-side mode, the original scan next to its text" },
             { src: zineJa, alt: "Zine Room: the same reader in Japanese, with the zine's text and context note translated" },
-            { src: zineLibrary, alt: "Zine Room: the library, every zine's cover with search, language, topic, vibe and sort filters" },
+            { src: zineLibrary, alt: "Zine Room: the library, every zine's cover with search, language, topic, vibe, and sort filters" },
           ],
         },
         ctas: [{ label: "View Zine Room", href: "https://zineroom.traviszane.com/" }],
@@ -1303,8 +1340,8 @@ export const characters: Record<CharacterId, Character> = {
           metrics: [{ label: "Active stores linked", value: "5" }, { label: "Tag families (#from-*, #lang-*)", value: "2" }, { label: "Destructive cue/rating overwrites", value: "0" }],
           gallery: [
             { src: ocdjHome, alt: "OCDJ: library and tag hygiene for DJs, free and open source" },
-            { src: ocdjLibrary, alt: "OCDJ: the library view, with review status, proposed bins and audio quality for every track" },
-            { src: ocdjWritten, alt: "OCDJ: written tracks with genre bins, #from-* and #lang-* hashtags and artist origin" },
+            { src: ocdjLibrary, alt: "OCDJ: the library view, with review status, proposed bins, and audio quality for every track" },
+            { src: ocdjWritten, alt: "OCDJ: written tracks with genre bins, #from-* and #lang-* hashtags, and artist origin" },
             { src: ocdjTools, alt: "OCDJ: six tools for one library, from spotting fake 320s to buy lists and HQ swaps" },
             { src: ocdjUnmapped, alt: "OCDJ: unmapped genres, each sent to a bin or ignored" },
           ],
@@ -1319,9 +1356,9 @@ export const characters: Record<CharacterId, Character> = {
         tags: ["TypeScript", "Python", "WebGL / GLSL", "Web Audio API"],
         cardGoal: "Turn our family of stuffed animals into a tiny world we can visit together, for a 40th birthday and a second anniversary.",
         goal: "Make something that only the two of us could have: our stuffed animals, in their own voices, wandering through the places we come from and the places we've been together.",
-        outcome: "Live at peluche.traviszane.com: 54 places and growing (a new one after every trip) across our travel log, our homes and a few dream trips, 8 plushies with their own voices and something to say about every place, a dance party with its own music for each place, drag-and-drop play, motion made from the pictures themselves, and a chat that opens with a magic word.",
+        outcome: "Live at peluche.traviszane.com: 54 places and growing (a new one after every trip) across our travel log, our homes, and a few dream trips, 8 plushies with their own voices and something to say about every place, a dance party with its own music for each place, drag-and-drop play, motion made from the pictures themselves, and a chat that opens with a magic word.",
         details: {
-          role: "Designer, Writer & Engineer",
+          role: "Designer, Writer, & Engineer",
           timeframe: "2026",
           situation:
             "My partner and I have a family of stuffed animals that come everywhere with us. They have names, opinions, and (allegedly) very full social lives. For a 40th birthday and our second anniversary, I wanted to give them a place to live: a little world where they could travel through the places that are precious to us both, from the parks we grew up near to Mexico City, Kyoto, Seoul, and San Francisco, the next home.",
@@ -1333,13 +1370,13 @@ export const characters: Record<CharacterId, Character> = {
             "Wrote a voice guide for each of the 8 plushies (personality, greeting, hover lines, and reactions to water, hot tubs, slides, swings, tunnels, and the cold) and fed the same guide to the AI so chat replies stay in character",
             "Built a chat where visitors ask the plushies anything and every plushie answers in its own voice through Gemini, kept behind a magic word checked by the server so only the people I share it with can use it",
             "Added a Spanish mode with Mexican slang (and Colombian slang for Tiger Piggy) translated by AI and cached on the server",
-            "Designed 54 places so far in four sections (New, Travel Log, Home and ???), each labeled \"Spot, City\" with its country flag: the Travel Log runs in the order we went, from Mazamitla, Guadalajara and Malinalco to Iguazú, Kona, Okinawa, Takayama, Tayrona, Samalayuca, Healdsburg, Artesa, Oaxaca and Zipolite; every scene has a day and a night picture, made in Figma and cut out with small custom scripts",
+            "Designed 54 places so far in four sections (New, Travel Log, Home, and ???), each labeled \"Spot, City\" with its country flag: the Travel Log runs in the order we went, from Mazamitla, Guadalajara, and Malinalco to Iguazú, Kona, Okinawa, Takayama, Tayrona, Samalayuca, Healdsburg, Artesa, Oaxaca, and Zipolite; every scene has a day and a night picture, made in Figma and cut out with small custom scripts",
             "Researched every place and wrote what each plushie says there: real facts in their own voices (PenPen finds the trout in Malinalco, Davey respects Querétaro's 12-year aqueduct), with the favorites remembering our trips: 432 lines, one for every plushie in every place",
-            "Gave every place its own party track, no two alike, from J-pop and koto to cumbia, norteño, samba, tango and bossa nova: each an instrumental made with AI music, cut on the beat into a seamless loop with its tempo measured so the plushies dance in time, and crossfaded between places so nothing clicks",
+            "Gave every place its own party track, no two alike, from J-pop and koto to cumbia, norteño, samba, tango, and bossa nova: each an instrumental made with AI music, cut on the beat into a seamless loop with its tempo measured so the plushies dance in time, and crossfaded between places so nothing clicks",
             "Wrote the tooling in Python and TypeScript: a beat-tracking script (onset envelope plus autocorrelation) that measures each track's tempo, cuts a whole number of four-bar phrases and crossfades the seam with FFmpeg; image scripts that cut characters and critters out of magenta-keyed sprites; and a headless-Chrome script (DevTools Protocol) that captures screenshots of the app",
             "Wrote a WebGL shader that animates each picture's own pixels: Rio's surf washing onto the sand, Huangshan's stream and drifting mist, Sweden's aurora folding like curtains, water that sparkles",
             "Made the plushies draggable anywhere: drop them in water and they swim, on a tree or a mountain and they sit half-hidden in the leaves, in the sky and they fall to the ground",
-            "Scripted the small life of each place: traffic cut from the painting and driven down the road in Shanghai and Beijing, cyclists on San Francisco's park path, colorful birds hopping tree to tree in Parque México, bunnies in Davis, neon billboards in Shibuya and Seoul, and little critters (sugar skeletons, xolos and axolotls) that wander and sip their way around Mexico",
+            "Scripted the small life of each place: traffic cut from the painting and driven down the road in Shanghai and Beijing, cyclists on San Francisco's park path, colorful birds hopping tree to tree in Parque México, bunnies in Davis, neon billboards in Shibuya and Seoul, and little critters (sugar skeletons, xolos, and axolotls) that wander and sip their way around Mexico",
           ],
           metrics: [
             { label: "Places so far and growing, each with day and night", value: "54" },
@@ -1349,7 +1386,7 @@ export const characters: Record<CharacterId, Character> = {
           ],
           gallery: [
             { src: pelucheMalinalco, alt: "Peluche Park: the plushies at a villa in Malinalco, each sharing a fact about the town" },
-            { src: pelucheMenu, alt: "Peluche Park: the stage select with 54 places in New, Travel Log, Home and ??? sections, each with its flag" },
+            { src: pelucheMenu, alt: "Peluche Park: the stage select with 54 places in New, Travel Log, Home, and ??? sections, each with its flag" },
             { src: pelucheParty, alt: "Peluche Park: a night dance party in Oaxaca, with a sugar skeleton joining in" },
             { src: pelucheKyoto, alt: "Peluche Park: cherry blossoms along the river in Kyoto at night" },
             { src: pelucheIguazu, alt: "Peluche Park: the plushies on the boardwalk at Iguazú Falls" },
@@ -1562,8 +1599,54 @@ export const characters: Record<CharacterId, Character> = {
   },
 };
 
+/**
+ * Order and sections of each character page. Featured quests get the full card;
+ * the rest get a compact one. A quest not listed here goes at the end of the last section.
+ * Quest numbers ("Quest IV — …") follow this order.
+ */
+const LAYOUT: Record<CharacterId, { group: string; featured: string[]; more?: string[] }[]> = {
+  marketer: [
+    { group: "Main Quests", featured: ["deepprove-gtm", "oasis-rebrand", "deepprove-open-source"] },
+    {
+      group: "Side Quests",
+      featured: [],
+      more: ["la-token-launch", "lagrange-social", "superlayer", "rally", "azuki-odyssey", "marketing-engineering", "colangelo-influencer", "refinery29-unleashed", "marketing-os-kit", "eyes-on-ai"],
+    },
+  ],
+  creator: [
+    { group: "Builds", featured: ["peluche-park", "margins", "dump-studio"], more: ["zine-room", "ocdj"] },
+    { group: "Art, Film, & Community", featured: ["photography", "instagram"], more: ["youtube", "branded-content", "ayem"] },
+  ],
+  writer: [
+    { group: "Main Quests", featured: ["revolukin-magazine", "half-thoughts", "sleepover", "brand-launch-writing"] },
+    { group: "Side Quests", featured: [], more: ["science-editorial-scriptwriting", "cultural-criticism-research", "trilogy-in-progress"] },
+  ],
+};
+
+const ROMAN: [number, string][] = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+const roman = (n: number) => ROMAN.reduce((out, [v, r]) => { while (n >= v) { out += r; n -= v; } return out; }, "");
+
+for (const c of Object.values(characters)) {
+  const bySlug = new Map(c.chapters.map((ch) => [ch.slug, ch]));
+  const ordered: Chapter[] = [];
+  for (const sec of LAYOUT[c.id]) {
+    for (const slug of [...sec.featured, ...(sec.more ?? [])]) {
+      const ch = bySlug.get(slug);
+      if (!ch) continue;
+      bySlug.delete(slug);
+      ordered.push({ ...ch, group: sec.group, featured: sec.featured.includes(slug) });
+    }
+  }
+  const lastGroup = LAYOUT[c.id].at(-1)!.group;
+  for (const ch of bySlug.values()) ordered.push({ ...ch, group: lastGroup, featured: false });
+  c.chapters = ordered.map((ch, i) => ({
+    ...ch,
+    meta: `Quest ${roman(i + 1)} — ${ch.meta.replace(/^Quest\s+[IVXLC]*\s*—\s*/, "")}`,
+  }));
+}
+
 export const characterList: Character[] = [
   characters.marketer,
-  characters.creator,
   characters.writer,
+  characters.creator,
 ];

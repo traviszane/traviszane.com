@@ -107,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               url: "https://traviszane.com/",
               name: "Travis Zane",
               description:
-                "A choose-your-character portfolio by Travis Zane: Marketer, Creator, and Writer paths.",
+                "A choose-your-character portfolio by Travis Zane: Marketer, Writer, and Creator paths.",
               inLanguage: "en",
               publisher: { "@id": "https://traviszane.com/#person" },
             },
@@ -116,7 +116,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               "@id": "https://traviszane.com/#person",
               name: "Travis Zane",
               url: "https://traviszane.com/",
-              jobTitle: "Marketer, Creator, and Writer",
+              jobTitle: "Marketer, Writer, and Creator",
               description:
                 "Writer, marketer, and creator working across essays, launches, and content that moves people.",
               image:

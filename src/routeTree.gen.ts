@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as NewsletterRouteImport } from './routes/newsletter'
 import { Route as PelucheRouteImport } from './routes/peluche'
 import { Route as PrintsRouteImport } from './routes/prints'
+import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as CharacterQuestRouteImport } from './routes/$character_.$quest'
 
@@ -48,6 +49,11 @@ const PrintsRoute = PrintsRouteImport.update({
   path: '/prints',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResumeRoute = ResumeRouteImport.update({
+  id: '/resume',
+  path: '/resume',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/newsletter': typeof NewsletterRoute
   '/peluche': typeof PelucheRoute
   '/prints': typeof PrintsRoute
+  '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$character/$quest': typeof CharacterQuestRoute
 }
@@ -76,6 +83,7 @@ export interface FileRoutesByTo {
   '/newsletter': typeof NewsletterRoute
   '/peluche': typeof PelucheRoute
   '/prints': typeof PrintsRoute
+  '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$character/$quest': typeof CharacterQuestRoute
 }
@@ -87,6 +95,7 @@ export interface FileRoutesById {
   '/newsletter': typeof NewsletterRoute
   '/peluche': typeof PelucheRoute
   '/prints': typeof PrintsRoute
+  '/resume': typeof ResumeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$character_/$quest': typeof CharacterQuestRoute
 }
@@ -99,6 +108,7 @@ export interface FileRouteTypes {
     | '/newsletter'
     | '/peluche'
     | '/prints'
+    | '/resume'
     | '/sitemap.xml'
     | '/$character/$quest'
   fileRoutesByTo: FileRoutesByTo
@@ -109,6 +119,7 @@ export interface FileRouteTypes {
     | '/newsletter'
     | '/peluche'
     | '/prints'
+    | '/resume'
     | '/sitemap.xml'
     | '/$character/$quest'
   id:
@@ -119,6 +130,7 @@ export interface FileRouteTypes {
     | '/newsletter'
     | '/peluche'
     | '/prints'
+    | '/resume'
     | '/sitemap.xml'
     | '/$character_/$quest'
   fileRoutesById: FileRoutesById
@@ -130,6 +142,7 @@ export interface RootRouteChildren {
   NewsletterRoute: typeof NewsletterRoute
   PelucheRoute: typeof PelucheRoute
   PrintsRoute: typeof PrintsRoute
+  ResumeRoute: typeof ResumeRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   CharacterQuestRoute: typeof CharacterQuestRoute
 }
@@ -178,6 +191,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrintsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/resume': {
+      id: '/resume'
+      path: '/resume'
+      fullPath: '/resume'
+      preLoaderRoute: typeof ResumeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -202,6 +222,7 @@ const rootRouteChildren: RootRouteChildren = {
   NewsletterRoute: NewsletterRoute,
   PelucheRoute: PelucheRoute,
   PrintsRoute: PrintsRoute,
+  ResumeRoute: ResumeRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   CharacterQuestRoute: CharacterQuestRoute,
 }

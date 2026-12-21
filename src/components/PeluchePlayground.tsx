@@ -920,7 +920,7 @@ export function PeluchePlayground() {
             {um.isPending ? (lang === "es" ? "Revisando…" : "Checking…") : lang === "es" ? "Desbloquear" : "Unlock"}
           </button>
         </>)}
-        <p className="order-last self-center text-center font-mono text-[11px] text-muted-foreground sm:order-none sm:text-left">{lang === "es" ? "Pasa el mouse o toca un peluche para oírlo. Arrástralos al agua, las tinas o las resbaladillas." : "Hover or tap a plushie to hear it. Drag them into water, tubs or slides."}</p>
+        <p className="order-last self-center text-center font-mono text-[11px] text-muted-foreground sm:order-none sm:text-left">{lang === "es" ? "Pasa el mouse o toca un peluche para oírlo. Arrástralos al agua, las tinas o las resbaladillas." : "Hover or tap a plushie to hear it. Drag them into water, tubs, or slides."}</p>
           <button type="button" onClick={() => setShowLog((v) => !v)} aria-expanded={showLog} aria-controls="peluche-log"
             className="w-full border-2 border-foreground bg-card px-4 py-2 font-mono text-sm uppercase tracking-widest text-card-foreground hover:bg-muted">
             {lang === "es" ? "Transcripción" : "Transcript"}
