@@ -141,8 +141,9 @@ function Resume() {
             <ul className="mt-4 space-y-3 text-sm leading-relaxed">
               {BUILDS.map((b) => (
                 <li key={b.title}>
-                  <a href={b.url} {...ext} className="font-semibold underline decoration-dotted underline-offset-4 hover:text-primary">{b.title}</a>{" "}
-                  <span className="text-foreground/80">{b.note}</span>
+                  <a href={b.url} {...ext} className="font-semibold underline decoration-dotted underline-offset-4 hover:text-primary">{b.title}</a>
+                  <span className="font-semibold">.</span>{" "}
+                  <span className="text-foreground/80">{b.note}.</span>
                 </li>
               ))}
             </ul>
