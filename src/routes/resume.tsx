@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SceneBackdrop } from "@/components/SceneBackdrop";
-import { BUILDS, EARLIER, EDUCATION, EXPERTISE, HEADLINE, PUBLISHED, ROLE_LINE, ROLES } from "@/data/resume";
+import { BUILDS, EARLIER, EDUCATION, EXPERTISE, HEADLINE, PUBLISHED, ROLE_LINE, ROLES, SAMPLES } from "@/data/resume";
+import { WorkSamples } from "@/components/WorkSamples";
 
 const TITLE = "Resume — Travis Zane";
 const DESC = "Brand and product marketing lead for AI, developer, and research products: roles, results, published work, and builds.";
@@ -115,6 +116,12 @@ function Resume() {
           </ol>
         </section>
 
+        <section id="samples" className="mt-12 scroll-mt-6 print:mt-6">
+          <p className={label}>Loot</p>
+          <h2 className={h2}>Work Samples</h2>
+          <WorkSamples groups={SAMPLES} />
+        </section>
+
         <div className="mt-12 grid gap-10 md:grid-cols-2 print:mt-6 print:gap-6">
           <section>
             <p className={label}>Published</p>
@@ -183,9 +190,11 @@ function QuestLink({ path }: { path: string }) {
     <Link
       to="/$character/$quest"
       params={{ character, quest }}
+      target="_blank"
+      rel="noopener noreferrer"
       className="whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.18em] text-primary hover:underline underline-offset-4 print:hidden"
     >
-      Quest →
+      Quest ↗
     </Link>
   );
 }

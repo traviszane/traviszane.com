@@ -161,6 +161,8 @@ export interface CTA {
   href: string;
 }
 
+import { QUEST_SAMPLES, type SampleGroup } from "@/data/resume";
+
 export interface QuestDetails {
   client?: string;
   role?: string;
@@ -182,6 +184,8 @@ export interface QuestDetails {
   /** Free-form image cards rendered at their natural aspect ratio (e.g. portrait analytics screenshots). */
   shots?: GalleryImage[];
   pressLinks?: { label: string; url: string }[];
+  /** Grouped outside links (blogs, campaign posts), shown as "Read & Watch". */
+  samples?: SampleGroup[];
   testimonials?: string[];
   substackPosts?: { title: string; url: string; image: string }[];
   // legacy/extra
@@ -576,12 +580,16 @@ export const characters: Record<CharacterId, Character> = {
             "Find the one plain sentence inside the technical claim and build out from there. DeepProve launched as a tournament people could play instead of a spec sheet. At Oasis, ROFL became \"the privacy layer for the AI stack.\" Founder posts had to sound like the founders on a good day, not like a press release.",
           workItems: [
             "Launch messaging for DeepProve: teasers, announcement, game seasons, and partner posts",
+            "Launch and announcement narratives for partnerships with AWS, NVIDIA, Intel, Oracle, and more",
+            "Blogs for Lagrange and Oasis, from POV and analysis pieces to explainers, product breakdowns, and roadmaps",
+            "Launch campaigns for Oasis's Emerald EVM, Sapphire EVM, and Oasis Privacy Layer",
             "$LA token launch copy: teasers, the announcement, and staking explainers",
             "All copy across @lagrangedev, @lagrangefndn, and founder accounts",
             "New messaging across every Oasis product during the rebrand",
             "Ghostwritten thought leadership and newsletters for Superlayer's leadership",
             "The Colangelo & Partners influencer marketing guide, later used to win 15+ clients",
           ],
+          samples: QUEST_SAMPLES,
           embeds: [
             tw("https://x.com/lagrangedev/status/1899853992714498449"),
             tw("https://x.com/lagrangedev/status/1927035305183355211"),
@@ -589,6 +597,7 @@ export const characters: Record<CharacterId, Character> = {
           ],
         },
         ctas: [
+          { label: "Best work samples on the Resume", href: "/resume#samples" },
           { label: "Read the Influencer Guide (PDF)", href: "/quest-assets/colangelo-influencer-whitepaper.pdf" },
         ],
       },

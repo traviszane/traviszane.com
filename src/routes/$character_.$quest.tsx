@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useState, useEffect, useMemo, useCallback, type ReactNode } from "react";
+import { WorkSamples } from "@/components/WorkSamples";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SceneBackdrop } from "@/components/SceneBackdrop";
 import { ChangeCharacterMenu } from "@/components/ChangeCharacterMenu";
@@ -367,6 +368,15 @@ function QuestPage() {
                   ◆ Receipts
                 </h2>
                 <ReceiptArtifacts items={d.artifacts} color={color} />
+              </section>
+            )}
+
+            {d.samples && d.samples.length > 0 && (
+              <section className="mt-12 anim-fade-up">
+                <h2 className="font-mono text-[10px] uppercase tracking-[0.28em]" style={{ color }}>
+                  ◆ Read & Watch
+                </h2>
+                <WorkSamples groups={d.samples} color={color} />
               </section>
             )}
 

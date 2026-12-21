@@ -66,7 +66,8 @@ function PortfolioHome() {
       <SiteHeader />
 
       <main className="relative z-10 mx-auto flex max-w-7xl flex-col px-4 pb-4 pt-2 md:min-h-[calc(100svh-5.5rem)] md:px-8">
-        <section className="mb-4 max-w-3xl anim-fade-up md:mb-6">
+        <section className="mb-4 anim-fade-up md:mb-6">
+          <div>
           <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.3em] text-primary">
             <span className="size-1.5 bg-primary anim-blink" />
             New Game
@@ -75,7 +76,8 @@ function PortfolioHome() {
             Choose your{" "}
             <span className="text-primary text-glow">character.</span>
           </h1>
-          <div className="relative mt-6 max-w-2xl rounded-md border border-border bg-card/70 px-4 pb-3 pt-5 shadow-[3px_3px_0_color-mix(in_oklab,var(--foreground)_8%,transparent)] backdrop-blur-sm md:px-5">
+          </div>
+          <div className="relative mt-6 rounded-md border border-border bg-card/70 px-4 pb-3 pt-5 shadow-[3px_3px_0_color-mix(in_oklab,var(--foreground)_8%,transparent)] backdrop-blur-sm md:px-5">
             <span className="absolute -top-4 left-3 flex items-center gap-1.5 rounded-sm border border-primary/50 bg-background py-0.5 pl-0.5 pr-2 font-mono text-[10px] uppercase tracking-[0.25em] text-primary">
               <img src={portraitLight} alt="" width={24} height={24} className="h-6 w-6 rounded-[2px] [image-rendering:pixelated] dark:hidden" />
               <img src={portraitDark} alt="" width={24} height={24} className="hidden h-6 w-6 rounded-[2px] [image-rendering:pixelated] dark:block" />
