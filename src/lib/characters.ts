@@ -1613,22 +1613,31 @@ export const characters: Record<CharacterId, Character> = {
  * the rest get a compact one. A quest not listed here goes at the end of the last section.
  * Quest numbers ("Quest IV — …") follow this order.
  */
-const LAYOUT: Record<CharacterId, { group: string; featured: string[]; more?: string[] }[]> = {
+/**
+ * Quest order and sections for each character page. One rule for every page: a main section shows its first
+ * FULL_CARDS quests as full cards and the rest as compact cards; a side section (`side: true`) is compact only.
+ * To promote or demote a quest, move it in its list; never hand-pick which cards are full.
+ */
+const FULL_CARDS = 3;
+const LAYOUT: Record<CharacterId, { group: string; side?: boolean; quests: string[] }[]> = {
   marketer: [
-    { group: "Main Quests", featured: ["deepprove-gtm", "oasis-rebrand", "deepprove-open-source"] },
+    {
+      group: "Main Quests",
+      quests: ["deepprove-gtm", "oasis-rebrand", "deepprove-open-source", "la-token-launch", "lagrange-social", "rally"],
+    },
     {
       group: "Side Quests",
-      featured: [],
-      more: ["la-token-launch", "lagrange-social", "superlayer", "rally", "azuki-odyssey", "marketing-engineering", "colangelo-influencer", "refinery29-unleashed", "marketing-os-kit", "eyes-on-ai"],
+      side: true,
+      quests: ["superlayer", "azuki-odyssey", "marketing-engineering", "colangelo-influencer", "refinery29-unleashed", "marketing-os-kit", "eyes-on-ai"],
     },
   ],
   creator: [
-    { group: "Builds", featured: ["peluche-park", "margins", "dump-studio"], more: ["zine-room", "ocdj"] },
-    { group: "Art, Film, & Community", featured: ["photography", "instagram"], more: ["youtube", "branded-content", "ayem"] },
+    { group: "Builds", quests: ["margins", "dump-studio", "peluche-park", "zine-room", "ocdj"] },
+    { group: "Art, Film, & Community", quests: ["photography", "branded-content", "ayem", "instagram", "youtube"] },
   ],
   writer: [
-    { group: "Main Quests", featured: ["revolukin-magazine", "half-thoughts", "sleepover", "brand-launch-writing"] },
-    { group: "Side Quests", featured: [], more: ["science-editorial-scriptwriting", "cultural-criticism-research", "trilogy-in-progress"] },
+    { group: "Main Quests", quests: ["revolukin-magazine", "half-thoughts", "sleepover", "brand-launch-writing"] },
+    { group: "Side Quests", side: true, quests: ["science-editorial-scriptwriting", "cultural-criticism-research", "trilogy-in-progress"] },
   ],
 };
 
@@ -1639,12 +1648,12 @@ for (const c of Object.values(characters)) {
   const bySlug = new Map(c.chapters.map((ch) => [ch.slug, ch]));
   const ordered: Chapter[] = [];
   for (const sec of LAYOUT[c.id]) {
-    for (const slug of [...sec.featured, ...(sec.more ?? [])]) {
+    sec.quests.forEach((slug, i) => {
       const ch = bySlug.get(slug);
-      if (!ch) continue;
+      if (!ch) return;
       bySlug.delete(slug);
-      ordered.push({ ...ch, group: sec.group, featured: sec.featured.includes(slug) });
-    }
+      ordered.push({ ...ch, group: sec.group, featured: !sec.side && i < FULL_CARDS });
+    });
   }
   const lastGroup = LAYOUT[c.id].at(-1)!.group;
   for (const ch of bySlug.values()) ordered.push({ ...ch, group: lastGroup, featured: false });
