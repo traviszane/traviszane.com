@@ -514,7 +514,7 @@ export const characters: Record<CharacterId, Character> = {
             "UCEAP Paul Duttenhaver Scholarship, for writing and research abroad",
             "UCSB Dean's Award, for public service and writing",
             "Full URCA Research Grant, for an undergraduate thesis in cultural psychology",
-            "Exhibition selection at the Japanese American National Museum in Los Angeles",
+            "Exhibition selection at the Japanese American National Museum in Los Angeles (Changing Tides, 2019)",
           ],
           artifacts: [
             { kind: "award", institution: "University of California (UCEAP)", title: "Paul Duttenhaver Scholarship", citation: "Awarded for writing & research abroad" },
@@ -522,9 +522,9 @@ export const characters: Record<CharacterId, Character> = {
             { kind: "award", institution: "UC Santa Barbara", title: "URCA Research Grant", citation: "Distinguished undergraduate thesis in cultural psychology" },
             {
               kind: "placard",
-              eyebrow: "Exhibition Selection // Los Angeles",
+              eyebrow: "Exhibition Selection // Los Angeles · 2019",
               title: "Japanese American National Museum",
-              note: "Selected original writing and documentary photography exploring culture, technology, and mental health.",
+              note: "Changing Tides: selected original writing and documentary photography exploring culture, technology, and mental health.",
             },
             {
               kind: "press",
@@ -1490,7 +1490,7 @@ export const characters: Record<CharacterId, Character> = {
         description: "Documentary photography and writing selected for exhibition in Los Angeles.",
         tags: ["Editorial", "Documentary", "Art"],
         goal: "Document life experience through photography, capturing the textures of culture, environment, technology, and mental health that are quintessential to the 'American experience.'",
-        outcome: "Selected to exhibit photography and writing at the Japanese American National Museum in Los Angeles.",
+        outcome: "Selected to exhibit photography and writing in Changing Tides at the Japanese American National Museum in Los Angeles (2019).",
         details: {
           role: "Photographer",
           timeframe: "Ongoing",
@@ -1501,10 +1501,11 @@ export const characters: Record<CharacterId, Character> = {
           workItems: [
             "Documentary and editorial photography spanning travel, portraiture, and cultural moments",
             "Work spans California, Mexico City, New York, Hawaii, and elsewhere",
-            "Photography and writing selected for exhibition at the Japanese American National Museum in Los Angeles, as part of a community exhibition exploring identity, mental health, and human connection in the digital age",
+            "Photography and writing selected for Changing Tides (2019) at the Japanese American National Museum in Los Angeles, a community exhibition exploring identity, mental health, and human connection in the digital age",
           ],
           metrics: [
             { label: "Featured at", value: "JANM, LA" },
+            { label: "Exhibited", value: "2019" },
           ],
           gallery: [
             { src: photo1, alt: "Photography portfolio" },
@@ -1623,7 +1624,7 @@ const LAYOUT: Record<CharacterId, { group: string; side?: boolean; quests: strin
   marketer: [
     {
       group: "Main Quests",
-      quests: ["deepprove-gtm", "oasis-rebrand", "deepprove-open-source", "la-token-launch", "lagrange-social", "rally"],
+      quests: ["deepprove-open-source", "deepprove-gtm", "oasis-rebrand", "la-token-launch", "lagrange-social", "rally"],
     },
     {
       group: "Side Quests",

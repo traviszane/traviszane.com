@@ -78,7 +78,7 @@ export const PUBLISHED: { title: string; note: string; quest: string }[] = [
   { title: "Sleepover", note: "An essay every other week since 2023.", quest: "writer/sleepover" },
   { title: "Revolukin Magazine", note: "184-page print magazine, funded with $20K on Kickstarter (2019).", quest: "writer/revolukin-magazine" },
   { title: "Autofiction trilogy", note: "Three novels, drafted and in revision.", quest: "writer/trilogy-in-progress" },
-  { title: "Japanese American National Museum", note: "Photography and writing selected for exhibition.", quest: "creator/photography" },
+  { title: "Japanese American National Museum", note: "Photography and writing selected for the Changing Tides exhibition (2019).", quest: "creator/photography" },
 ];
 
 export const BUILDS: { title: string; note: string; url: string }[] = [
