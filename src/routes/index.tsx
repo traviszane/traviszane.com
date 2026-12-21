@@ -96,7 +96,6 @@ function PortfolioHome() {
                 <span className="opacity-30 transition-opacity group-hover:opacity-100">▸</span> Send a letter
               </a>
             </div>
-            <span aria-hidden className="anim-blink absolute bottom-2 right-3 text-[10px] text-primary">▼</span>
           </div>
         </section>
 
