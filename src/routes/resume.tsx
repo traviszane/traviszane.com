@@ -152,7 +152,7 @@ function Resume() {
             <p className={label}>Training Grounds</p>
             <h2 className={h2}>Education</h2>
             <p className="mt-4 text-sm font-semibold">{EDUCATION.degree}</p>
-            <p className="text-sm text-foreground/80">{EDUCATION.school}</p>
+            <p className="mt-1 text-sm text-foreground/80">{EDUCATION.school}</p>
             <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-foreground/80">
               {EDUCATION.honors.map((h) => (
                 <li key={h} className="flex gap-2">

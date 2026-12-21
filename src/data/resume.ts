@@ -77,17 +77,16 @@ export const PUBLISHED: { title: string; note: string; quest: string }[] = [
   { title: "Half Thoughts", note: "Poetry and essays. #1 New Release in LGBTQ+ Poetry on Amazon (2025).", quest: "writer/half-thoughts" },
   { title: "Sleepover", note: "An essay every other week since 2023.", quest: "writer/sleepover" },
   { title: "Revolukin Magazine", note: "184-page print magazine, funded with $20K on Kickstarter (2019).", quest: "writer/revolukin-magazine" },
-  { title: "Autofiction trilogy", note: "Three novels, drafted and in revision.", quest: "writer/trilogy-in-progress" },
   { title: "Japanese American National Museum", note: "Photography and writing selected for the Changing Tides exhibition (2019).", quest: "creator/photography" },
 ];
 
 export const BUILDS: { title: string; note: string; url: string }[] = [
-  { title: "Peluche Park", note: "Interactive plushie playground", url: "https://peluche.traviszane.com" },
+  { title: "Eyes on AI", note: "Daily AI sentiment tracker", url: "https://eyesonai.traviszane.com" },
+  { title: "Kit", note: "Open-source marketing OS for startups", url: "https://kit.traviszane.com" },
   { title: "Margins", note: "Writing process pages from Google Docs", url: "https://margins.traviszane.com" },
   { title: "Dump Editor", note: "Photo looks and carousels, in the browser", url: "https://dump.traviszane.com" },
-  { title: "Kit", note: "Open-source marketing OS for startups", url: "https://kit.traviszane.com" },
-  { title: "Eyes on AI", note: "Daily AI sentiment tracker", url: "https://eyesonai.traviszane.com" },
   { title: "Zine Room", note: "Multilingual zine library", url: "https://zineroom.traviszane.com" },
+  { title: "Peluche Park", note: "Interactive plushie playground", url: "https://peluche.traviszane.com" },
 ];
 
 export const EDUCATION = {
