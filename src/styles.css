@@ -511,7 +511,10 @@
   background-clip: text;
   color: transparent;
   filter: drop-shadow(3px 3px 0 color-mix(in oklab, var(--primary) 45%, transparent));
-  padding-right: 0.12em; /* room for the italic overhang so the last letter isn't clipped */
+  /* The gradient only paints inside this box: pad it so the italic lean and the tall caps (line-height 0.9)
+     aren't clipped, and pull the margins back so the layout doesn't move. */
+  padding: 0.12em 0.3em 0.08em 0.05em;
+  margin: calc(0.5rem - 0.12em) -0.3em -0.08em -0.05em; /* top keeps the old mt-2 gap */
   animation: title-arcade-shine 6s ease-in-out 0.8s infinite;
 }
 @keyframes title-arcade-shine {

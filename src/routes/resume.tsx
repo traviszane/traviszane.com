@@ -39,7 +39,7 @@ function Resume() {
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
           <div>
             <p className={label}>◆ Resume</p>
-            <h1 className="title-arcade mt-2 inline-block font-display uppercase italic text-4xl md:text-6xl leading-[0.9] tracking-tight">Travis Zane</h1>
+            <h1 className="title-arcade inline-block font-display uppercase italic text-4xl md:text-6xl leading-[0.9] tracking-tight">Travis Zane</h1>
             <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{ROLE_LINE}</p>
           </div>
           <div className="flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-[0.2em] print:hidden">
