@@ -500,3 +500,23 @@
 .peluche-road-v { background: repeating-linear-gradient(180deg, transparent 0 11cqw, rgb(20 20 20 / 0.28) 11cqw 11.35cqw, transparent 11.35cqw 17cqw, rgb(255 255 255 / 0.06) 17cqw 17.3cqw, transparent 17.3cqw 22cqw); background-size: 100% 22cqw; animation: peluche-road-v 0.6s linear infinite; }
 @keyframes peluche-road-v { from { background-position: 0 0; } to { background-position: 0 -22cqw; } }
 @media (prefers-reduced-motion: reduce) { .peluche-road-v { animation: none; } }
+
+/* Resume name: a game-title look. Solid offset shadow in the accent colour, plus a shine that sweeps across
+   the letters every few seconds. Purple in light mode, amber in dark (both follow --primary). */
+.title-arcade {
+  background: linear-gradient(105deg, var(--foreground) 0 42%, var(--primary) 47%, color-mix(in oklab, var(--primary) 35%, white) 50%, var(--primary) 53%, var(--foreground) 58% 100%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(3px 3px 0 color-mix(in oklab, var(--primary) 45%, transparent));
+  padding-right: 0.12em; /* room for the italic overhang so the last letter isn't clipped */
+  animation: title-arcade-shine 6s ease-in-out 0.8s infinite;
+}
+@keyframes title-arcade-shine {
+  0% { background-position: 100% 0; }
+  30%, 100% { background-position: 0% 0; }
+}
+@media (prefers-reduced-motion: reduce) { .title-arcade { animation: none; } }
+@media print { .title-arcade { background: none; color: #000; filter: none; animation: none; } }

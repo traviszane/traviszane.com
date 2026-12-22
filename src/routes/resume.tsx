@@ -39,17 +39,18 @@ function Resume() {
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
           <div>
             <p className={label}>◆ Resume</p>
-            <h1 className="mt-2 font-display uppercase italic text-4xl md:text-6xl leading-[0.9] tracking-tight">Travis Zane</h1>
+            <h1 className="title-arcade mt-2 inline-block font-display uppercase italic text-4xl md:text-6xl leading-[0.9] tracking-tight">Travis Zane</h1>
             <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{ROLE_LINE}</p>
           </div>
           <div className="flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-[0.2em] print:hidden">
-            <button
-              type="button"
-              onClick={() => window.print()}
+            {/* The owner's designed one-page résumé (public/travis-zane-resume.pdf); replace that file to update it. */}
+            <a
+              href="/travis-zane-resume.pdf"
+              download="Travis Zane Resume.pdf"
               className="border border-primary/50 px-4 py-2.5 text-primary transition-colors hover:bg-primary/10"
             >
-              Save as PDF
-            </button>
+              Download PDF ↓
+            </a>
             <a
               href="mailto:travis@traviszane.com"
               className="bg-primary px-4 py-2.5 text-primary-foreground transition-colors hover:bg-primary/90"

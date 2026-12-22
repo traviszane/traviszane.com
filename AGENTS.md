@@ -17,6 +17,7 @@
 
 ## Character pages (Marketer, Writer, Creator)
 - Quest order and sections live in LAYOUT at the bottom of src/lib/characters.ts. One rule for every page: a main section shows its first three quests as full cards and the rest as compact cards; a "Side Quests" section (`side: true`) is compact only. Promote or demote a quest by moving it in its list; src/lib/characters.test.ts fails if a section breaks the rule. Why: the owner wants one design principle across all three characters, with the strongest work first.
+- The Resume page (/resume, data in src/data/resume.ts) is the link the owner sends for work samples (/resume#samples). Its "Download PDF" button serves the owner's designed Product Marketing résumé at public/travis-zane-resume.pdf; to update it, replace that file with the new export (check it has no phone number or home address first). Why: recruiters want a real résumé file, not a print of the web page.
 - Character order is Marketer, Writer, Creator (characterList in characters.ts). Why: the owner's choice.
 
 ## Holiday cards (cards.traviszane.com)
