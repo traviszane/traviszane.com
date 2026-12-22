@@ -54,7 +54,7 @@ function AboutPage() {
               Though I wanted to snap her out of our generational psychosis, I realized that she was right. I've spent my whole life connecting people with other people. It's my favorite thing to do. I suppose that's why I care about stories—why I craft them for brands, readers, and anyone willing to follow me down a rabbit hole.
             </p>
             <p>
-              The character-select frame you see on the homepage is an honest map of my life. I have spent my professional and personal years obsessing over the stories we tell about ourselves, technology, and how the two relate to each other. In doing so, I have become an expert at telling stories about frontier technology and the human beings who use it. Owning brand narrative (The Marketer), writing literary prose (The Writer), and building creative systems (The Creator) are the three hats I wear the most, and each inform my way of thinking. Explore whichever one is most useful to you.
+              The character-select frame you see on the homepage is an honest map of my life. I have spent my professional and personal years obsessing over the stories we tell about ourselves, technology, and how the two relate to each other. In doing so, I have become an expert at crafting narratives for frontier technology and the human beings who use it. Owning brand and product marketing (The Marketer), writing literary prose (The Writer), and building creative systems (The Creator) are the three hats I wear the most, and each inform my way of thinking. Explore whichever one is most useful to you.
             </p>
           </div>
 

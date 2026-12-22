@@ -6,7 +6,7 @@ export const HEADLINE =
 
 /** The homepage dialogue box, one entry per paragraph. */
 export const INTRO = [
-  "Welcome! I'm a brand and product marketer with over a decade of experience taking frontier tech to market. I've built brands and launched products at AI, developer, and research companies backed by Founders Fund and a16z. My work covers the story, the GTM strategy, and the content and community machines that convert both into business outcomes. A writer and creator at heart, I also publish books and build small tools on the weekends.",
+  "Welcome! I'm a brand and product marketer with over a decade of experience taking frontier tech to market. I've built campaigns and launched products at AI, developer, and research companies backed by Founders Fund and a16z. My work covers the story, the GTM strategy, and the content and community machines that convert both into revenue. A writer and creator at heart, I also publish books and build small tools on the weekends—both of which continue to refine my creative instincts.",
   "Choose a character below to see where our paths might cross. I'd be happy to join your party.",
 ];
 
