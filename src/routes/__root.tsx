@@ -9,6 +9,9 @@ import {
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
+import antonFont from "@/assets/fonts/anton-latin.woff2?url";
+import interFont from "@/assets/fonts/inter-latin.woff2?url";
+import monoFont from "@/assets/fonts/jetbrains-mono-latin.woff2?url";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
 function NotFoundComponent() {
@@ -87,13 +90,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:description", content: "Choose your character." },
     ],
     links: [
+      // Fonts first, so they're ready before the first paint (see src/assets/fonts/fonts.css).
+      ...[antonFont, interFont, monoFont].map((href) => ({
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href,
+        crossOrigin: "anonymous" as const,
+      })),
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap",
-      },
     ],
     scripts: [
       {

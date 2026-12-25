@@ -14,6 +14,7 @@
 - Little characters that walk or sip in a place (sugar skeletons, xolos, axolotls) are `fx.critters` in peluche-scenes.ts, with sprites in src/assets/peluche/critters (magenta-keyed PNGs). Why: adding one is a data entry, no new component code.
 - Speech bubbles change one at a time and every line stays up a random 20s–1min (HOLD_MIN/HOLD_MAX, scheduler in PeluchePlayground.tsx); only direct actions (tap, drag reactions) show instantly, and a fresh line gets a fading rainbow glow (.peluche-newline). Why: the owner found lines changing too fast and all at once.
 - The chat "To:" picker sends only the picked plushies to askPlushiesWithAI; nobody picked = everyone. Why: visitors can talk to just one or a few.
+- Main-site fonts (Anton, Inter, JetBrains Mono) are served from src/assets/fonts (fonts.css), with the three latin files preloaded in src/routes/__root.tsx and `font-display: block`. Don't go back to a Google Fonts link. Why: the owner saw a stand-in font flash before the real ones loaded.
 
 ## Character pages (Marketer, Writer, Creator)
 - Quest order and sections live in LAYOUT at the bottom of src/lib/characters.ts. One rule for every page: a main section shows its first three quests as full cards and the rest as compact cards; a "Side Quests" section (`side: true`) is compact only. Promote or demote a quest by moving it in its list; src/lib/characters.test.ts fails if a section breaks the rule. Why: the owner wants one design principle across all three characters, with the strongest work first.
