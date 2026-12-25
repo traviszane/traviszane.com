@@ -27,22 +27,22 @@
 <style>:root{color-scheme:dark;--bg:#121211;--panel:#1c1c1a;--line:#2e2d2a;--ink:#f3f0ea;--mut:#a29e95;--acc:#ff6a3d;--acc-ink:#1a0e08;--ok:#7fd49a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important} /* the hidden attribute always wins over a class's display */
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
 button,input{font:inherit;color:inherit}
 h1,h2{margin:0;line-height:1.1}
 h1{font-size:clamp(32px,5vw,48px);font-weight:800;letter-spacing:-.02em}
 h2{font-size:17px;font-weight:600}
 p{margin:0}
 .muted{color:var(--mut)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(16px,3vw,28px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top{position:sticky;top:0;z-index:15;background:var(--bg);min-height:75px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(16px,3vw,28px);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .brand{font-weight:800;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
 /* the dot is the owner's look: its tomato red, warm orange, skin and pool blue (sampled from the LUT) */
 .dot{width:14px;height:14px;border-radius:50%;background:conic-gradient(from 200deg,#d03b23,#e97228,#ce9770,#62b1d3,#2797c9,#d03b23);box-shadow:-4px 0 14px rgba(208,59,35,.5),4px 0 14px rgba(39,151,201,.45)}
 .tabs{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:999px}
 .tabs button{border:0;background:none;padding:9px 16px;border-radius:999px;cursor:pointer;min-height:40px;color:var(--mut);font-weight:600}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
-.tab-short{display:none}
+.tab-short,.hand{display:none}
+@media(pointer:coarse){.desk{display:none}.hand{display:inline}}
 main{flex:1;display:flex;flex-direction:column}
 .view{flex:1}
 #edit:not([hidden]){display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);min-height:0}
@@ -121,7 +121,7 @@ button:focus-visible,.link:focus-visible,label.add:focus-within,input:focus-visi
 .save-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .save-row input{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;font-size:16px;width:min(320px,100%)}
 .foot{padding:14px clamp(16px,3vw,28px);color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
-@media(max-width:760px){
+@media(max-width:860px){
   #edit:not([hidden]){grid-template-columns:minmax(0,1fr)}
   .looks{border-right:0;border-bottom:1px solid var(--line);order:2}
   .look-list{flex-direction:row;overflow-x:auto}
@@ -163,7 +163,7 @@ button.danger{color:#ff9b85}
 .car:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
 .car.editing{touch-action:none}
 .cs{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;padding:14px}
-.cs canvas{display:block;max-width:100%;max-height:min(66vh,720px);width:auto;height:auto;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5);cursor:pointer;user-select:none;-webkit-user-select:none}
+.cs canvas{display:block;max-width:100%;max-height:clamp(300px,calc(100vh - 360px),900px);width:auto;height:auto;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5);cursor:pointer;user-select:none;-webkit-user-select:none}
 .nav{flex:none;width:40px;height:64px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:28px;line-height:1;cursor:pointer}
 .hint{text-align:center;min-height:1.5em}
 .tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
@@ -181,7 +181,29 @@ button.danger{color:#ff9b85}
 .sthumb .lk{display:none;position:absolute;right:4px;top:4px;background:var(--acc);color:var(--acc-ink);font-size:10px;font-weight:700;line-height:1;padding:3px 4px;border-radius:4px}
 .sthumb.locked .lk{display:block}
 .sadd{width:72px;font-size:12px}
-.dump-side{border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:16px}
+.dump-side{border-left:1px solid var(--line);padding:16px 16px 0;display:flex;flex-direction:column;gap:16px;position:sticky;top:75px;align-self:start;height:calc(100vh - 75px);height:calc(100dvh - 75px);overflow-y:auto}
+#dump.none{grid-template-columns:minmax(0,1fr)}
+#dump.none .dump-side{display:none}
+.panel{display:flex;flex-direction:column;gap:16px}
+.f-label{font-weight:600;font-size:14px}
+.seg{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:12px}
+.seg button{flex:1;border:0;background:none;color:var(--mut);font-weight:600;font-size:14px;min-height:40px;border-radius:9px;cursor:pointer;padding:0 4px}
+.seg button[aria-selected=true]{background:#35342f;color:var(--ink)}
+.panel-tabs{display:none}
+.look-chips{display:flex;gap:10px;overflow-x:auto;padding:3px;margin:0 -3px}
+.look-chip{flex:none;width:76px;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:5px;align-items:center;color:var(--mut);font-size:12px;font-weight:600;line-height:1.2}
+.look-chip canvas{width:68px;height:68px;border-radius:10px;background:var(--panel);display:block}
+.look-chip span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.look-chip[aria-pressed=true]{color:var(--ink)}
+.look-chip[aria-pressed=true] canvas{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.slim{display:none}
+#dPlay{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(28,28,26,.88)}
+.two-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row-links{display:flex;gap:20px;flex-wrap:wrap}
+.row-links .link,.dump-side .field>.link{min-height:32px}
 .side-head{display:flex;justify-content:space-between;align-items:baseline}
 .field{display:flex;flex-direction:column;gap:4px}
 .field.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -196,13 +218,57 @@ select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .colors{display:flex;gap:8px;margin-top:6px}
 .colors input{width:44px;height:36px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px;cursor:pointer}
 .sub-field{margin-top:6px}
-.side-actions{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:8px}
-.side-actions .link{align-self:center}
+.side-actions{display:flex;flex-direction:column;gap:8px;margin-top:auto;position:sticky;bottom:0;background:var(--bg);padding:12px 0 16px}
+.dump-empty .progress{width:min(320px,100%)}
+#dLoadBar{height:100%;width:0;background:var(--acc);transition:width .2s}
+/* ---------- Carousel on phones and upright tablets: slide, slides, then one group of settings.
+   Everything fits on one screen, and Save stays in the header. ---------- */
 @media(max-width:860px){
-  #dump:not([hidden]){grid-template-columns:minmax(0,1fr)}
-  .dump-side{border-left:0;border-top:1px solid var(--line)}
+  #dump:not([hidden]){display:flex;flex-direction:column}
+  #dump.none .dump-main{flex:1}
+  .dump-main{padding:8px 16px 0;gap:8px}
+  /* while you edit, the header holds undo, redo and Save */
+  body:has(#dump:not([hidden]):not(.none)) .brand{font-size:0;gap:0}
+  .dump-bar{position:fixed;z-index:21;left:44px;top:calc(6px + env(safe-area-inset-top))}
+  #lockSlide,#dShuffle,.dump-bar .grow,.f-label.wide{display:none}
+  .slim{display:block}
+  #dumpStage:not([hidden]){gap:8px}
   .nav{display:none}
-  .cs canvas{max-height:62vh}
+  .car{border-radius:12px}
+  .cs{padding:6px}
+  .cs canvas{max-height:max(200px,calc(100vh - 464px));max-height:max(200px,calc(100svh - 464px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+  #dumpMsg:empty,#dumpStage:has(#dumpMsg:not(:empty)) #dHint{display:none}
+  #dumpMsg{order:1;text-align:center;font-size:13px;min-height:0}
+  #dHint{order:1;min-height:0}
+  .sstrip-wrap{order:2}
+  .tool{order:3}
+  .sthumb canvas{width:46px}
+  .sthumb .n{left:3px;bottom:3px;font-size:10px;padding:2px 4px}
+  #dStrengthRow{margin-top:0;display:grid;align-items:center;gap:14px}
+  #dStrengthRow .row{display:contents}
+  #dStrengthRow output{order:3;width:44px;text-align:right}
+  #dStrengthRow{grid-template-columns:auto 1fr auto}
+  #dStrengthRow input{order:2}
+  .sadd{width:60px;height:auto}
+  .dump-side{position:static;align-self:stretch;height:auto;overflow:visible;border:0;padding:8px 16px 12px;gap:10px}
+  .side-head{display:none}
+  .panel-tabs{display:flex}
+  .panel{display:none;gap:14px}
+  .panel.on{display:flex}
+  /* picking a photo puts its tools where the settings were */
+  #dump:has(#tool:not([hidden])) :is(.panel,.panel-tabs){display:none}
+  .dump-side .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px}
+  .look-chips{margin:0 -16px;padding:3px 16px}
+  .tool{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;margin-bottom:8px}
+  .tool .t-name{grid-column:1/4;order:-2;max-width:none}
+  .tool #tDone{order:-1;min-height:36px;border-radius:8px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:14px}
+  .tool button.ghost.sm{min-height:44px;padding:0 4px;font-size:13px;line-height:1.15}
+  .tool .zoom{grid-column:1/-1;order:5}
+  .tool .zoom input{flex:1}
+  .tool .t-tip{grid-column:1/-1;order:6}
+  .side-actions,#shareAll{position:fixed;z-index:21;right:12px;top:calc(6px + env(safe-area-inset-top));bottom:auto;margin:0;padding:0;background:none;flex-direction:row}
+  .side-actions button,#shareAll{min-height:40px!important;width:auto!important;padding:0 16px!important;font-size:15px}
+  .top{min-height:calc(52px + env(safe-area-inset-top))}
 }
 .page-wrap{max-width:820px;width:100%;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:20px}
 .about p{font-size:18px;max-width:62ch}
@@ -231,22 +297,21 @@ button.primary.small,button.ghost.small{min-height:36px;padding:0 12px;font-size
 }
 
 /* ---------- phones: tabs in a bottom bar, one clear column per view ---------- */
-@media(max-width:760px){
-  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+@media(max-width:860px){
+  body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
   .top{padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
   .brand{font-size:18px}
   .tabs{position:fixed;z-index:20;left:0;right:0;bottom:0;border-radius:0;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(28,28,26,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
-  .tabs button{flex:1;min-height:48px;padding:6px 2px;border-radius:12px;font-size:13px;white-space:nowrap}
+  .tabs button{flex:1;min-height:44px;padding:4px 2px;border-radius:12px;font-size:13px;white-space:nowrap}
   .tab-long{display:none}
   .tab-short{display:inline}
 
   /* Edit Photos: photo, your photos, looks, then strength and downloads */
   #edit:not([hidden]){display:flex;flex-direction:column;gap:12px;padding:12px 16px 16px}
   .stage{display:contents}
-  .viewer{order:1;min-height:36vh;max-height:44vh;border-radius:12px}
+  .viewer{order:1;flex:none;height:max(220px,calc(100svh - 470px));min-height:0;border-radius:12px}
   .viewer:has(#empty[hidden])::after{content:"Press and hold to compare";position:absolute;right:10px;bottom:10px;font-size:12px;font-weight:600;background:rgba(0,0,0,.6);padding:3px 10px;border-radius:999px;pointer-events:none}
   .viewer:has(#badge:not([hidden]))::after{display:none}
-  .viewer:has(#empty:not([hidden])){min-height:30vh}
   .strip-wrap{order:2}
   .strip-wrap:has(.strip:empty){display:none}
   .thumb,.add{width:56px;height:56px}
@@ -258,19 +323,21 @@ button.primary.small,button.ghost.small{min-height:36px;padding:0 12px;font-size
   .look .meta{padding:6px 10px}
   .look .meta .sub{display:none}
   .look .tools{gap:10px;padding:0 10px 8px}
+  .actions #shareAll{background:var(--acc);color:var(--acc-ink);border:0}
+  .can-share #saveAll{display:none}
   .controls{order:4;grid-template-columns:minmax(0,1fr);gap:12px}
   .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .actions button{width:100%;padding:0 6px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #holdBtn{display:none}
-  #shareAll{grid-column:1/-1}
   .msg{min-height:0}
   .foot{padding:12px 16px}
 
-  /* Carousel: slide title on its own line, then the slide tools in one even row */
-  .dump-bar{gap:6px}
-  .dump-bar .slide-no{flex-basis:100%}
-  .dump-bar .grow{display:none}
-  .dump-bar button{flex:1 1 0;padding:0 6px;white-space:nowrap}
+  /* Carousel: slide number and its tools in one row */
+  .dump-bar{gap:6px;flex-wrap:nowrap}
+  .dump-bar .slide-no{white-space:nowrap;font-size:15px}
+  .dump-bar button.ghost.sm{min-height:40px;padding:0 11px;white-space:nowrap}
+  .slide-no .desk{display:none}
+  .dump-bar .hand{font-size:20px;line-height:1}
 }
 </style>
 </head>
@@ -278,8 +345,8 @@ button.primary.small,button.ghost.small{min-height:36px;padding:0 12px;font-size
 <header class="top">
   <div class="brand"><span class="dot"></span>Dump Studio</div>
   <nav class="tabs" role="tablist">
-    <button role="tab" data-view="edit" aria-selected="true" aria-label="Edit Photos"><span class="tab-long">Edit Photos</span><span class="tab-short" aria-hidden="true">Edit</span></button>
-    <button role="tab" data-view="dump" aria-selected="false" aria-label="Carousel"><span class="tab-long">Carousel</span><span class="tab-short" aria-hidden="true">Carousel</span></button>
+    <button role="tab" data-view="dump" aria-selected="true" aria-label="Carousel"><span class="tab-long">Carousel</span><span class="tab-short" aria-hidden="true">Carousel</span></button>
+    <button role="tab" data-view="edit" aria-selected="false" aria-label="Edit Photos"><span class="tab-long">Edit Photos</span><span class="tab-short" aria-hidden="true">Edit</span></button>
     <button role="tab" data-view="learn" aria-selected="false" aria-label="Create a Look"><span class="tab-long">Create a Look</span><span class="tab-short" aria-hidden="true">Create</span></button>
     <button role="tab" data-view="library" aria-selected="false" hidden aria-label="Library"><span class="tab-long">Library</span><span class="tab-short" aria-hidden="true">Library</span></button>
     <button role="tab" data-view="about" aria-selected="false" aria-label="About"><span class="tab-long">About</span><span class="tab-short" aria-hidden="true">About</span></button>
@@ -287,7 +354,7 @@ button.primary.small,button.ghost.small{min-height:36px;padding:0 12px;font-size
 </header>
 
 <main>
-  <section id="edit" class="view">
+  <section id="edit" class="view" hidden>
     <aside class="looks">
       <div class="looks-head"><h2>Looks</h2>
         <label class="link">Import .cube<input id="importCube" type="file" accept=".cube,.json,text/plain,application/json" hidden></label>
@@ -299,8 +366,9 @@ button.primary.small,button.ghost.small{min-height:36px;padding:0 12px;font-size
       <div id="viewer" class="viewer" tabindex="0" aria-label="Photo preview. Press and hold to see the original.">
         <canvas id="view"></canvas>
         <div id="empty" class="empty">
-          <p class="big">Drop photos here</p>
-          <p>or <label class="link">pick photos<input id="pickPhotos" type="file" accept="image/*" multiple hidden></label>. They stay on this device.</p>
+          <p class="big"><span class="desk">Drop photos here</span><span class="hand">Edit your photos</span></p>
+          <label class="primary btn-label">Pick photos<input id="pickPhotos" type="file" accept="image/*" multiple hidden></label>
+          <p class="small">They stay on this device.</p>
         </div>
         <div id="badge" class="badge" hidden>Original</div>
       </div>
@@ -322,6 +390,7 @@ button.primary.small,button.ghost.small{min-height:36px;padding:0 12px;font-size
           <button id="saveOne" class="primary" disabled>Download this photo</button>
           <button id="saveAll" class="ghost" disabled>Download all</button>
           <button id="shareAll" class="ghost" hidden>Save to Photos</button>
+          <button id="toDump" class="ghost" disabled>Make a carousel</button>
         </div>
         <p id="editMsg" class="msg" aria-live="polite"></p>
       </div>
@@ -333,43 +402,45 @@ button.primary.small,button.ghost.small{min-height:36px;padding:0 12px;font-size
     </div>
   </section>
 
-  <section id="dump" class="view" hidden>
+  <section id="dump" class="view none">
     <div class="dump-main">
       <div id="dumpEmpty" class="dump-empty">
         <div class="fan" aria-hidden="true"><i></i><i></i><i></i></div>
         <h1>Your camera roll, as a carousel</h1>
-        <p>Drop in a whole batch of photos and videos. I sort them by when they were taken, keep shots from the same moment together, pick the best part of each video, and lay them out as up to 20 collage slides for Instagram.</p>
-        <label class="primary btn-label">Pick photos and videos<input id="dPick" type="file" accept="image/*,video/*" multiple hidden></label>
-        <p class="muted small">or drop them anywhere here. They stay on this device, and your carousel is kept here until you start over.</p>
+        <p>Pick a whole batch of photos and videos. I sort them by when they were taken and lay them out as up to 20 collage slides for Instagram. Then you change the look and the layout.</p>
+        <label id="dPickBtn" class="primary btn-label">Pick photos and videos<input id="dPick" type="file" accept="image/*,video/*" multiple hidden></label>
+        <div id="dLoad" class="progress" hidden><div class="bar"><div id="dLoadBar"></div></div></div>
+        <p id="dEmptyMsg" class="msg" aria-live="polite"></p>
+        <p class="muted small"><span class="desk">Or drop them anywhere here. </span>They stay on this device, and your carousel is kept here until you start over.</p>
       </div>
       <div id="dumpStage" hidden>
         <div class="dump-bar">
           <span id="slideNo" class="slide-no"></span>
-          <button id="dPlay" class="ghost sm" hidden>Play</button>
-          <button id="lockSlide" class="ghost sm" aria-pressed="false">Lock slide</button>
+          <button id="lockSlide" class="ghost sm" aria-pressed="false" title="Keep this slide as it is when you shuffle">Lock</button>
           <span class="grow"></span>
-          <button id="dUndo" class="ghost sm" title="Undo (Cmd+Z)">Undo</button>
-          <button id="dRedo" class="ghost sm" title="Redo (Shift+Cmd+Z)">Redo</button>
+          <button id="dUndo" class="ghost sm" title="Undo (Cmd+Z)" aria-label="Undo"><span class="desk">Undo</span><span class="hand" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></span></button>
+          <button id="dRedo" class="ghost sm" title="Redo (Shift+Cmd+Z)" aria-label="Redo"><span class="desk">Redo</span><span class="hand" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5l4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></span></button>
           <button id="dShuffle" class="ghost sm" title="Remix everything that isn't locked">Shuffle</button>
         </div>
         <div class="car-wrap">
           <button id="dPrev" class="nav" aria-label="Previous slide">&#8249;</button>
           <div id="car" class="car" tabindex="0" aria-label="Carousel preview. Use the arrow keys to move between slides."></div>
           <button id="dNext" class="nav" aria-label="Next slide">&#8250;</button>
+          <button id="dPlay" class="ghost sm" hidden>Play</button>
         </div>
-        <p id="dHint" class="muted small hint">Tap a photo or video to swap it, move it, make it the big one or change what's in frame. Drag one onto a slide below to move it there.</p>
+        <p id="dHint" class="muted small hint"><span class="desk">Click a photo or video to swap it, move it, make it big or change what's in frame. Drag one onto a slide below to move it there.</span><span class="hand">Tap a photo to move, swap or crop it.</span></p>
         <div id="tool" class="tool" hidden>
           <span id="tName" class="t-name"></span>
           <button id="tSwap" class="ghost sm" aria-pressed="false">Swap</button>
-          <button id="tHero" class="ghost sm">Make it the big one</button>
+          <button id="tHero" class="ghost sm">Make it big</button>
           <button id="tLeft" class="ghost sm" aria-label="Move to the previous slide">&#8592; Move</button>
           <button id="tRight" class="ghost sm" aria-label="Move to the next slide">Move &#8594;</button>
-          <button id="tPin" class="ghost sm">Keep on this slide</button>
+          <button id="tPin" class="ghost sm">Keep here</button>
           <label class="zoom">Zoom <input id="tZoom" type="range" min="1" max="2.5" step="0.05" value="1"></label>
-          <button id="tReset" class="ghost sm">Reset crop</button>
+          <button id="tReset" class="ghost sm">Reset<span class="desk"> crop</span></button>
           <button id="tRemove" class="ghost sm danger">Remove</button>
           <button id="tDone" class="link small">Done</button>
-          <p class="muted small t-tip">Drag it to change what's in frame.</p>
+          <p class="muted small t-tip"><span class="desk">Drag it to change what's in frame.</span><span class="hand">Drag it to reframe. Pinch to zoom.</span></p>
         </div>
         <div class="sstrip-wrap">
           <div id="sStrip" class="sstrip" aria-label="Slides"></div>
@@ -381,45 +452,67 @@ button.primary.small,button.ghost.small{min-height:36px;padding:0 12px;font-size
 
     <aside class="dump-side">
       <div class="side-head"><h2>Carousel</h2><span id="dCount" class="muted small"></span></div>
-      <div class="field">
-        <div class="row"><label for="dSlides">Slides</label><output id="dSlidesOut"></output></div>
-        <input id="dSlides" type="range" min="1" max="20" step="1" value="20">
-        <button id="dAuto" class="link small">Even out automatically</button>
+      <div id="dPanels" class="seg panel-tabs" role="tablist" aria-label="Carousel settings">
+        <button role="tab" type="button" data-panel="look" aria-selected="true">Look</button>
+        <button role="tab" type="button" data-panel="style" aria-selected="false">Style</button>
+        <button role="tab" type="button" data-panel="space" aria-selected="false">Spacing</button>
+        <button role="tab" type="button" data-panel="slides" aria-selected="false">Slides</button>
       </div>
-      <div class="field two">
-        <label>Size<select id="dRatio"><option value="4:5">4:5 portrait</option><option value="3:4">3:4 tall</option></select></label>
-        <label>Order<select id="dOrder"><option value="time">When taken</option><option value="color">Color flow</option></select></label>
+      <div class="panel on" data-panel="look">
+        <div class="field">
+          <span id="dLooksLabel" class="f-label wide">Look</span>
+          <div id="dLooks" class="look-chips" role="group" aria-labelledby="dLooksLabel"></div>
+          <div id="dStrengthRow" class="sub-field">
+            <div class="row"><label for="dStrength">Strength</label><output id="dStrengthOut">100%</output></div>
+            <input id="dStrength" type="range" min="0" max="150" step="1" value="100">
+          </div>
+        </div>
       </div>
-      <div class="field">
-        <label>Style<select id="dStyle"><option value="mosaic">Mosaic</option><option value="grid">Clean grid</option><option value="polaroid">Polaroid</option><option value="filmstrip">Film strip</option><option value="scrapbook">Scrapbook</option></select></label>
+      <div class="panel" data-panel="style">
+        <div class="field">
+          <label for="dStyle">Style</label><select id="dStyle" data-chips><option value="mosaic">Mosaic</option><option value="grid">Clean grid</option><option value="polaroid">Polaroid</option><option value="filmstrip">Film strip</option><option value="scrapbook">Scrapbook</option></select>
+        </div>
+        <div class="field">
+          <label>Background<select id="dBg"><option value="auto">From the photos, light</option><option value="autodark">From the photos, dark</option><option value="solid">One color</option><option value="palette">My palette</option></select></label>
+          <div id="dColorRow" class="colors" hidden><input id="dColor" type="color" aria-label="Background color"></div>
+          <div id="dPalRow" class="colors" hidden><input class="pal" type="color" aria-label="Palette color 1"><input class="pal" type="color" aria-label="Palette color 2"><input class="pal" type="color" aria-label="Palette color 3"></div>
+        </div>
+        <label class="check"><input id="dCaption" type="checkbox"> Show the date on each slide</label>
       </div>
-      <div class="field"><div class="row"><label for="dGutter">Spacing</label></div><input id="dGutter" type="range" min="0" max="48" step="1"></div>
-      <div class="field"><div class="row"><label for="dMargin">Border</label></div><input id="dMargin" type="range" min="0" max="120" step="2"></div>
-      <div class="field" id="dRadiusRow"><div class="row"><label for="dRadius">Corners</label></div><input id="dRadius" type="range" min="0" max="48" step="1"></div>
-      <div class="field">
-        <label>Background<select id="dBg"><option value="auto">From the photos, light</option><option value="autodark">From the photos, dark</option><option value="solid">One color</option><option value="palette">My palette</option></select></label>
-        <div id="dColorRow" class="colors" hidden><input id="dColor" type="color" aria-label="Background color"></div>
-        <div id="dPalRow" class="colors" hidden><input class="pal" type="color" aria-label="Palette color 1"><input class="pal" type="color" aria-label="Palette color 2"><input class="pal" type="color" aria-label="Palette color 3"></div>
+      <div class="panel" data-panel="space">
+        <div class="field"><div class="row"><label for="dGutter">Spacing</label></div><input id="dGutter" type="range" min="0" max="48" step="1"></div>
+        <div class="field"><div class="row"><label for="dMargin">Border</label></div><input id="dMargin" type="range" min="0" max="120" step="2"></div>
+        <div class="field" id="dRadiusRow"><div class="row"><label for="dRadius">Corners</label></div><input id="dRadius" type="range" min="0" max="48" step="1"></div>
       </div>
-      <div class="field" id="dClipRow" hidden>
-        <div class="row"><label for="dClip">Video clips up to</label><output id="dClipOut">10 s</output></div>
-        <input id="dClip" type="range" min="2" max="60" step="1" value="10">
-        <p class="muted small">Each video uses its best part. Videos on one slide play for the same length.</p>
-        <label class="check"><input id="dSound" type="checkbox"> Keep the sound</label>
-        <p id="dSoundNote" class="muted small">If a slide has more than one video, you hear the biggest.</p>
-      </div>
-      <label class="check"><input id="dCaption" type="checkbox"> Show the date on each slide</label>
-      <div class="field">
-        <label>Look<select id="dLook"></select></label>
-        <div id="dStrengthRow" class="sub-field">
-          <div class="row"><label for="dStrength">Strength</label><output id="dStrengthOut">100%</output></div>
-          <input id="dStrength" type="range" min="0" max="150" step="1" value="100">
+      <div class="panel" data-panel="slides">
+        <div class="field">
+          <div class="row"><label for="dSlides">Number of slides</label><output id="dSlidesOut"></output></div>
+          <input id="dSlides" type="range" min="1" max="20" step="1" value="20">
+          <button id="dAuto" class="link small">Even out automatically</button>
+        </div>
+        <div class="field">
+          <span class="f-label">This slide</span>
+          <div class="two-btns"><button id="dEarlier" class="ghost sm">&#8592; Earlier</button><button id="dLater" class="ghost sm">Later &#8594;</button><button id="dLock2" class="ghost sm slim" aria-pressed="false">Lock</button><button id="dShuffle2" class="ghost sm slim">Shuffle the rest</button></div>
+        </div>
+        <div class="field two">
+          <label>Size<select id="dRatio"><option value="4:5">4:5 portrait</option><option value="3:4">3:4 tall</option></select></label>
+          <label>Order<select id="dOrder"><option value="time">When taken</option><option value="color">Color flow</option></select></label>
+        </div>
+        <div class="field" id="dClipRow" hidden>
+          <div class="row"><label for="dClip">Video clips up to</label><output id="dClipOut">10 s</output></div>
+          <input id="dClip" type="range" min="2" max="60" step="1" value="10">
+          <p class="muted small">Each video uses its best part. Videos on one slide play for the same length.</p>
+          <label class="check"><input id="dSound" type="checkbox"> Keep the sound</label>
+          <p id="dSoundNote" class="muted small">If a slide has more than one video, you hear the biggest.</p>
+        </div>
+        <div class="row-links">
+          <button id="dFiles" class="link small" hidden>Download as files instead</button>
+          <button id="dClear" class="link small">Start over</button>
         </div>
       </div>
       <div class="side-actions">
+        <button id="dShare" class="primary" hidden disabled>Save to Photos</button>
         <button id="dExport" class="primary" disabled>Download slides</button>
-        <button id="dShare" class="ghost" hidden disabled>Save to Photos</button>
-        <button id="dClear" class="link small" hidden>Start over</button>
       </div>
     </aside>
   </section>
@@ -3780,20 +3873,23 @@ async function saveFile(blob, filename) {
 // ---------- sharing files ----------
 // Phones only open the share sheet right after a tap, and making the files can take longer than
 // that. So the files are kept, and the next tap on the same button shares them straight away.
+const PHONE = matchMedia("(pointer: coarse)").matches; // phones and tablets
 const canShareFiles = () => !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob()], "a.jpg", { type: "image/jpeg" })] }));
 function makeSharer(button, label, readyLabel) {
-  let ready = null, working = false; // ready: {files, key}; key says what the files were made from
-  const draw = () => { button.textContent = working ? "Getting them ready…" : ready ? readyLabel : label; button.classList.toggle("primary", !!ready); button.classList.toggle("ghost", !ready); };
+  const loud = button.classList.contains("primary"); // a main button stays filled in
+  let ready = null, working = ""; // ready: {files, key}; key says what the files were made from
+  const draw = () => { button.textContent = working || (ready ? readyLabel : typeof label === "function" ? label() : label); button.classList.toggle("primary", loud || !!ready); button.classList.toggle("ghost", !loud && !ready); };
   return {
     /** On a phone the progress message can be off screen, so the button says it too. */
-    busy(on) { working = on; draw(); },
-    /** Forget the files once what they were made from has changed. */
-    check(key) { if (ready && ready.key !== key) { ready = null; draw(); } },
+    busy(text) { working = text || ""; draw(); },
+    draw,
+    /** Forget the files once what they were made from has changed. True if it did. */
+    check(key) { if (!ready || ready.key === key) return false; ready = null; draw(); return true; },
     files: (key) => (ready && ready.key === key ? ready.files : null),
     /** Returns "shared", "closed" (the person closed the sheet) or "tap" (needs a fresh tap). */
     async share(files, key) {
       if (!navigator.canShare({ files })) throw new Error("Your phone can't share these files. Use Download instead.");
-      working = false; ready = { files, key }; draw();
+      working = ""; ready = { files, key }; draw();
       try { await navigator.share({ files }); } catch (e) {
         if (e && e.name === "AbortError") return "closed";
         if (e && e.name === "NotAllowedError") return "tap";
@@ -3955,36 +4051,43 @@ function editMsg(t, err = false) { const m = $("#editMsg"); m.textContent = t ||
 async function addPhotos(files) {
   const imgs = [...files].filter((f) => f.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif|avif)$/i.test(f.name));
   if (!imgs.length) return;
-  for (const f of imgs) {
+  const failed = [];
+  for (let i = 0; i < imgs.length; i++) {
+    const f = imgs[i];
+    if (imgs.length > 3) editMsg(`Opening photo ${i + 1} of ${imgs.length}…`);
     try {
-      const L = await loadImage(f);
-      S.photos.push({ id: uid(), file: f, name: f.name, ...L });
-    } catch (e) { editMsg(e.message, true); }
+      // Keep the file and a small thumbnail, not the opened photo: a phone runs out of memory otherwise.
+      const L = await loadImage(f), k = Math.max(168 / L.w, 168 / L.h), t = canvas(168, 168), g = t.getContext("2d");
+      g.imageSmoothingQuality = "high"; g.drawImage(L.im, (168 - L.w * k) / 2, (168 - L.h * k) / 2, L.w * k, L.h * k);
+      URL.revokeObjectURL(L.url);
+      S.photos.push({ id: uid(), file: f, name: f.name, w: L.w, h: L.h, thumb: t.toDataURL("image/jpeg", 0.8) });
+      t.width = t.height = 0;
+    } catch { failed.push(f.name); continue; }
+    if (!curPhoto()) selectPhoto(S.photos[0].id); // show the first one while the rest open
   }
+  editMsg(failed.length ? `Couldn't open ${failed.length > 3 ? failed.length + " photos" : failed.join(", ")}. Try JPEG or PNG.` : "", !!failed.length);
   renderStrip();
-  if (!curPhoto() && S.photos.length) selectPhoto(S.photos[0].id);
   updateButtons();
 }
 
 function renderStrip() {
-  const strip = $("#strip");
+  const strip = $("#strip"), at = strip.scrollLeft;
   strip.replaceChildren();
   for (const p of S.photos) {
     const b = el("button", "thumb");
     b.type = "button"; b.setAttribute("aria-current", p.id === S.photoId); b.setAttribute("aria-label", p.name);
-    const im = el("img"); im.src = p.url; im.alt = ""; b.append(im);
+    const im = el("img"); im.src = p.thumb; im.alt = ""; b.append(im);
     const x = el("span", "x", "×"); x.setAttribute("role", "button"); x.setAttribute("aria-label", "Remove " + p.name);
     x.onclick = (e) => { e.stopPropagation(); removePhoto(p.id); };
     b.append(x);
     b.onclick = () => selectPhoto(p.id);
     strip.append(b);
   }
+  strip.scrollLeft = at;
   $("#empty").hidden = S.photos.length > 0;
 }
 
 function removePhoto(id) {
-  const p = S.photos.find((x) => x.id === id);
-  if (p) URL.revokeObjectURL(p.url);
   S.photos = S.photos.filter((x) => x.id !== id);
   if (S.photoId === id) {
     S.photoId = null; S.base = null; S.shown = null;
@@ -3994,21 +4097,23 @@ function removePhoto(id) {
   renderStrip(); updateButtons();
 }
 
-function selectPhoto(id) {
+async function selectPhoto(id) {
   S.photoId = id;
   const p = curPhoto();
   const v = $("#viewer"), dpr = Math.min(window.devicePixelRatio || 1, 2);
   const max = Math.min(PREVIEW_MAX, Math.round(Math.max(v.clientWidth, v.clientHeight) * dpr) || PREVIEW_MAX);
   const [w, h] = fitSize(p.w, p.h, max);
-  S.base = drawData(p.im, w, h);
-  S.shown = null;
   renderStrip();
-  refreshPreview();
+  try {
+    const L = await loadImage(p.file);
+    if (S.photoId === id) { S.base = drawData(L.im, w, h); S.shown = null; refreshPreview(); }
+    URL.revokeObjectURL(L.url);
+  } catch (e) { editMsg(e.message, true); }
 }
 
 let renderTicket = 0, rendering = false, again = false;
 async function refreshPreview() {
-  sharer.check(shareKey());
+  if ([sharer.check(shareKey()), oneSharer.check(oneKey())].includes(true)) editMsg("");
   if (!S.base) return;
   if (rendering) { again = true; return; }
   rendering = true;
@@ -4051,13 +4156,19 @@ function updateButtons() {
   $("#saveAll").disabled = S.photos.length < 2 || busy;
   $("#saveAll").textContent = S.photos.length > 1 ? `Download all ${S.photos.length}` : "Download all";
   const sh = $("#shareAll");
-  sh.hidden = !canShareFiles();
+  sh.hidden = !canShareFiles() || (PHONE && !has);
   sh.disabled = !has || busy;
-  sharer.check(shareKey());
+  $("#toDump").disabled = !has || busy;
+  // On a phone "save this photo" means the camera roll, not the Files app.
+  document.body.classList.toggle("can-share", PHONE && canShareFiles());
+  sharer.check(shareKey()); oneSharer.check(oneKey()); sharer.draw(); if (phoneSave()) oneSharer.draw();
 }
-const sharer = makeSharer($("#shareAll"), "Save to Photos", "Ready. Tap to save");
+const phoneSave = () => PHONE && canShareFiles();
+const sharer = makeSharer($("#shareAll"), () => (S.photos.length > 1 ? `Save all ${S.photos.length}` : "Save to Photos"), "Ready. Tap to save");
+const oneSharer = makeSharer($("#saveOne"), "Save this photo", "Ready. Tap to save");
 const shareKey = () => JSON.stringify([S.photos.map((p) => p.id), S.lookId, S.strength]);
-async function sharePhotos(files, key) {
+const oneKey = () => JSON.stringify([S.photoId, S.lookId, S.strength]);
+async function sharePhotos(files, key, sharer) {
   const how = await sharer.share(files, key);
   editMsg(how === "tap" ? `Your ${files.length > 1 ? files.length + " photos are" : "photo is"} ready. Tap the button again to save.` : "");
 }
@@ -4066,44 +4177,53 @@ const outName = (p) => p.name.replace(/\.[^.]+$/, "") + "_dump.jpg";
 
 async function renderFull(p) {
   const look = curLook();
-  const data = drawData(p.im, p.w, p.h);
+  // Phones can't make a canvas over about 16.7 megapixels (it comes out blank), so bigger photos are scaled to fit.
+  const k = PHONE ? Math.min(1, Math.sqrt(16.7e6 / (p.w * p.h))) : 1, w = Math.floor(p.w * k), h = Math.floor(p.h * k);
+  const L = await loadImage(p.file), data = drawData(L.im, w, h);
+  URL.revokeObjectURL(L.url);
   const out = look ? await renderImageData(data, look, S.strength) : data;
-  const c = canvas(p.w, p.h);
+  const c = canvas(w, h);
   c.getContext("2d").putImageData(out, 0, 0);
   const blob = await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("Couldn't make the JPEG."))), "image/jpeg", 0.95));
   c.width = c.height = 0;
   return blob;
 }
 
-async function exportPhotos(list, mode) {
-  const key = shareKey(), made = mode === "share" && sharer.files(key);
+async function exportPhotos(list, mode, sh = sharer, keyOf = shareKey) {
+  const key = keyOf(), made = mode === "share" && sh.files(key);
   if (made) { // already made: share before anything else, while the tap still counts
-    try { await sharePhotos(made, key); } catch (e) { editMsg((e && e.message) || "Something went wrong.", true); }
+    try { await sharePhotos(made, key, sh); } catch (e) { editMsg((e && e.message) || "Something went wrong.", true); }
     return;
   }
   S.busy = true; updateButtons();
-  if (mode === "share") sharer.busy(true);
   const files = [];
   try {
     for (let i = 0; i < list.length; i++) {
+      if (mode === "share") sh.busy(list.length > 1 ? `Making ${i + 1} of ${list.length}…` : "Making it…");
       editMsg(list.length > 1 ? `Making photo ${i + 1} of ${list.length} at full size…` : "Making the full-size photo…");
       const blob = await renderFull(list[i]);
       if (mode === "share") files.push(new File([blob], outName(list[i]), { type: "image/jpeg" }));
       else if (!(await saveFile(blob, outName(list[i])))) { editMsg("Download cancelled."); return; }
     }
     if (mode === "share") {
-      if (shareKey() !== key) { editMsg("You changed something while the photos were being made. Tap Save to Photos again."); return; }
-      await sharePhotos(files, key);
+      if (keyOf() !== key) { editMsg("You changed something while the photos were being made. Tap save again."); return; }
+      await sharePhotos(files, key, sh);
       return;
     }
     editMsg(list.length > 1 ? `Downloaded ${list.length} photos.` : `Downloaded ${outName(list[0])}.`);
   } catch (e) {
     if (e && e.name === "AbortError") editMsg(""); else editMsg((e && e.message) || "Something went wrong.", true);
-  } finally { S.busy = false; sharer.busy(false); updateButtons(); }
+  } finally { S.busy = false; if (mode === "share") sh.busy(""); updateButtons(); }
 }
-$("#saveOne").onclick = () => curPhoto() && exportPhotos([curPhoto()], "save");
+$("#saveOne").onclick = () => curPhoto() && (phoneSave() ? exportPhotos([curPhoto()], "share", oneSharer, oneKey) : exportPhotos([curPhoto()], "save"));
 $("#saveAll").onclick = () => exportPhotos(S.photos, "save");
 $("#shareAll").onclick = () => exportPhotos(S.photos, "share");
+
+$("#toDump").onclick = () => {
+  const detail = { files: S.photos.map((p) => p.file), lookId: S.lookId, strength: S.strength };
+  showView("dump");
+  window.dispatchEvent(new CustomEvent("dumpadd", { detail }));
+};
 
 $("#pickPhotos").onchange = (e) => { addPhotos(e.target.files); e.target.value = ""; };
 $("#pickMore").onchange = (e) => { addPhotos(e.target.files); e.target.value = ""; };
@@ -4120,6 +4240,7 @@ const VIEWS = ["edit", "dump", "learn", "library", "about", "admin"];
 function showView(v) {
   document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.view === v));
   for (const x of VIEWS) $("#" + x).hidden = x !== v;
+  scrollTo(0, 0);
   if (v === "edit") paint();
   if (v === "library" && SITE.on) loadLibrary();
   if (v === "admin") openAdmin();
@@ -4381,7 +4502,7 @@ dropZone($("#pairDrop"), addPairFiles);
 $("#pairDrop").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#pickPairs").click(); } };
 
 // ---------- for the carousel maker (carousel.js) ----------
-window.DumpApp = { el, canvas, ctx2d, fitSize, loadImage, saveFile, canShareFiles, makeSharer, renderImageData, looks: () => S.looks, curLookId: () => S.lookId };
+window.DumpApp = { el, canvas, ctx2d, fitSize, loadImage, saveFile, canShareFiles, makeSharer, PHONE, renderImageData, looks: () => S.looks, curLookId: () => S.lookId };
 
 // ---------- start ----------
 (async () => {
@@ -4391,6 +4512,8 @@ window.DumpApp = { el, canvas, ctx2d, fitSize, loadImage, saveFile, canShareFile
   renderLookList(); renderPairs(); renderStrip(); updateButtons();
   selectLook(S.looks[0] ? S.looks[0].id : null);
   fromHash();
+  const open = document.querySelector('.tabs [aria-selected="true"]');
+  if (open) showView(open.dataset.view); // the looks are here now, so the carousel can use them
   if (onSiteHost() && (await loadLibrary())) renderLookList(); // shows "Share to the library"
 })();
 }
@@ -4438,7 +4561,15 @@ function redo() { if (!fut.length || C.busy) return; hist.push(snap()); restore(
 function updateUndo() { $("#dUndo").disabled = !hist.length; $("#dRedo").disabled = !fut.length; }
 
 // ---------- messages ----------
-function msg(t, err = false) { const m = $("#dumpMsg"); m.textContent = t || ""; m.classList.toggle("err", !!err); }
+// Before there are slides, the message shows under the pick button instead.
+function msg(t, err = false) { for (const s of ["#dumpMsg", "#dEmptyMsg"]) { const m = $(s); m.textContent = t || ""; m.classList.toggle("err", !!err); } }
+/** Keep a phone's screen on while something long runs. Returns a function that lets it sleep again. */
+function stayAwake() {
+  let lock = null, over = false;
+  if (navigator.wakeLock) navigator.wakeLock.request("screen").then((l) => { if (over) l.release(); else lock = l; }).catch(() => {});
+  return () => { over = true; if (lock) lock.release().catch(() => {}); };
+}
+function loading(frac) { $("#dLoad").hidden = frac == null; $("#dPickBtn").hidden = frac != null; $("#dLoadBar").style.width = Math.round((frac || 0) * 100) + "%"; }
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 // ---------- adding photos ----------
@@ -4575,16 +4706,19 @@ function countText(items) {
 }
 
 async function addFiles(list) {
-  if (C.busy) return;
+  list = [...list]; // the file input is cleared right after this
+  if (K.opening) { msg("Opening your last carousel first…"); await K.opening; }
+  if (C.busy) { msg("Still working on the last thing. Try again in a moment."); return; }
   stopPlay();
   const files = [...list].filter((f) => isVideoFile(f) || isPhotoFile(f));
   if (!files.length) { msg("Those don't look like photos or videos.", true); return; }
   C.busy = true; updateButtons();
-  const failed = [], badVideo = [];
+  const failed = [], badVideo = [], sleep = stayAwake();
   try {
     let first = true;
     for (let i = 0; i < files.length; i++) {
       const f = files[i], vid = isVideoFile(f);
+      loading(i / files.length);
       msg(`Reading ${vid ? "video" : "photo"} ${i + 1} of ${files.length}${vid ? ", finding its best part" : ""}…`);
       let it;
       try { it = vid ? await readVideo(f) : await readPhoto(f); } catch { (vid ? badVideo : failed).push(f.name); continue; }
@@ -4607,7 +4741,7 @@ async function addFiles(list) {
     if (failed.length) notes.push(`couldn't open ${failed.length > 3 ? failed.length + " files" : failed.join(", ")}${failed.some((n) => /hei[cf]$/i.test(n)) ? " (this browser can't read HEIC; Safari can)" : ""}`);
     if (badVideo.length) notes.push(`couldn't play ${badVideo.length > 3 ? badVideo.length + " videos" : badVideo.join(", ")} in this browser (Safari, or Chrome on a Mac, plays iPhone video)`);
     msg(notes.map((t) => t[0].toUpperCase() + t.slice(1) + ".").join(" "), !!notes.length);
-  } finally { C.busy = false; updateButtons(); }
+  } finally { sleep(); loading(null); C.busy = false; updateButtons(); }
 }
 
 // ---------- planning ----------
@@ -4740,7 +4874,7 @@ function paintSlide(g, i, k, src) {
 }
 
 function previewSrc(cell, it) {
-  const img = C.looked.get(it.id) || it.proxy, c = cropFor(it, cell);
+  const done = C.looked.get(it.id), img = done ? done.cv : it.proxy, c = cropFor(it, cell);
   return { img, sx: c.x * img.width, sy: c.y * img.height, sw: c.w * img.width, sh: c.h * img.height };
 }
 
@@ -4852,12 +4986,13 @@ function updateBar() {
   if (!C.slides.length) return;
   const s = C.slides[C.cur];
   const len = slideLen(C.cur);
-  $("#slideNo").textContent = `Slide ${C.cur + 1} of ${C.slides.length} · ${countText(s.ids.map(item))}${len ? " · " + secs(len) : ""}`;
+  $("#slideNo").replaceChildren(el("span", "desk", "Slide "), `${C.cur + 1} of ${C.slides.length}`, el("span", "desk", ` · ${countText(s.ids.map(item))}${len ? " · " + secs(len) : ""}`));
+  $("#dEarlier").disabled = C.cur === 0; $("#dLater").disabled = C.cur >= C.slides.length - 1;
+  drawLookChips();
   $("#dPlay").hidden = !len;
   $("#dPlay").textContent = C.play && C.play.slide === C.cur ? "Pause" : "Play";
   if (C.play && C.play.slide !== C.cur) stopPlay();
-  $("#lockSlide").textContent = s.locked ? "Unlock slide" : "Lock slide";
-  $("#lockSlide").setAttribute("aria-pressed", s.locked ? "true" : "false");
+  for (const b of [$("#lockSlide"), $("#dLock2")]) { b.textContent = s.locked ? "Unlock" : "Lock"; b.setAttribute("aria-pressed", s.locked ? "true" : "false"); }
   $("#dPrev").disabled = C.cur === 0; $("#dNext").disabled = C.cur >= C.slides.length - 1;
   updateTool();
 }
@@ -4904,6 +5039,19 @@ function moveItem(id, to) {
   renderAll(); goTo(to);
 }
 
+/** Swap the slide you're on with its neighbor. */
+function moveSlide(d) {
+  const i = C.cur, j = i + d;
+  if (C.busy || j < 0 || j >= C.slides.length) return;
+  remember();
+  [C.slides[i], C.slides[j]] = [C.slides[j], C.slides[i]];
+  for (const k of [i, j]) for (const id of C.slides[k].ids) if (C.pinned[id] != null) C.pinned[id] = k;
+  C.sel = null;
+  renderAll(); goTo(j);
+}
+$("#dEarlier").onclick = () => moveSlide(-1);
+$("#dLater").onclick = () => moveSlide(1);
+
 function removeItem(id) {
   const p = where(id); if (!p) return;
   remember();
@@ -4924,9 +5072,9 @@ function updateTool() {
   const id = C.sel.id, p = where(id), it = item(id);
   $("#tName").textContent = it.name;
   $("#tSwap").setAttribute("aria-pressed", C.swap ? "true" : "false");
-  $("#tSwap").textContent = C.swap ? "Tap a photo to swap…" : "Swap";
+  $("#tSwap").textContent = C.swap ? "Tap one…" : "Swap";
   $("#tHero").disabled = heroIndex(C.slides[p[0]]) === p[1];
-  $("#tPin").textContent = C.pinned[id] != null ? "Unpin" : "Keep on this slide";
+  $("#tPin").textContent = C.pinned[id] != null ? "Unpin" : "Keep here";
   $("#tLeft").disabled = p[0] === 0; $("#tRight").disabled = p[0] === C.slides.length - 1;
   $("#tZoom").value = String(C.zoom[id] || 1);
 }
@@ -4952,19 +5100,38 @@ $("#tZoom").oninput = (e) => {
   const z = +e.target.value; if (z <= 1.001) delete C.zoom[C.sel.id]; else C.zoom[C.sel.id] = z;
   drawPreview(where(C.sel.id)[0]);
 };
-$("#lockSlide").onclick = () => { remember(); const s = C.slides[C.cur]; s.locked = !s.locked; drawPreview(C.cur); updateBar(); };
+$("#lockSlide").onclick = $("#dLock2").onclick = () => { remember(); const s = C.slides[C.cur]; s.locked = !s.locked; drawPreview(C.cur); updateBar(); };
 
 function bindCanvas(cv, i) {
-  let drag = null;
+  let drag = null, pinch = null;
+  const fingers = new Map(), gap = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   const pt = (e) => { const r = cv.getBoundingClientRect(), [W, H] = size(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; };
   cv.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 || C.busy) return;
+    if (e.pointerType === "touch") {
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (fingers.size === 2 && C.sel && C.sel.slide === i) { // two fingers: zoom the photo you picked
+        if (!drag || !drag.moved) remember();
+        drag = null; pinch = { d: Math.max(20, gap()), z: C.zoom[C.sel.id] || 1 };
+        for (const id of fingers.keys()) try { cv.setPointerCapture(id); } catch { /* finger already up */ }
+      }
+      if (fingers.size > 1) return;
+    }
     const [x, y] = pt(e), h = hit(i, x, y);
     drag = { x, y, cx: e.clientX, cy: e.clientY, h, moved: false, mode: null, id: e.pointerId };
     if (h && C.sel && C.sel.id === h.id && !C.swap) { drag.mode = "focus"; cv.setPointerCapture(e.pointerId); e.preventDefault(); }
     else if (h && e.pointerType === "mouse") { drag.mode = "move"; cv.setPointerCapture(e.pointerId); }
   });
   cv.addEventListener("pointermove", (e) => {
+    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch) {
+      if (fingers.size < 2 || !C.sel) return;
+      const z = Math.min(2.5, Math.max(1, (pinch.z * gap()) / pinch.d));
+      if (z <= 1.001) delete C.zoom[C.sel.id]; else C.zoom[C.sel.id] = z;
+      $("#tZoom").value = String(z);
+      if (!pinch.raf) pinch.raf = requestAnimationFrame(() => { if (pinch) pinch.raf = 0; drawPreview(i); });
+      return;
+    }
     if (!drag || drag.id !== e.pointerId) return;
     const dist = Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy);
     if (!drag.moved && dist < 6) return;
@@ -4987,6 +5154,8 @@ function bindCanvas(cv, i) {
     } else drag.moved = true;
   });
   const end = (e) => {
+    fingers.delete(e.pointerId);
+    if (pinch) { if (!fingers.size) { pinch = null; drawPreview(i); } return; }
     if (!drag || drag.id !== e.pointerId) return;
     const d = drag; drag = null; cv.style.cursor = "";
     document.querySelectorAll(".sthumb.drop").forEach((n) => n.classList.remove("drop"));
@@ -4997,7 +5166,12 @@ function bindCanvas(cv, i) {
       if (t === cv) { const [x, y] = pt(e), h2 = hit(i, x, y); if (h2 && h2.id !== d.h.id) swapItems(d.h.id, h2.id); }
       return;
     }
-    if (d.moved) return;
+    if (d.moved) {
+      // With a photo picked the page doesn't scroll by touch here, so a swipe elsewhere on the slide turns the page.
+      const dx = e.clientX - d.cx;
+      if (!d.mode && C.sel && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - d.cy)) { if (!C.swap) select(i, null); goTo(i + (dx < 0 ? 1 : -1)); }
+      return;
+    }
     if (C.swap && C.sel && d.h && d.h.id !== C.sel.id) { swapItems(C.sel.id, d.h.id); return; }
     select(i, d.h && !(C.sel && C.sel.id === d.h.id && !C.swap) ? d.h.id : null);
   };
@@ -5011,36 +5185,89 @@ function curLook() { return looks().find((l) => l.id === set.lookId) || null; }
 
 async function applyLook(quiet = false) {
   const look = curLook(), key = look ? `${look.id}|${set.strength}` : "";
-  if (key === C.lookKey && C.looked.size >= C.items.length) { renderAll(); return; }
-  C.lookKey = key; C.looked = new Map();
+  C.lookKey = key;
+  if (!look) C.looked.clear();
   renderAll();
   if (!look) return;
-  const todo = C.items.slice();
+  // Photos keep their last version until the new one is ready, and the slide you're on goes first.
+  const here = new Set(C.slides[C.cur] ? C.slides[C.cur].ids : []);
+  const todo = C.items.filter((it) => (C.looked.get(it.id) || {}).key !== key).sort((a, b) => here.has(b.id) - here.has(a.id));
   for (let i = 0; i < todo.length; i++) {
     if (C.lookKey !== key) return;
     const it = todo[i];
     if (!quiet || i % 8 === 0) msg(`Putting ${look.name} on your photos (${i + 1} of ${todo.length})…`);
     try {
-      const g = A.ctx2d(it.proxy), data = g.getImageData(0, 0, it.proxy.width, it.proxy.height);
-      const out = await A.renderImageData(data, look, set.strength);
-      const cv = A.canvas(it.proxy.width, it.proxy.height); A.ctx2d(cv).putImageData(out, 0, 0);
+      const cv = await lookOn(it, look, set.strength);
       if (C.lookKey !== key) return;
-      C.looked.set(it.id, cv);
+      C.looked.set(it.id, { cv, key });
     } catch (e) { msg("Couldn't put the look on: " + ((e && e.message) || e), true); return; }
+    if (i === here.size - 1) drawPreview(C.cur);
     if (i % 6 === 5) { const p = where(it.id); if (p) drawPreview(p[0]); }
   }
   if (C.lookKey === key) { msg(""); C.slides.forEach((_, i) => drawPreview(i)); }
 }
 
+async function lookOn(it, look, strength) {
+  const { width: w, height: h } = it.proxy;
+  const out = await A.renderImageData(A.ctx2d(it.proxy).getImageData(0, 0, w, h), look, strength);
+  const cv = A.canvas(w, h); A.ctx2d(cv).putImageData(out, 0, 0);
+  return cv;
+}
+
+/** While the strength slider moves: only the slide you're on, one pass at a time. */
+let live = false, liveAgain = false;
+async function liveLook() {
+  if (live) { liveAgain = true; return; }
+  live = true;
+  try {
+    do {
+      liveAgain = false;
+      const look = curLook(), s = C.slides[C.cur], strength = set.strength;
+      if (!look || !s) break;
+      const key = C.lookKey = `${look.id}|${strength}`;
+      for (const it of s.ids.map(item)) C.looked.set(it.id, { cv: await lookOn(it, look, strength), key });
+      if (set.lookId === look.id) drawPreview(C.cur); else C.looked.clear();
+    } while (liveAgain);
+  } catch { /* the full pass after the slider stops reports any problem */ } finally { live = false; }
+}
+
+/** The look buttons, each showing the current photo with that look on it. */
+let chipTicket = 0, chipKey = "";
+async function drawLookChips() {
+  const s = C.slides[C.cur], it = s && item(s.ids[heroIndex(s)]), box = $("#dLooks");
+  if (!it || chipKey === it.id + box.dataset.key) return;
+  chipKey = it.id + box.dataset.key;
+  const ticket = ++chipTicket, w = 84, h = 84;
+  const c = B.smartCrop(it.a, 1, focusFor(it), 1), base = A.canvas(w, h), g = A.ctx2d(base);
+  g.imageSmoothingQuality = "high";
+  g.drawImage(it.proxy, c.x * it.proxy.width, c.y * it.proxy.height, c.w * it.proxy.width, c.h * it.proxy.height, 0, 0, w, h);
+  const data = g.getImageData(0, 0, w, h);
+  for (const b of box.children) {
+    const look = looks().find((l) => l.id === b.value), cv = b.querySelector("canvas");
+    const out = look ? await A.renderImageData(new ImageData(data.data.slice(), w, h), { ...look, grain: null }, look.strength) : data;
+    if (ticket !== chipTicket) return;
+    cv.getContext("2d").putImageData(out, 0, 0);
+  }
+}
+
 function fillLooks() {
-  const sel = $("#dLook"), list = looks();
+  const box = $("#dLooks"), list = looks();
   if (set.lookId === null) { set.lookId = A.curLookId() || ""; saveSet(); }
-  sel.replaceChildren(el("option", null, "No look"));
-  sel.firstChild.value = "";
-  for (const l of list) { const o = el("option", null, l.name); o.value = l.id; sel.append(o); }
+  box.replaceChildren(...[{ id: "", name: "No look" }, ...list].map((l) => {
+    const b = el("button", "look-chip"); b.type = "button"; b.value = l.id;
+    b.append(A.canvas(84, 84), el("span", null, l.name));
+    b.onclick = () => {
+      if (set.lookId === l.id) return;
+      remember(); set.lookId = l.id;
+      if (l.id) set.strength = l.strength ?? 1; // each look opens at its own strength, as in Edit Photos
+      saveSet(); syncControls(); applyLook();
+    };
+    return b;
+  }));
+  box.dataset.key = list.map((l) => l.id + l.name).join("|");
   if (set.lookId && !list.some((l) => l.id === set.lookId)) set.lookId = "";
-  sel.value = set.lookId || "";
   $("#dStrengthRow").hidden = !set.lookId;
+  drawLookChips();
 }
 
 // ---------- playing a slide ----------
@@ -5256,6 +5483,7 @@ async function videoSlide(i, look, progress) {
 }
 
 const sharer = A.makeSharer($("#dShare"), "Save to Photos", "Ready. Tap to save");
+const phoneSave = () => A.PHONE && A.canShareFiles(); // the camera roll is the main way out on a phone
 async function shareSlides(files, key, note) {
   const how = await sharer.share(files, key);
   msg((how === "tap" ? `Your ${plural(files.length, "slide")} ${files.length === 1 ? "is" : "are"} ready. Tap the button again to save.` : "") + note, !!note);
@@ -5270,13 +5498,13 @@ async function exportSlides(mode) {
   }
   stopPlay();
   C.busy = true; updateButtons();
-  if (mode === "share") sharer.busy(true);
-  const look = curLook(), [W, H] = size(), files = [], n = C.slides.length;
+  const sleep = stayAwake(), look = curLook(), [W, H] = size(), files = [], n = C.slides.length;
   let videos = 0, stills = 0;
   try {
     for (let i = 0; i < n; i++) {
       const base = String(i + 1).padStart(2, "0");
       let blob = null, name = base + ".jpg";
+      if (mode === "share") sharer.busy(`Making ${i + 1} of ${n}…`);
       if (slideLen(i) > 0) {
         msg(`Making slide ${i + 1} of ${n}, a ${secs(slideLen(i))} video… Keep this tab open.`);
         blob = await videoSlide(i, look, (f) => msg(`Making slide ${i + 1} of ${n}, a ${secs(slideLen(i))} video (${Math.round(f * 100)}%)… Keep this tab open.`));
@@ -5305,18 +5533,20 @@ async function exportSlides(mode) {
     msg(`Downloaded ${plural(n, "slide")}${what}, named 01 to ${String(n).padStart(2, "0")}. Post them in that order.` + still, !!stills);
   } catch (e) {
     if (e && e.name === "AbortError") msg(""); else msg((e && e.message) || "Something went wrong.", true);
-  } finally { C.busy = false; sharer.busy(false); updateButtons(); }
+  } finally { sleep(); C.busy = false; if (mode === "share") sharer.busy(""); updateButtons(); }
 }
 
 function updateButtons() {
   const has = C.slides.length > 0;
-  for (const id of ["#dExport", "#dShuffle"]) $(id).disabled = !has || C.busy;
+  for (const id of ["#dExport", "#dShuffle", "#dShuffle2"]) $(id).disabled = !has || C.busy;
   const sh = $("#dShare");
   sh.hidden = !A.canShareFiles();
   sh.disabled = !has || C.busy;
   $("#dCount").textContent = countText(C.items);
   $("#dClipRow").hidden = !C.items.some((it) => it.video);
-  $("#dClear").hidden = !C.items.length;
+  $("#dExport").hidden = phoneSave(); $("#dFiles").hidden = !phoneSave(); $("#dFiles").disabled = C.busy;
+  $("#dExport").className = A.canShareFiles() ? "ghost" : "primary";
+  $("#dump").classList.toggle("none", !has);
 }
 
 // ---------- settings ----------
@@ -5331,7 +5561,8 @@ function syncControls() {
   $("#dSlides").max = String(max); $("#dSlides").value = String(Math.min(max, set.slides || auto));
   $("#dSlidesOut").textContent = set.slides ? String(Math.min(max, set.slides)) : `${Math.min(max, auto)} (auto)`;
   $("#dStrength").value = String(Math.round(set.strength * 100)); $("#dStrengthOut").textContent = Math.round(set.strength * 100) + "%";
-  if ($("#dLook").options.length) $("#dLook").value = set.lookId || "";
+  for (const b of $("#dLooks").children) b.setAttribute("aria-pressed", b.value === (set.lookId || "") ? "true" : "false");
+  document.querySelectorAll("select[data-chips]").forEach(syncChips);
   $("#dStrengthRow").hidden = !set.lookId;
   $("#dClip").value = String(set.clip); $("#dClipOut").textContent = secs(set.clip);
 }
@@ -5348,6 +5579,22 @@ function bindSetting(sel, key, { parse = (v) => v, regen = false, look = false, 
   node.addEventListener(live ? "input" : "change", apply);
   node.addEventListener("change", () => { marked = false; });
 }
+// A select with data-chips shows its choices as buttons, so each is one tap and the slide stays in view.
+function syncChips(sel) { for (const b of sel.nextElementSibling.children) b.setAttribute("aria-pressed", b.value === sel.value ? "true" : "false"); }
+document.querySelectorAll("select[data-chips]").forEach((sel) => {
+  const row = el("div", "chips"); row.setAttribute("role", "group"); row.setAttribute("aria-label", document.querySelector(`label[for=${sel.id}]`).textContent);
+  for (const o of sel.options) {
+    const b = el("button", "chip", o.textContent); b.type = "button"; b.value = o.value;
+    b.onclick = () => { if (sel.value === o.value) return; sel.value = o.value; sel.dispatchEvent(new Event("change")); };
+    row.append(b);
+  }
+  sel.hidden = true; sel.after(row);
+});
+// On a phone the settings show one group at a time, under the slide.
+document.querySelectorAll("#dPanels button").forEach((b) => (b.onclick = () => {
+  document.querySelectorAll("#dPanels button").forEach((x) => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+  document.querySelectorAll(".dump-side .panel").forEach((p) => p.classList.toggle("on", p.dataset.panel === b.dataset.panel));
+}));
 bindSetting("#dRatio", "ratio");
 bindSetting("#dOrder", "order", { regen: true });
 bindSetting("#dStyle", "style");
@@ -5359,7 +5606,6 @@ bindSetting("#dColor", "color", { live: true });
 bindSetting("#dCaption", "caption", { parse: Boolean });
 bindSetting("#dSound", "sound", { parse: Boolean });
 canEncodeSound().then((ok) => { if (ok) return; $("#dSound").disabled = true; $("#dSoundNote").textContent = "This browser can't save sound, so videos come out silent. Chrome and Edge can."; });
-bindSetting("#dLook", "lookId", { look: true });
 document.querySelectorAll(".pal").forEach((n, k) => n.addEventListener("input", () => { set.palette[k] = n.value; saveSet(); renderAll(); }));
 $("#dSlides").addEventListener("input", (e) => { $("#dSlidesOut").textContent = e.target.value; });
 $("#dSlides").addEventListener("change", (e) => { remember(); set.slides = +e.target.value; saveSet(); regenerate(); syncControls(); });
@@ -5370,14 +5616,19 @@ $("#dClip").addEventListener("change", (e) => {
   C.crops.clear(); renderAll(); syncControls();
 });
 $("#dAuto").onclick = () => { remember(); set.slides = 0; saveSet(); regenerate(); syncControls(); };
-$("#dStrength").addEventListener("input", (e) => { $("#dStrengthOut").textContent = e.target.value + "%"; });
-$("#dStrength").addEventListener("change", (e) => { remember(); set.strength = +e.target.value / 100; saveSet(); applyLook(); });
+let strengthMark = false;
+$("#dStrength").addEventListener("input", (e) => {
+  if (!strengthMark) { remember(); strengthMark = true; }
+  set.strength = +e.target.value / 100; $("#dStrengthOut").textContent = e.target.value + "%"; liveLook();
+});
+$("#dStrength").addEventListener("change", () => { strengthMark = false; saveSet(); applyLook(); });
 $("#dStrength").addEventListener("dblclick", () => { remember(); set.strength = 1; saveSet(); syncControls(); applyLook(); });
 
-$("#dShuffle").onclick = () => { if (C.busy) return; remember(); C.seed = 1 + Math.floor(Math.random() * 1e6); C.sel = null; regenerate(); };
+$("#dShuffle").onclick = $("#dShuffle2").onclick = () => { if (C.busy) return; remember(); C.seed = 1 + Math.floor(Math.random() * 1e6); C.sel = null; regenerate(); };
 $("#dUndo").onclick = undo;
 $("#dRedo").onclick = redo;
 $("#dExport").onclick = () => exportSlides("save");
+$("#dFiles").onclick = () => exportSlides("save");
 $("#dShare").onclick = () => exportSlides("share");
 $("#dClear").onclick = () => { if (C.busy) return; remember(); C.items = []; C.slides = []; C.sel = null; C.pinned = {}; C.hero = {}; C.focus = {}; C.zoom = {}; msg(""); renderAll(); };
 document.addEventListener("keydown", (e) => {
@@ -5391,6 +5642,16 @@ document.addEventListener("keydown", (e) => {
 // ---------- files in ----------
 const pick = (e) => { addFiles(e.target.files); e.target.value = ""; };
 $("#dPick").onchange = pick; $("#dPickMore").onchange = pick;
+// "Make a carousel" in Edit Photos: the same photos, look and strength.
+window.addEventListener("dumpadd", async (e) => {
+  const { files, lookId, strength } = e.detail, same = (f) => `${f.name}|${f.size}|${f.lastModified}`;
+  if (K.opening) { msg("Opening your last carousel first…"); await K.opening; }
+  if (C.busy) { msg("Still working on the last thing. Try again in a moment."); return; }
+  const have = new Set(C.items.map((it) => same(it.file))), add = files.filter((f) => !have.has(same(f)));
+  if (C.items.length) remember();
+  set.lookId = lookId || ""; set.strength = strength; saveSet(); syncControls();
+  if (add.length) addFiles(add); else applyLook();
+});
 const zone = $("#dump");
 zone.addEventListener("dragover", (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { e.preventDefault(); zone.classList.add("drag"); } });
 zone.addEventListener("dragleave", (e) => { if (e.target === zone || !zone.contains(e.relatedTarget)) zone.classList.remove("drag"); });
@@ -5426,12 +5687,12 @@ const Keep = (() => {
     put: (v) => tx("items", "readwrite", (s) => s.put(v)), del: (id) => tx("items", "readwrite", (s) => s.delete(id)),
   };
 })();
-const K = { on: false, saved: new Set(), last: "", timer: 0, running: null, full: false, note: "" };
+const K = { opening: null, on: false, saved: new Set(), last: "", timer: 0, running: null, full: false, note: "" };
 const toBlob = (cv) => new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error("Couldn't keep a preview."))), "image/jpeg", 0.92));
 
 function touched() {
   if (K.check) return;
-  K.check = setTimeout(() => { K.check = 0; if (!C.busy) sharer.check(snap()); }, 0); // after the change lands
+  K.check = setTimeout(() => { K.check = 0; if (!C.busy && sharer.check(snap())) msg(""); }, 0); // after the change lands
   clearTimeout(K.timer); K.timer = setTimeout(keepNow, 800);
 }
 async function keepNow() {
@@ -5488,8 +5749,10 @@ async function reopen() {
 // Only one tab keeps the carousel, so two tabs can't overwrite each other.
 async function startKeeping() {
   C.busy = true; updateButtons();
+  let opened; K.opening = new Promise((r) => { opened = r; });
   try { await reopen(); K.on = true; } catch { /* no storage here (a private window, say): it works, just isn't kept */ }
-  finally { C.busy = false; updateButtons(); }
+  finally { C.busy = false; K.opening = null; updateButtons(); opened(); }
+  if (C.items.length && !$("#dump").hidden && looks().length) applyLook();
 }
 syncControls(); updateUndo(); renderAll();
 if (navigator.locks) navigator.locks.request("dump-studio-carousel", { ifAvailable: true }, async (lock) => {
